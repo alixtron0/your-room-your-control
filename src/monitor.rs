@@ -580,12 +580,17 @@ impl Probe for NvidiaProbe {
         if !self.first && self.last.elapsed().as_secs() < 15 {
             return (self.metrics.clone(), false, String::new());
         }
-        let out = Command::new("nvidia-smi")
-            .args([
-                "--query-gpu=name,temperature.gpu,utilization.gpu,utilization.memory,memory.used,memory.total,power.draw,power.limit,fan.speed,clocks.current.sm",
-                "--format=csv,noheader,nounits",
-            ])
-            .output();
+        let mut cmd = Command::new("nvidia-smi");
+        cmd.args([
+            "--query-gpu=name,temperature.gpu,utilization.gpu,utilization.memory,memory.used,memory.total,power.draw,power.limit,fan.speed,clocks.current.sm",
+            "--format=csv,noheader,nounits",
+        ]);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000);
+        }
+        let out = cmd.output();
         let out = match out {
             Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).trim().to_string(),
             Ok(o) => return (self.metrics.clone(), false, String::from_utf8_lossy(&o.stderr).trim().to_string()),

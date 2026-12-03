@@ -37,8 +37,9 @@ pub fn terminate_conflicts() -> String {
     // stop the windows helper service first so it does not respawn
     #[cfg(windows)]
     {
-        let _ = Command::new("sc").args(["stop", "deep_service"]).output();
-        let _ = Command::new("sc").args(["stop", "DeepCoolService"]).output();
+        use std::os::windows::process::CommandExt;
+        let _ = Command::new("sc").args(["stop", "deep_service"]).creation_flags(0x0800_0000).output();
+        let _ = Command::new("sc").args(["stop", "DeepCoolService"]).creation_flags(0x0800_0000).output();
     }
 
     let sys = process_sys();
@@ -54,9 +55,11 @@ pub fn terminate_conflicts() -> String {
         } else {
             #[cfg(windows)]
             {
+                use std::os::windows::process::CommandExt;
                 let pid = p.pid().as_u32().to_string();
                 let ok = Command::new("taskkill")
                     .args(["/F", "/T", "/PID", &pid])
+                    .creation_flags(0x0800_0000)
                     .output()
                     .map(|o| o.status.success())
                     .unwrap_or(false);

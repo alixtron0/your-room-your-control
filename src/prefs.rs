@@ -70,7 +70,14 @@ pub fn set_windows_autostart_mode(enable: bool, as_admin: bool) -> Result<(), St
 
     if enable && as_admin {
         // remove non-admin HKCU Run entry and register an elevated ONLOGON Scheduled Task (requires one-time UAC)
-        let _ = std::process::Command::new("reg").args(["delete", key, "/v", name, "/f"]).output();
+        let mut del = std::process::Command::new("reg");
+        del.args(["delete", key, "/v", name, "/f"]);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            del.creation_flags(0x0800_0000);
+        }
+        let _ = del.output();
         let ps = format!(
             "$act = New-ScheduledTaskAction -Execute '{}' -Argument '--minimized'; \
              $trig = New-ScheduledTaskTrigger -AtLogOn; \
@@ -101,9 +108,14 @@ pub fn set_windows_autostart_mode(enable: bool, as_admin: bool) -> Result<(), St
     }
 
     // clean up admin scheduled task if switching off or back to standard startup
-    let _ = std::process::Command::new("schtasks")
-        .args(["/Delete", "/TN", task_name, "/F"])
-        .output();
+    let mut sch = std::process::Command::new("schtasks");
+    sch.args(["/Delete", "/TN", task_name, "/F"]);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        sch.creation_flags(0x0800_0000);
+    }
+    let _ = sch.output();
 
     let mut cmd = std::process::Command::new("reg");
     if enable {

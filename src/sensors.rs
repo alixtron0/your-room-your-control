@@ -31,9 +31,14 @@ pub fn snapshot() -> Snapshot {
 
 // one line like "45, 12" from nvidia-smi
 fn nvidia_gpu() -> (Option<u32>, Option<u32>) {
-    let out = Command::new("nvidia-smi")
-        .args(["--query-gpu=temperature.gpu,utilization.gpu", "--format=csv,noheader,nounits"])
-        .output();
+    let mut cmd = Command::new("nvidia-smi");
+    cmd.args(["--query-gpu=temperature.gpu,utilization.gpu", "--format=csv,noheader,nounits"]);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    let out = cmd.output();
     let out = match out {
         Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).trim().to_string(),
         _ => return (None, None),

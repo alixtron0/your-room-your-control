@@ -612,22 +612,27 @@ fn tv_set_auto_prefs(auto_launch: bool, auto_mode: String, skip_tv: bool) -> Str
 
 fn spawn_system_tray(app: tauri::AppHandle) {
     thread::spawn(move || {
-        let script = "Add-Type -AssemblyName System.Windows.Forms; \
+        let exe_escaped = std::env::current_exe()
+            .map(|p| p.display().to_string().replace('\'', "''"))
+            .unwrap_or_default();
+        let script = format!(
+            "Add-Type -AssemblyName System.Windows.Forms; \
             Add-Type -AssemblyName System.Drawing; \
             $ni = New-Object System.Windows.Forms.NotifyIcon; \
-            $ni.Icon = [System.Drawing.SystemIcons]::Application; \
+            try {{ $ni.Icon = [System.Drawing.Icon]::ExtractAssociatedIcon('{exe_escaped}') }} catch {{ $ni.Icon = [System.Drawing.SystemIcons]::Application }}; \
             $ni.Text = 'Your Room Your Control (YRYC)'; \
             $ni.Visible = $true; \
             $menu = New-Object System.Windows.Forms.ContextMenuStrip; \
             $open = $menu.Items.Add('Open Your Room Your Control'); \
-            $open.Add_Click({ [Console]::Out.WriteLine('show'); [Console]::Out.Flush() }); \
+            $open.Add_Click({{ [Console]::Out.WriteLine('show'); [Console]::Out.Flush() }}); \
             $quit = $menu.Items.Add('Quit'); \
-            $quit.Add_Click({ $ni.Visible = $false; [Console]::Out.WriteLine('quit'); [Console]::Out.Flush(); [System.Windows.Forms.Application]::Exit() }); \
+            $quit.Add_Click({{ $ni.Visible = $false; [Console]::Out.WriteLine('quit'); [Console]::Out.Flush(); [System.Windows.Forms.Application]::Exit() }}); \
             $ni.ContextMenuStrip = $menu; \
-            $ni.Add_DoubleClick({ [Console]::Out.WriteLine('show'); [Console]::Out.Flush() }); \
-            [System.Windows.Forms.Application]::Run()";
+            $ni.Add_DoubleClick({{ [Console]::Out.WriteLine('show'); [Console]::Out.Flush() }}); \
+            [System.Windows.Forms.Application]::Run()"
+        );
         let mut cmd = Command::new("powershell");
-        cmd.args(["-NoProfile", "-STA", "-Command", script])
+        cmd.args(["-NoProfile", "-STA", "-Command", &script])
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
         #[cfg(windows)]
@@ -659,7 +664,22 @@ fn spawn_system_tray(app: tauri::AppHandle) {
     });
 }
 
+static INSTANCE_LOCK: std::sync::OnceLock<std::net::TcpListener> = std::sync::OnceLock::new();
+
+fn acquire_single_instance() -> bool {
+    match std::net::TcpListener::bind("127.0.0.1:18765") {
+        Ok(l) => {
+            let _ = INSTANCE_LOCK.set(l);
+            true
+        }
+        Err(_) => false,
+    }
+}
+
 fn main() {
+    if !acquire_single_instance() {
+        return;
+    }
     let mut cfg = config::Config::load();
     let engine = Arc::new(engine::Engine::new(cfg.clone()));
     tv::start_display_server(engine.clone());
