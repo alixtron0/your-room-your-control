@@ -1,0 +1,53 @@
+<!-- roomctl:anim frames=24 ms=1000 -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 480px; height: 640px; overflow: hidden; background: #020a0e; color: #eafff3; font-family: "Segoe UI", system-ui, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 480px; height: 640px; }
+  .hud { position: relative; z-index: 2; height: 100%; padding: 34px 30px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+  .tag { font: 700 17px Consolas, monospace; color: #22ff88; letter-spacing: 3px; }
+  .big { font: 700 102px/1 Consolas, monospace; color: #ffffff; text-shadow: 0 0 26px rgba(56,232,255,.75); }
+  .sub { font: 600 22px Consolas, monospace; color: #22ff88; margin-top: 6px; }
+  .row { display: flex; gap: 14px; }
+  .box { flex: 1; background: rgba(2,14,20,.82); border: 1px solid rgba(56,232,255,.45); border-radius: 18px; padding: 14px; }
+  .k { font: 700 13px Consolas, monospace; color: #7dd3fc; letter-spacing: 2px; }
+  .v { font: 700 32px Consolas, monospace; color: #22ff88; margin-top: 4px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="480" height="640"></canvas>
+<div class="hud">
+  <div class="tag">● NEON EQUALIZER</div>
+  <div>
+    <div class="big">{{cpu_temp}}°</div>
+    <div class="sub">LOAD {{cpu_load}}% · GPU {{gpu_temp}}°</div>
+  </div>
+  <div class="row">
+    <div class="box"><div class="k">GPU LOAD</div><div class="v" style="color:#38e8ff">{{gpu_load}}%</div></div>
+    <div class="box"><div class="k">RAM</div><div class="v">{{ram_pct}}%</div></div>
+  </div>
+</div>
+<script>
+const t = Number("{{anim_t}}") || 0;
+const a = t * Math.PI * 2;
+const ctx = document.getElementById("c").getContext("2d");
+ctx.fillStyle = "#020a0e"; ctx.fillRect(0, 0, 480, 640);
+const g0 = ctx.createRadialGradient(240, 320, 20, 240, 320, 280);
+g0.addColorStop(0, "rgba(34,255,136,.26)"); g0.addColorStop(0.55, "rgba(56,232,255,.16)"); g0.addColorStop(1, "rgba(2,10,14,0)");
+ctx.fillStyle = g0; ctx.fillRect(0, 0, 480, 640);
+const bars = 16, bw = 420 / bars;
+for (let i = 0; i < bars; i++) {
+  const wave = 0.5 + 0.5 * Math.sin(a + i * 0.55) * Math.cos(a * 2 - i * 0.3);
+  const bh = 70 + wave * 320;
+  const x = 30 + i * bw + 4, y = 510 - bh;
+  const grad = ctx.createLinearGradient(x, 510, x, y);
+  grad.addColorStop(0, "#0ea5e9"); grad.addColorStop(0.5, "#38e8ff"); grad.addColorStop(1, "#22ff88");
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, y, bw - 8, bh);
+}
+</script>
+</body>
+</html>

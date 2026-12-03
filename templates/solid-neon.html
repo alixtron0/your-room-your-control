@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 480px; height: 640px; overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #0a1929 0%, #00c8ff 100%);
+    color: #f0faff; font-family: 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  }
+  .wrap { height: 100%; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; }
+  .top { display: flex; justify-content: space-between; font-family: Consolas, monospace; font-size: 16px; color: #ccf4ff; }
+  .mid {
+    background: rgba(6, 14, 24, 0.78); border: 1px solid rgba(56, 232, 255, 0.45);
+    border-radius: 26px; padding: 30px 24px; text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+  .k { font-size: 13px; letter-spacing: 0.16em; color: #7dd3fc; }
+  .v { font-family: Consolas, monospace; font-size: 98px; font-weight: 700; line-height: 1; margin: 10px 0; color: #38e8ff; }
+  .s { font-family: Consolas, monospace; font-size: 18px; color: #c7e6f7; }
+  .bot {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .pill { background: rgba(6, 14, 24, 0.78); border: 1px solid rgba(56, 232, 255, 0.35); border-radius: 16px; padding: 14px 16px; }
+  .pk { font-size: 11px; letter-spacing: 0.1em; color: #7dd3fc; }
+  .pv { font-family: Consolas, monospace; font-size: 28px; font-weight: 700; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span>NEON CYAN</span><span id="clk">--:--</span></div>
+  <div class="mid">
+    <div class="k">CPU PACKAGE</div>
+    <div class="v">{{cpu_temp}}°</div>
+    <div class="s">LOAD {{cpu_load}}%</div>
+  </div>
+  <div class="bot">
+    <div class="pill"><div class="pk">GPU</div><div class="pv">{{gpu_temp}}°C</div></div>
+    <div class="pill"><div class="pk">RAM</div><div class="pv">{{ram_pct}}%</div></div>
+  </div>
+</div>
+<script>
+const d = new Date();
+document.getElementById('clk').textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+</script>
+</body>
+</html>

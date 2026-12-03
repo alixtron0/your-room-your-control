@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 480px; height: 640px; overflow: hidden;
+    background: linear-gradient(160deg, #161d2e 0%, #0b0f17 55%, #131c2e 100%);
+    color: #eef4fa; font-family: 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  }
+  .wrap { height: 100%; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .hdr { display: flex; justify-content: space-between; align-items: baseline; }
+  .clk { font-family: Consolas, monospace; font-size: 46px; font-weight: 700; letter-spacing: -2px; }
+  .dt { font-size: 14px; color: #7e94aa; }
+  .panel {
+    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .row { display: flex; align-items: baseline; justify-content: space-between; }
+  .k { font-size: 13px; color: #8ea3b8; letter-spacing: 0.08em; }
+  .v { font-family: Consolas, monospace; font-size: 44px; font-weight: 700; line-height: 1; }
+  .s { font-family: Consolas, monospace; font-size: 15px; color: #8ea3b8; }
+  .bar { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 999px; }
+  .ag { margin-top: auto; background: rgba(125, 211, 252, 0.07); border: 1px solid rgba(125, 211, 252, 0.22); border-radius: 16px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+  .agm { font-size: 15px; font-weight: 600; color: #e8f2fa; }
+  .ags { font-family: Consolas, monospace; font-size: 12px; color: #7dd3fc; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div class="clk" id="clk">--:--</div>
+    <div class="dt" id="dt"></div>
+  </div>
+  <div class="panel">
+    <div class="row"><span class="k">CPU TEMP</span><span class="s">LOAD {{cpu_load}}%</span></div>
+    <div class="v" style="color:#7dd3fc">{{cpu_temp}}°C</div>
+    <div class="bar"><i style="width:{{cpu_load}}%;background:#7dd3fc"></i></div>
+  </div>
+  <div class="panel">
+    <div class="row"><span class="k">GPU TEMP</span><span class="s">LOAD {{gpu_load}}%</span></div>
+    <div class="v" style="color:#34d399">{{gpu_temp}}°C</div>
+    <div class="bar"><i style="width:{{gpu_load}}%;background:#34d399"></i></div>
+  </div>
+  <div class="panel">
+    <div class="row"><span class="k">MEMORY</span><span class="s">{{ram_gb}} / {{ram_total_gb}} GB</span></div>
+    <div class="bar"><i style="width:{{ram_pct}}%;background:#f5b45a"></i></div>
+  </div>
+  <div class="ag">
+    <span class="agm">{{ag_model}}</span>
+    <span class="ags">{{ag_dir}} · {{ag_age}}</span>
+  </div>
+</div>
+<script>
+const d = new Date();
+document.getElementById('clk').textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+document.getElementById('dt').textContent = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+</script>
+</body>
+</html>

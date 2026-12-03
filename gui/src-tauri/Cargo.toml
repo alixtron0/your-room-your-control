@@ -1,0 +1,11 @@
+[package]
+name = "roomctl-gui"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+tauri = { version = "2", features = [] }
+roomctl = { path = "../.." }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }

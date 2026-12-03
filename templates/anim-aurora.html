@@ -1,0 +1,65 @@
+<!-- roomctl:anim frames=24 ms=1000 -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 480px; height: 640px; overflow: hidden;
+    background: #070b12; color: #ffffff;
+    font-family: 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  }
+  canvas { position: fixed; inset: 0; width: 480px; height: 640px; }
+  .wrap { position: relative; z-index: 1; height: 100%; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; }
+  .top { display: flex; justify-content: space-between; font-family: Consolas, monospace; font-size: 16px; opacity: 0.92; }
+  .hero {
+    background: rgba(8, 12, 22, 0.62); border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 26px; padding: 30px 20px; text-align: center;
+  }
+  .lbl { font-size: 13px; letter-spacing: 0.16em; opacity: 0.8; }
+  .big { font-family: Consolas, monospace; font-size: 102px; font-weight: 700; line-height: 0.95; margin: 10px 0; }
+  .sub { font-family: Consolas, monospace; font-size: 18px; opacity: 0.9; }
+  .bot { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: rgba(8, 12, 22, 0.66); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 18px; padding: 16px; }
+  .ck { font-size: 11px; letter-spacing: 0.12em; opacity: 0.78; }
+  .cv { font-family: Consolas, monospace; font-size: 34px; font-weight: 700; margin-top: 4px; }
+</style>
+</head>
+<body>
+<canvas id="bg" width="480" height="640"></canvas>
+<div class="wrap">
+  <div class="top"><span>AURORA LIVE</span><span id="clk">--:--</span></div>
+  <div class="hero">
+    <div class="lbl">CPU TEMPERATURE</div>
+    <div class="big">{{cpu_temp}}°</div>
+    <div class="sub">LOAD {{cpu_load}}%</div>
+  </div>
+  <div class="bot">
+    <div class="card"><div class="ck">GPU CORE</div><div class="cv">{{gpu_temp}}°C</div></div>
+    <div class="card"><div class="ck">MEMORY</div><div class="cv">{{ram_pct}}%</div></div>
+  </div>
+</div>
+<script>
+const d = new Date();
+document.getElementById('clk').textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+const t = Number('{{anim_t}}') || 0;
+const a = t * Math.PI * 2;
+const ctx = document.getElementById('bg').getContext('2d');
+ctx.fillStyle = '#070b14';
+ctx.fillRect(0, 0, 480, 640);
+const blobs = [
+  { x: 240 + Math.cos(a) * 160, y: 180 + Math.sin(a) * 110, r: 290, c: 'rgba(0, 229, 255, 0.78)' },
+  { x: 240 + Math.cos(a + 2.1) * 170, y: 360 + Math.sin(a + 2.1) * 130, r: 300, c: 'rgba(139, 92, 246, 0.75)' },
+  { x: 240 + Math.cos(a + 4.2) * 150, y: 500 + Math.sin(a + 4.2) * 110, r: 280, c: 'rgba(236, 72, 153, 0.68)' }
+];
+for (const b of blobs) {
+  const g = ctx.createRadialGradient(b.x, b.y, 10, b.x, b.y, b.r);
+  g.addColorStop(0, b.c);
+  g.addColorStop(1, 'rgba(7, 11, 20, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 480, 640);
+}
+</script>
+</body>
+</html>

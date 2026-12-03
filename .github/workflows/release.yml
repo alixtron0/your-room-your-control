@@ -1,0 +1,62 @@
+name: Build & Release Windows EXE
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            gui/src-tauri -> target
+
+      - name: Run unit & integration tests
+        run: cargo test --lib --tests
+
+      - name: Build Windows Release GUI (.exe)
+        run: cargo build --release --manifest-path gui/src-tauri/Cargo.toml
+
+      - name: Build Windows Release CLI (.exe)
+        run: cargo build --release
+
+      - name: Package Release Binaries
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-release | Out-Null
+          Copy-Item "gui/src-tauri/target/release/roomctl-gui.exe" "dist-release/YourRoomYourControl-windows-x64.exe"
+          Copy-Item "target/release/roomctl.exe" "dist-release/yryc-cli-windows-x64.exe"
+          Compress-Archive -Path "dist-release/YourRoomYourControl-windows-x64.exe","templates","plugins" -DestinationPath "dist-release/YourRoomYourControl-windows-x64-portable.zip" -Force
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: YourRoomYourControl-windows-x64
+          path: dist-release/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist-release/YourRoomYourControl-windows-x64.exe
+            dist-release/YourRoomYourControl-windows-x64-portable.zip
+            dist-release/yryc-cli-windows-x64.exe

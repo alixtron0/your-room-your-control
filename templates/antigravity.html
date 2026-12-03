@@ -1,0 +1,122 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 480px; height: 640px; overflow: hidden;
+    background: radial-gradient(circle at 80% 10%, rgba(56, 232, 255, 0.16), transparent 52%),
+                radial-gradient(circle at 15% 88%, rgba(52, 211, 153, 0.12), transparent 50%),
+                #080c12;
+    color: #eaf3fb; font-family: 'Segoe UI', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .wrap {
+    height: 100%; padding: 24px; display: flex; flex-direction: column; gap: 16px;
+    background-image: linear-gradient(rgba(148, 179, 214, 0.04) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(148, 179, 214, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; letter-spacing: 0.04em; color: #7dd3fc; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #38e8ff; box-shadow: 0 0 14px #38e8ff; }
+  .clock { font-family: Consolas, monospace; font-size: 20px; font-weight: 600; color: #9db4c8; }
+
+  .session {
+    background: rgba(17, 25, 37, 0.86); border: 1px solid rgba(125, 211, 252, 0.24);
+    border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+  .shead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .model { font-size: 18px; font-weight: 600; color: #f0f8ff; }
+  .pill { font-family: Consolas, monospace; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(52, 211, 153, 0.14); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }
+  .prompt { font-size: 14px; line-height: 1.45; color: #a7bdd1; min-height: 40px; }
+  .smeta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 10px; border-top: 1px solid rgba(148, 179, 214, 0.12); }
+  .sm { display: flex; flex-direction: column; gap: 2px; }
+  .smk { font-size: 11px; color: #677d94; text-transform: uppercase; letter-spacing: 0.05em; }
+  .smv { font-family: Consolas, monospace; font-size: 15px; font-weight: 600; color: #e8f2fa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; }
+  .card {
+    background: rgba(17, 25, 37, 0.88); border: 1px solid rgba(148, 179, 214, 0.16);
+    border-radius: 18px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .ck { font-size: 13px; font-weight: 600; color: #8ea3b8; letter-spacing: 0.06em; }
+  .big { font-family: Consolas, monospace; font-size: 56px; font-weight: 700; line-height: 1; letter-spacing: -2px; }
+  .unit { font-size: 20px; color: #7e94aa; font-weight: 500; margin-left: 3px; }
+  .sub { font-family: Consolas, monospace; font-size: 15px; color: #8ea3b8; }
+  .bar { height: 8px; border-radius: 999px; background: rgba(148, 179, 214, 0.14); overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; border-radius: 999px; }
+
+  .ram {
+    background: rgba(17, 25, 37, 0.88); border: 1px solid rgba(148, 179, 214, 0.16);
+    border-radius: 16px; padding: 14px 18px;
+  }
+  .ramrow { display: flex; align-items: baseline; justify-content: space-between; }
+  .ramv { font-family: Consolas, monospace; font-size: 20px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><span class="dot"></span>ANTIGRAVITY</div>
+    <div class="clock" id="clk">--:--</div>
+  </div>
+
+  <div class="session">
+    <div class="shead">
+      <div class="model">{{ag_model}}</div>
+      <div class="pill">{{ag_age}}</div>
+    </div>
+    <div class="prompt">{{ag_last}}</div>
+    <div class="smeta">
+      <div class="sm"><span class="smk">Project</span><span class="smv">{{ag_dir}}</span></div>
+      <div class="sm"><span class="smk">Turns</span><span class="smv">{{ag_turns}}</span></div>
+      <div class="sm"><span class="smk">Tokens</span><span class="smv">{{ag_tokens}}</span></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="ck">CPU TEMP</div>
+      <div><span class="big" id="cput">{{cpu_temp}}</span><span class="unit">°C</span></div>
+      <div>
+        <div class="sub">LOAD {{cpu_load}}%</div>
+        <div class="bar"><i id="cpub" style="width:{{cpu_load}}%"></i></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ck">GPU TEMP</div>
+      <div><span class="big" id="gput">{{gpu_temp}}</span><span class="unit">°C</span></div>
+      <div>
+        <div class="sub">LOAD {{gpu_load}}%</div>
+        <div class="bar"><i id="gpub" style="width:{{gpu_load}}%"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ram">
+    <div class="ramrow">
+      <span class="ck">MEMORY</span>
+      <span class="ramv">{{ram_gb}} / {{ram_total_gb}} GB <span style="color:#7dd3fc;font-size:15px">({{ram_pct}}%)</span></span>
+    </div>
+    <div class="bar"><i id="ramb" style="width:{{ram_pct}}%;background:linear-gradient(90deg,#38e8ff,#7dd3fc)"></i></div>
+  </div>
+</div>
+<script>
+const d = new Date();
+document.getElementById('clk').textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+function heat(val) {
+  const n = Number(val) || 0;
+  if (n >= 82) return '#ff6b5c';
+  if (n >= 65) return '#f5b45a';
+  return '#38e8ff';
+}
+document.getElementById('cput').style.color = heat('{{cpu_temp}}');
+document.getElementById('gput').style.color = heat('{{gpu_temp}}');
+document.getElementById('cpub').style.background = heat('{{cpu_temp}}');
+document.getElementById('gpub').style.background = '#34d399';
+</script>
+</body>
+</html>

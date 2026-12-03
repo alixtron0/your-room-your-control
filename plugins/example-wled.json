@@ -1,0 +1,29 @@
+{
+  "id": "example-wled",
+  "name": "WLED Strip (Example)",
+  "category": "Wi-Fi RGB",
+  "description": "Edit IP in plugins/example-wled.json to control any WLED ESP32 strip",
+  "actions": [
+    {
+      "id": "on",
+      "label": "On",
+      "method": "POST",
+      "url": "http://192.168.100.50/json/state",
+      "body": "{\"on\":true,\"bri\":220}"
+    },
+    {
+      "id": "green",
+      "label": "Neon Green",
+      "method": "POST",
+      "url": "http://192.168.100.50/json/state",
+      "body": "{\"on\":true,\"seg\":[{\"col\":[[0,255,4]]}]}"
+    },
+    {
+      "id": "off",
+      "label": "Off",
+      "method": "POST",
+      "url": "http://192.168.100.50/json/state",
+      "body": "{\"on\":false}"
+    }
+  ]
+}

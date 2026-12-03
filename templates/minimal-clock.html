@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 480px; height: 640px; overflow: hidden;
+    background: #090c10; color: #f2f6fa;
+    font-family: 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  }
+  .wrap { height: 100%; padding: 34px 28px; display: flex; flex-direction: column; justify-content: space-between; }
+  .date { font-size: 16px; color: #6c8096; letter-spacing: 0.14em; text-transform: uppercase; }
+  .center { display: flex; flex-direction: column; gap: 4px; }
+  .hh { font-size: 158px; font-weight: 700; line-height: 0.88; letter-spacing: -6px; color: #f4f8fc; }
+  .mm { font-size: 158px; font-weight: 300; line-height: 0.92; letter-spacing: -6px; color: #7dd3fc; }
+  .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-top: 22px; border-top: 1px solid rgba(148, 179, 214, 0.16); }
+  .cell { display: flex; flex-direction: column; gap: 4px; }
+  .k { font-size: 12px; color: #6c8096; letter-spacing: 0.1em; }
+  .v { font-family: Consolas, monospace; font-size: 28px; font-weight: 600; }
+  .s { font-family: Consolas, monospace; font-size: 13px; color: #8ea3b8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="date" id="dt"></div>
+  <div class="center">
+    <div class="hh" id="hh">00</div>
+    <div class="mm" id="mm">00</div>
+  </div>
+  <div class="strip">
+    <div class="cell"><span class="k">CPU</span><span class="v">{{cpu_temp}}°</span><span class="s">{{cpu_load}}% load</span></div>
+    <div class="cell"><span class="k">GPU</span><span class="v">{{gpu_temp}}°</span><span class="s">{{gpu_load}}% load</span></div>
+    <div class="cell"><span class="k">RAM</span><span class="v">{{ram_pct}}%</span><span class="s">{{ram_gb}} GB</span></div>
+  </div>
+</div>
+<script>
+const d = new Date();
+document.getElementById('hh').textContent = String(d.getHours()).padStart(2,'0');
+document.getElementById('mm').textContent = String(d.getMinutes()).padStart(2,'0');
+document.getElementById('dt').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+</script>
+</body>
+</html>

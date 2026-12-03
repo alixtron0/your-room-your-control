@@ -1,0 +1,22 @@
+[device]
+kill_conflict = false
+
+[lights]
+pace = 16
+mode = "sensor"
+
+[sensors]
+poll_seconds = 5
+lhm_url = "http://127.0.0.1:18080"
+
+[render]
+template = "templates/gallery.html"
+fps = 30
+jpeg_quality = 70
+
+[engine]
+scene = "system"
+tick_ms = 2000
+max_frames = 48
+templates = "templates"
+media = "media"

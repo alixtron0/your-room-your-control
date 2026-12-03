@@ -1,0 +1,3247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your Room Your Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <div class="shell">
+    <nav class="nav">
+      <div class="brand"><span class="dot" id="dot"></span>Your Room Your Control</div>
+      <nav aria-label="Pages">
+        <button class="tab" data-page="devices" aria-current="page">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M10 17h4"/></svg>
+          Devices
+        </button>
+        <button class="tab" data-page="monitor">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+          Monitoring
+        </button>
+        <button class="tab" data-page="settings">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+          Settings
+        </button>
+      </nav>
+      <div class="foot" id="msg">ready</div>
+    </nav>
+
+    <main>
+      <section class="page mon-page" id="page-devices">
+        <div id="devices-home">
+          <div class="phead">
+            <div class="phead-left">
+              <h1>Devices</h1>
+              <span class="badge" id="dev-count">4</span>
+            </div>
+            <div class="phead-right">
+              <span class="chip" id="dev-conflict-chip" hidden><span class="state"></span><span id="dev-conflict-lbl"></span></span>
+              <button class="btn" id="dev-kill-top" hidden>Terminate DeepCool</button>
+            </div>
+          </div>
+
+          <div class="dev-cards">
+            <div class="dev-card" id="open-mystique" role="button" tabindex="0">
+              <div class="dev-thumb">
+                <img id="card-frame" alt="DeepCool LCD preview" hidden>
+                <span class="thumb-ph" id="card-frame-ph">480×640</span>
+              </div>
+              <div class="dev-info">
+                <div class="dev-top">
+                  <div>
+                    <div class="dev-name">DeepCool Mystique LCD</div>
+                    <div class="dev-sub">480×640 USB Display · 14-LED Pump RGB</div>
+                  </div>
+                  <span class="chip" id="card-state"><span class="state"></span><span id="card-state-lbl">idle</span></span>
+                </div>
+                <div class="dev-meta">
+                  <span id="card-scene">scene: -</span>
+                  <span id="card-temps">cpu -°C · gpu -°C</span>
+                </div>
+                <div class="dev-actions">
+                  <button type="button" class="btn primary" id="card-toggle">Start</button>
+                  <button type="button" class="btn" id="card-open-btn">Open Studio</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="dev-card" id="open-tv" role="button" tabindex="0">
+              <div class="dev-thumb">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="stroke:var(--ice)"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+              </div>
+              <div class="dev-info">
+                <div class="dev-top">
+                  <div>
+                    <div class="dev-name" id="tv-card-name">Samsung Smart TV</div>
+                    <div class="dev-sub" id="tv-card-sub">UA32F5500 · 192.168.100.35</div>
+                  </div>
+                  <span class="chip" id="tv-card-state"><span class="state"></span><span id="tv-card-state-lbl">checking</span></span>
+                </div>
+                <div class="dev-meta">
+                  <span id="tv-card-vol">vol: -</span>
+                  <span>UPnP · Remote · Cast</span>
+                </div>
+                <div class="dev-actions">
+                  <button type="button" class="btn primary" id="tv-card-mute">Mute</button>
+                  <button type="button" class="btn" id="tv-card-open">Open Remote</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="dev-card" id="open-ble" role="button" tabindex="0">
+              <div class="dev-thumb">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="stroke:var(--mint)"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="4"/></svg>
+              </div>
+              <div class="dev-info">
+                <div class="dev-top">
+                  <div>
+                    <div class="dev-name">Room &amp; PC RGB Sync</div>
+                    <div class="dev-sub" id="ble-card-sub">PC ARGB · Case · Peripherals · BLE</div>
+                  </div>
+                  <span class="chip" id="ble-card-state"><span class="state"></span><span id="ble-card-count">ready</span></span>
+                </div>
+                <div class="dev-meta">
+                  <span>Screen Ambilight · Waves · Priority Control</span>
+                </div>
+                <div class="dev-actions">
+                  <button type="button" class="btn primary" id="ble-card-on">All On</button>
+                  <button type="button" class="btn" id="ble-card-off">All Off</button>
+                  <button type="button" class="btn" id="ble-card-open">Open Studio</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="dev-card" id="open-hub-card">
+              <div class="dev-thumb">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="stroke:var(--ice)"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+              </div>
+              <div class="dev-info">
+                <div class="dev-top">
+                  <div>
+                    <div class="dev-name">Phone Web Remote Hub</div>
+                    <div class="dev-sub" id="hub-url-lbl">http://192.168.100.4:18767</div>
+                  </div>
+                  <span class="chip"><span class="state"></span><span>live</span></span>
+                </div>
+                <div class="dev-meta">
+                  <span>Trackpad · Keyboard · Volume · Room Sync</span>
+                </div>
+                <div class="dev-actions">
+                  <button type="button" class="btn primary" id="hub-copy-btn">Copy Phone URL</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="plugins-wrap" style="margin-top:16px"></div>
+        </div>
+
+        <div id="device-studio" hidden>
+          <div class="phead">
+            <div class="phead-left">
+              <button class="icon-btn" id="back-devices" title="Back to Devices">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                <span>Devices</span>
+              </button>
+              <h1>DeepCool Mystique LCD</h1>
+              <span class="chip" id="studio-sink"><span class="state"></span><span id="sink">lcd</span></span>
+            </div>
+            <div class="phead-right">
+              <button class="btn primary" id="start">Start Stream</button>
+              <button class="btn" id="stop">Stop</button>
+            </div>
+          </div>
+
+          <div class="alert-bar" id="conflict-bar" hidden>
+            <svg class="alert-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+            <div class="alert-text" id="conflict-text">DeepCool app is holding the USB device.</div>
+            <button class="btn" id="conflict-kill">Terminate DeepCool</button>
+          </div>
+
+          <div class="studio-grid">
+            <div class="lcd-stage">
+              <div class="panel wide">
+                <div class="lcd-bezel">
+                  <img id="frame" alt="Live LCD preview" hidden>
+                  <div class="lcd-ph" id="frame-ph">Waiting for first frame...</div>
+                </div>
+                <div class="status" id="sensors" style="text-align:center">sensors</div>
+              </div>
+
+              <div class="panel wide" style="display:flex;flex-direction:column;gap:12px">
+                <div class="ctrl-row">
+                  <span class="ctrl-label">Screen Power</span>
+                  <div class="seg">
+                    <button type="button" id="scr-on" class="on">ON</button>
+                    <button type="button" id="scr-off">OFF</button>
+                  </div>
+                </div>
+                <div class="ctrl-row">
+                  <span class="ctrl-label">Brightness</span>
+                  <input type="range" id="bright" class="range" min="0" max="100" value="80">
+                  <span class="v" id="bright-val" style="font-family:var(--mono);font-size:12px;width:36px;text-align:right">80%</span>
+                </div>
+                <div class="ctrl-row">
+                  <span class="ctrl-label">Update Rate</span>
+                  <div class="seg" id="tick-seg">
+                    <button type="button" data-tick="5000" class="on">5s</button>
+                    <button type="button" data-tick="10000">10s</button>
+                    <button type="button" data-tick="30000">30s</button>
+                    <button type="button" data-tick="60000">60s</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel wide">
+                <div class="ctrl-row" style="margin-bottom:8px">
+                  <span class="ctrl-label">Flash Slots (0–8)</span>
+                  <span class="v" id="status" style="font-family:var(--mono);font-size:11px;color:var(--ice)">idle</span>
+                </div>
+                <div class="grid9" id="slots" style="margin-top:0"></div>
+              </div>
+            </div>
+
+            <div class="panel wide">
+              <div class="stabs" role="tablist">
+                <button type="button" class="stab on" data-stab="media">Templates &amp; Media</button>
+                <button type="button" class="stab" data-stab="designer">Designer</button>
+                <button type="button" class="stab" data-stab="rgb">Pump RGB</button>
+                <button type="button" class="stab" data-stab="info">Hardware Info</button>
+              </div>
+
+              <div id="stab-media">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:14px;border-radius:11px;background:var(--graphite);border:1px solid var(--hairline);flex-wrap:wrap">
+                  <div>
+                    <div style="font-size:12.5px;font-weight:600;color:var(--frost)">Zero-Loading Live Dashboard</div>
+                    <div style="font-size:11px;color:var(--dim)">Updates live every 1s in RAM with zero Loading flash</div>
+                  </div>
+                  <div class="seg" id="dash-seg">
+                    <button type="button" data-dash="5">Temp</button>
+                    <button type="button" data-dash="0">Freq</button>
+                    <button type="button" data-dash="1">Clock</button>
+                    <button type="button" data-dash="99">Graph</button>
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:10px;align-items:stretch;margin-bottom:14px;flex-wrap:wrap">
+                  <div class="dropzone" id="upload-zone" style="flex:1;margin-bottom:0">
+                    <strong>Upload Photo, GIF, or HTML/CSS/JS</strong>
+                    <span>Drop .png, .jpg, .gif, .html here or click to browse</span>
+                    <input type="file" id="upload-file" accept=".png,.jpg,.jpeg,.gif,.html,.htm" hidden>
+                  </div>
+                  <button type="button" class="btn primary" id="toggle-code" style="align-self:center">+ Custom HTML</button>
+                </div>
+
+                <div class="code-editor" id="code-editor" hidden>
+                  <div class="ctrl-row">
+                    <input type="text" id="code-name" class="field" placeholder="my-scene.html" value="custom-live.html" style="flex:1">
+                    <button type="button" class="btn primary" id="code-save">Save &amp; Stream</button>
+                    <button type="button" class="btn" id="code-cancel">Cancel</button>
+                  </div>
+                  <div class="token-hint">Live tokens: {{cpu_temp}} {{cpu_load}} {{gpu_temp}} {{gpu_load}} {{ram_gb}} {{ram_total_gb}} {{ram_pct}} {{ag_model}} {{ag_dir}} {{ag_last}} {{ag_turns}} {{ag_tokens}} {{ag_age}}</div>
+                  <textarea id="code-src" class="field" spellcheck="false"></textarea>
+                </div>
+
+                <div class="sec-head">
+                  <span class="sec-title">Available Scenes &amp; Templates <span class="badge" id="scene-count">0</span></span>
+                  <button type="button" class="icon-btn" id="rescan-scenes" title="Rescan folders">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                  </button>
+                </div>
+                <div class="scene-grid" id="scenes"></div>
+              </div>
+
+              <div id="stab-designer" hidden>
+                <div class="des-grid">
+                  <div class="des-preview-wrap">
+                    <div class="des-preview" id="des-preview">
+                      <div class="dp-top" id="dp-top"></div>
+                      <div class="dp-mid" id="dp-mid"></div>
+                      <div class="dp-bot" id="dp-bot"></div>
+                    </div>
+                  </div>
+
+                  <div class="des-form">
+                    <div class="des-zones">
+                      <div class="des-field">
+                        <label for="dz-top">Top</label>
+                        <select id="dz-top" class="field">
+                          <option value="clock">Clock &amp; Date</option>
+                          <option value="ag">Antigravity Header</option>
+                          <option value="title">Custom Title</option>
+                          <option value="none">None</option>
+                        </select>
+                      </div>
+                      <div class="des-field">
+                        <label for="dz-mid">Middle (Main)</label>
+                        <select id="dz-mid" class="field">
+                          <option value="cpu_temp">CPU Temp</option>
+                          <option value="gpu_temp">GPU Temp</option>
+                          <option value="cpu_load">CPU Load</option>
+                          <option value="clock">Big Clock</option>
+                          <option value="ag">Antigravity Session</option>
+                          <option value="ram">RAM Usage</option>
+                        </select>
+                      </div>
+                      <div class="des-field">
+                        <label for="dz-bl">Bottom Left</label>
+                        <select id="dz-bl" class="field">
+                          <option value="gpu_temp">GPU Temp</option>
+                          <option value="cpu_temp">CPU Temp</option>
+                          <option value="cpu_load">CPU Load</option>
+                          <option value="gpu_load">GPU Load</option>
+                          <option value="ram">RAM %</option>
+                          <option value="clock">Clock</option>
+                          <option value="none">None</option>
+                        </select>
+                      </div>
+                      <div class="des-field">
+                        <label for="dz-br">Bottom Right</label>
+                        <select id="dz-br" class="field">
+                          <option value="cpu_load">CPU Load</option>
+                          <option value="gpu_load">GPU Load</option>
+                          <option value="gpu_temp">GPU Temp</option>
+                          <option value="cpu_temp">CPU Temp</option>
+                          <option value="ram">RAM %</option>
+                          <option value="ag">Antigravity</option>
+                          <option value="none">None</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="des-zones">
+                      <div class="des-field">
+                        <label for="dz-bg">Background Style</label>
+                        <select id="dz-bg" class="field">
+                          <option value="glow">Radial Glow</option>
+                          <option value="anim-aurora">Animated Aurora RGB</option>
+                          <option value="anim-matrix">Animated Matrix Rain</option>
+                          <option value="anim-ring">Animated Cyber Ring</option>
+                          <option value="dark">Obsidian Dark</option>
+                          <option value="aurora">Static Aurora RGB</option>
+                          <option value="grid">Cyber Grid</option>
+                          <option value="solid">Solid Color</option>
+                          <option value="image">Custom Image / GIF</option>
+                        </select>
+                      </div>
+                      <div class="des-field">
+                        <label for="dz-name">Template Name</label>
+                        <input type="text" id="dz-name" class="field" value="my-custom" placeholder="my-custom">
+                      </div>
+                    </div>
+
+                    <div class="ctrl-row" id="dz-title-row" hidden>
+                      <span class="ctrl-label">Top Title</span>
+                      <input type="text" id="dz-title" class="field" value="MY ROOM PC" style="flex:1">
+                    </div>
+
+                    <div class="ctrl-row" id="dz-img-row" hidden>
+                      <span class="ctrl-label">Background Image / GIF</span>
+                      <button type="button" class="btn" id="dz-img-btn">Choose File</button>
+                      <input type="file" id="dz-img-file" accept=".png,.jpg,.jpeg,.webp,.gif" hidden>
+                      <span id="dz-img-name" style="font-size:11.5px;color:var(--dim)">none</span>
+                    </div>
+
+                    <div class="ctrl-row">
+                      <span class="ctrl-label">Accent Color</span>
+                      <div style="display:flex;align-items:center;gap:8px">
+                        <input type="color" id="dz-accent" class="color-pick" value="#38e8ff">
+                        <span class="swatches" id="dz-swatches">
+                          <button type="button" class="swatch" data-hex="#38e8ff" style="--sw:#38e8ff"></button>
+                          <button type="button" class="swatch" data-hex="#34d399" style="--sw:#34d399"></button>
+                          <button type="button" class="swatch" data-hex="#a78bfa" style="--sw:#a78bfa"></button>
+                          <button type="button" class="swatch" data-hex="#f5b45a" style="--sw:#f5b45a"></button>
+                          <button type="button" class="swatch" data-hex="#ff6b5c" style="--sw:#ff6b5c"></button>
+                          <button type="button" class="swatch" data-hex="#ffffff" style="--sw:#ffffff"></button>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="ctrl-row">
+                      <span class="ctrl-label">Background Color</span>
+                      <input type="color" id="dz-bgcol" class="color-pick" value="#0a1220">
+                    </div>
+
+                    <div style="display:flex;gap:8px;margin-top:4px">
+                      <button type="button" class="btn primary" id="dz-save">Save &amp; Apply to LCD</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="stab-rgb" hidden>
+                <div class="rgb-form">
+                  <div class="set-row">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:600;color:var(--frost)">Pump RGB Source (Works on Stock Firmware)</div>
+                      <div class="set-desc">Thermal Warning turns red at high CPU temp. Switch to <b>Screen Sync</b> to match your LCD colors, or <b>Motherboard ARGB</b> to sync with SignalRGB / Aura.</div>
+                    </div>
+                  </div>
+                  <div class="ctrl-row">
+                    <span class="ctrl-label">Light Source</span>
+                    <div class="seg" id="rgb-sources">
+                      <button type="button" data-src="2" class="on">Screen Sync</button>
+                      <button type="button" data-src="0">Motherboard ARGB</button>
+                      <button type="button" data-src="1">Thermal Warning</button>
+                    </div>
+                  </div>
+                  <div class="set-row" style="border-top:1px solid var(--hairline);padding-top:14px;margin-top:4px">
+                    <div>
+                      <div style="font-size:13px;font-weight:500;color:var(--dim)">Direct 14-LED Override (Patched Firmware v16 only)</div>
+                      <div class="set-desc">Per-LED custom effects require patched firmware; on stock firmware use Screen Sync or Motherboard ARGB above.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="rgb-on" checked><span class="slider"></span></label>
+                  </div>
+                  <div class="rgb-ring">
+                    <svg id="rgb-svg" viewBox="0 0 180 180" aria-hidden="true"></svg>
+                  </div>
+                  <div class="ctrl-row">
+                    <span class="ctrl-label">Effect Mode</span>
+                    <div class="seg" id="rgb-modes">
+                      <button type="button" data-mode="sensor" class="on">Thermal</button>
+                      <button type="button" data-mode="solid">Solid</button>
+                      <button type="button" data-mode="wave">Wave</button>
+                      <button type="button" data-mode="rainbow">Rainbow</button>
+                    </div>
+                  </div>
+                  <div class="ctrl-row">
+                    <span class="ctrl-label">Color</span>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <input type="color" id="rgb-color" class="color-pick" value="#38e8ff">
+                      <span class="swatches" id="rgb-presets">
+                        <button type="button" class="swatch" data-hex="#38e8ff" style="--sw:#38e8ff" title="Neon"></button>
+                        <button type="button" class="swatch" data-hex="#7dd3fc" style="--sw:#7dd3fc" title="Ice"></button>
+                        <button type="button" class="swatch" data-hex="#34d399" style="--sw:#34d399" title="Mint"></button>
+                        <button type="button" class="swatch" data-hex="#f5b45a" style="--sw:#f5b45a" title="Amber"></button>
+                        <button type="button" class="swatch" data-hex="#ff6b5c" style="--sw:#ff6b5c" title="Coral"></button>
+                        <button type="button" class="swatch" data-hex="#ffffff" style="--sw:#ffffff" title="White"></button>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="ctrl-row">
+                    <span class="ctrl-label">Animation Pace</span>
+                    <input type="range" id="rgb-pace" class="range" min="1" max="64" value="16">
+                    <span id="rgb-pace-val" style="font-family:var(--mono);font-size:12px;width:30px;text-align:right">16</span>
+                  </div>
+                  <div>
+                    <button type="button" class="btn primary" id="rgb-apply">Apply Direct LEDs</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="stab-info" hidden>
+                <div class="rows">
+                  <div class="row"><span class="k">USB Probe / Firmware</span><span class="v" id="d-probe">probing...</span></div>
+                  <div class="row"><span class="k">Active Scene</span><span class="v" id="d-scene">-</span></div>
+                  <div class="row"><span class="k">Tick Interval</span><span class="v" id="d-tick">-</span></div>
+                  <div class="row"><span class="k">Streaming</span><span class="v" id="d-run">-</span></div>
+                  <div class="row"><span class="k">Sink</span><span class="v" id="d-sink">-</span></div>
+                  <div class="row"><span class="k">Status</span><span class="v" id="d-status">-</span></div>
+                  <div class="row"><span class="k">Live Telemetry</span><span class="v" id="d-sensors">-</span></div>
+                  <div class="row"><span class="k">Conflicting Apps</span><span class="v" id="d-conflicts">none</span></div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+                  <button type="button" class="btn" id="reprobe">Re-probe Device</button>
+                  <button type="button" class="btn" id="info-kill">Terminate Conflicting Apps</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tv-studio" hidden>
+          <div class="phead">
+            <div class="phead-left">
+              <button class="icon-btn" id="back-devices-tv" title="Back to Devices">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                <span>Devices</span>
+              </button>
+              <h1 id="tv-title">Samsung Smart TV</h1>
+              <span class="chip" id="tv-studio-state"><span class="state"></span><span id="tv-studio-lbl">online</span></span>
+            </div>
+            <div class="phead-right">
+              <button class="btn" id="tv-screen-off">Screen Off</button>
+              <button class="btn primary" id="tv-wake">Wake (WoL)</button>
+              <button class="btn" id="tv-power" style="color:var(--coral);border-color:rgba(255,107,92,0.35)">Power Off</button>
+            </div>
+          </div>
+
+          <div class="tv-grid">
+            <div class="panel wide" style="display:flex;flex-direction:column;gap:14px">
+              <h2>Audio &amp; Inputs</h2>
+              <div class="ctrl-row">
+                <span class="ctrl-label">Volume</span>
+                <input type="range" id="tv-vol" class="range" min="0" max="100" value="20">
+                <span id="tv-vol-val" style="font-family:var(--mono);font-size:12.5px;width:30px;text-align:right">20</span>
+              </div>
+              <div class="ctrl-row">
+                <span class="ctrl-label">Mute</span>
+                <label class="switch"><input type="checkbox" id="tv-mute"><span class="slider"></span></label>
+              </div>
+              <div class="rkeys">
+                <button type="button" class="btn" data-tvkey="KEY_SOURCE">Source</button>
+                <button type="button" class="btn" data-tvkey="KEY_HDMI">HDMI</button>
+                <button type="button" class="btn" data-tvkey="KEY_HDMI1">HDMI 1</button>
+                <button type="button" class="btn" data-tvkey="KEY_HDMI2">HDMI 2</button>
+                <button type="button" class="btn" data-tvkey="KEY_SMART">Smart Hub</button>
+                <button type="button" class="btn" data-tvkey="KEY_MENU">Menu</button>
+              </div>
+              <div style="border-top:1px solid var(--hairline);padding-top:12px;display:flex;flex-direction:column;gap:8px">
+                <div class="ctrl-row">
+                  <span class="ctrl-label">Sleep Timer</span>
+                  <div class="seg" id="tv-sleep-seg">
+                    <button type="button" class="on" data-sleep="0">Off</button>
+                    <button type="button" data-sleep="15">15m</button>
+                    <button type="button" data-sleep="30">30m</button>
+                    <button type="button" data-sleep="60">60m</button>
+                  </div>
+                </div>
+                <div class="ctrl-row">
+                  <span class="ctrl-label">TV IP</span>
+                  <input type="text" id="tv-ip" class="field" value="192.168.100.35" style="width:150px">
+                </div>
+                <div class="ctrl-row">
+                  <span class="ctrl-label">MAC</span>
+                  <input type="text" id="tv-mac" class="field" value="78:ab:bb:a2:d3:91" style="width:150px">
+                </div>
+              </div>
+            </div>
+
+            <div class="panel wide" style="display:flex;flex-direction:column;gap:10px;align-items:center">
+              <h2 style="align-self:flex-start;margin-bottom:0">Remote Control</h2>
+              <div class="dpad">
+                <div></div>
+                <button type="button" data-tvkey="KEY_UP" title="Up">▲</button>
+                <div></div>
+                <button type="button" data-tvkey="KEY_LEFT" title="Left">◀</button>
+                <button type="button" class="ok" data-tvkey="KEY_ENTER" title="OK">OK</button>
+                <button type="button" data-tvkey="KEY_RIGHT" title="Right">▶</button>
+                <div></div>
+                <button type="button" data-tvkey="KEY_DOWN" title="Down">▼</button>
+                <div></div>
+              </div>
+              <div class="rkeys" style="width:100%">
+                <button type="button" class="btn" data-tvkey="KEY_RETURN">Back</button>
+                <button type="button" class="btn" data-tvkey="KEY_HOME">Home</button>
+                <button type="button" class="btn" data-tvkey="KEY_EXIT">Exit</button>
+                <button type="button" class="btn" data-tvkey="KEY_VOLUP">Vol +</button>
+                <button type="button" class="btn" data-tvkey="KEY_MUTE">Mute</button>
+                <button type="button" class="btn" data-tvkey="KEY_CHUP">Ch +</button>
+                <button type="button" class="btn" data-tvkey="KEY_VOLDOWN">Vol -</button>
+                <button type="button" class="btn" data-tvkey="KEY_INFO">Info</button>
+                <button type="button" class="btn" data-tvkey="KEY_CHDOWN">Ch -</button>
+                <button type="button" class="btn" data-tvkey="KEY_PLAY">Play</button>
+                <button type="button" class="btn" data-tvkey="KEY_PAUSE">Pause</button>
+                <button type="button" class="btn" data-tvkey="KEY_STOP">Stop</button>
+              </div>
+            </div>
+
+            <div class="panel wide" style="display:flex;flex-direction:column;gap:12px">
+              <h2>Live Display, 1080p NVENC Mirror, Templates &amp; Movies</h2>
+              <div style="background:rgba(56,232,255,.07);border:1px solid rgba(56,232,255,.22);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <button type="button" class="btn primary" id="tv-launch-dash" style="flex:1;justify-content:center">Auto-Launch Live Dashboard on TV</button>
+                  <button type="button" class="btn" id="tv-stop-browser" title="Close TV Browser">Close</button>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <label class="tgl" style="font-size:11.5px;color:var(--ink)"><input type="checkbox" id="tv-auto-launch">Always keep TV active</label>
+                  <div class="seg" id="tv-auto-mode">
+                    <button type="button" class="on" data-amode="display">Display</button>
+                    <button type="button" data-amode="stream">Stream</button>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <label class="tgl" style="font-size:11.5px;color:var(--dim)"><input type="checkbox" id="tv-skip-tv" checked>Don't override TV / HDMI</label>
+                  <div style="display:flex;gap:6px;align-items:center">
+                    <code id="tv-live-url" style="font-family:var(--mono);font-size:11px;color:var(--ink);background:rgba(0,0,0,.35);padding:2px 7px;border-radius:6px">http://192.168.100.4:18766</code>
+                    <button type="button" class="btn" id="tv-copy-url" style="padding:2px 8px;font-size:11px">Copy</button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:8px;align-items:center">
+                <button type="button" class="btn" id="tv-stream-pc" style="flex:1;justify-content:center;border-color:rgba(52,211,153,.4);color:var(--mint)">Stream PC Screen (NVENC)</button>
+                <button type="button" class="btn" id="tv-cast-stop">Stop</button>
+              </div>
+              <div class="ctrl-row">
+                <span class="ctrl-label">Stream Quality</span>
+                <div class="seg" id="tv-qual-seg">
+                  <button type="button" data-qual="720p60">720p60</button>
+                  <button type="button" class="on" data-qual="1080p30">1080p30</button>
+                  <button type="button" data-qual="1080p60">1080p60</button>
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <span style="font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase">18 Live Animated Templates</span>
+                <label class="tgl" style="font-size:11.5px;color:var(--dim)"><input type="checkbox" id="tv-auto-cycle">Auto-cycle 30s</label>
+              </div>
+              <div class="scene-grid" id="tv-templates" style="grid-template-columns:repeat(auto-fill,minmax(115px,1fr))">
+                <div class="scard active" data-tvtpl="mission">
+                  <div class="scard-art" style="height:40px;background:radial-gradient(circle at 80% 20%,rgba(56,232,255,.45),#09101a 70%)"><span class="scard-kind">LIVE</span></div>
+                  <div class="scard-foot"><span class="scard-name">Mission Control</span></div>
+                </div>
+                <div class="scard" data-tvtpl="audioreactor">
+                  <div class="scard-art" style="height:40px;background:linear-gradient(135deg,#021512,#0ea5e9 48%,#22ff88 92%)"><span class="scard-kind">MUSIC</span></div>
+                  <div class="scard-foot"><span class="scard-name">Audio Reactor</span></div>
+                </div>
+                <div class="scard" data-tvtpl="neongreen">
+                  <div class="scard-art" style="height:40px;background:linear-gradient(180deg,#032917 0%,#22ff88 58%,#020c07 100%)"><span class="scard-kind">GREEN</span></div>
+                  <div class="scard-foot"><span class="scard-name">Neon Green 3D</span></div>
+                </div>
+                <div class="scard" data-tvtpl="cyberblue">
+                  <div class="scard-art" style="height:40px;background:linear-gradient(180deg,#021b36 0%,#38e8ff 58%,#020812 100%)"><span class="scard-kind">BLUE</span></div>
+                  <div class="scard-foot"><span class="scard-name">Electric Blue 3D</span></div>
+                </div>
+                <div class="scard" data-tvtpl="emeraldpulse">
+                  <div class="scard-art" style="height:40px;background:radial-gradient(circle at 50% 50%,#22ff88 0%,#0ea5e9 38%,#020c08 82%)"><span class="scard-kind">SONAR</span></div>
+                  <div class="scard-foot"><span class="scard-name">Emerald Pulse</span></div>
+                </div>
+                <div class="scard" data-tvtpl="emeraldcircuit">
+                  <div class="scard-art" style="height:40px;background:linear-gradient(90deg,#02120b,#10b981 50%,#38e8ff 95%)"><span class="scard-kind">PCB</span></div>
+                  <div class="scard-foot"><span class="scard-name">Emerald Circuit</span></div>
+                </div>
+                <div class="scard" data-tvtpl="neonrings">
+                  <div class="scard-art" style="height:40px;background:radial-gradient(circle at 50% 50%,#22ff88 0%,#38e8ff 36%,#0ea5e9 64%,#04060f 86%)"><span class="scard-kind">TUNNEL</span></div>
+                  <div class="scard-foot"><span class="scard-name">Neon Tunnel</span></div>
+                </div>
+                <div class="scard" data-tvtpl="neonpulse">
+                  <div class="scard-art" style="height:40px;background:linear-gradient(120deg,#040812 10%,#22ff88 45%,#38e8ff 72%,#0ea5e9 95%)"><span class="scard-kind">WAVE</span></div>
+                  <div class="scard-foot"><span class="scard-name">Neon Waves</span></div>
+                </div>
+                <div class="scard" data-tvtpl="cockpit">
+                  <div class="scard-art" style="height:40px;background:radial-gradient(circle at 50% 50%,rgba(56,232,255,.35),#07101c 75%)"><span class="scard-kind">HUD</span></div>
+                  <div class="scard-foot"><span class="scard-name">Cyber Cockpit</span></div>
+                </div>
+                <div class="scard" data-tvtpl="antigravity">
+                  <div class="scard-art" style="height:40px;background:radial-gradient(circle at 30% 30%,rgba(34,255,136,.45),#06141a 75%)"><span class="scard-kind">AI</span></div>
+                  <div class="scard-foot"><span class="scard-name">Antigravity</span></div>
+                </div>
+                <div class="scard" data-tvtpl="telemetry">
+                  <div class="scard-art" style="height:40px;background:linear-gradient(135deg,#0c2c3d,#07131d 60%,#0a2e22)"><span class="scard-kind">PRO</span></div>
+                  <div class="scard-foot"><span class="scard-name">System Stats</span></div>
+                </div>
+                <div class="scard" data-tvtpl="aurora">
+                  <div class="scard-art" style="height:40px;background:linear-gradient(135deg,#22ff88,#38e8ff 50%,#0ea5e9 90%)"><span class="scard-kind">ANIM</span></div>
+                  <div class="scard-foot"><span class="scard-name">Emerald Aurora</span></div>
+                </div>
+                <div class="scard" data-tvtpl="matrix">
+                  <div class="scard-art" style="height:40px;background:radial-gradient(circle at 50% 40%,rgba(52,211,153,.45),#040907 75%)"><span class="scard-kind">ANIM</span></div>
+                  <div class="scard-foot"><span class="scard-name">Matrix Wall</span></div>
+                </div>
+                <div class="scard" data-tvtpl="network">
+                  <div class="scard-art" style="height:40px;background:radial-gradient(circle at 50% 50%,rgba(56,232,255,.45),#050912 75%)"><span class="scard-kind">NET</span></div>
+                  <div class="scard-foot"><span class="scard-name">Neural Net</span></div>
+                </div>
+                <div class="scard" data-tvtpl="synthwave">
+                  <div class="scard-art" style="height:40px;background:linear-gradient(180deg,#1d0b3a 0%,#ec4899 58%,#090414 100%)"><span class="scard-kind">3D</span></div>
+                  <div class="scard-foot"><span class="scard-name">Neon Synthwave</span></div>
+                </div>
+                <div class="scard" data-tvtpl="neoncyber">
+                  <div class="scard-art" style="height:40px;background:linear-gradient(135deg,#070414,#00e5ff 48%,#ec4899 88%)"><span class="scard-kind">CITY</span></div>
+                  <div class="scard-foot"><span class="scard-name">Neon Cyber City</span></div>
+                </div>
+                <div class="scard" data-tvtpl="plasma">
+                  <div class="scard-art" style="height:40px;background:radial-gradient(circle at 25% 35%,#38e8ff,transparent 55%),radial-gradient(circle at 75% 65%,#22ff88,#060714 75%)"><span class="scard-kind">RGB</span></div>
+                  <div class="scard-foot"><span class="scard-name">Cyber Plasma</span></div>
+                </div>
+                <div class="scard" data-tvtpl="clock">
+                  <div class="scard-art" style="height:40px;background:linear-gradient(145deg,#182436,#070b12)"><span class="scard-kind">LIVE</span></div>
+                  <div class="scard-foot"><span class="scard-name">Studio Clock</span></div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:6px">
+                <input type="text" id="tv-banner-txt" class="field" placeholder="Show live banner message on TV..." style="flex:1">
+                <button type="button" class="btn" id="tv-banner-send">Show</button>
+                <button type="button" class="btn" id="tv-banner-clear">Clear</button>
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="tv-pick-movie" style="flex:1;justify-content:center">Pick &amp; Play Movie / Video</button>
+                <button type="button" class="btn" id="tv-toggle-designer" style="border-color:rgba(56,232,255,.45);color:var(--ice)">Visual TV Designer</button>
+                <button type="button" class="btn" id="tv-toggle-code">+ HTML</button>
+              </div>
+
+              <div class="code-editor" id="tv-designer" hidden style="gap:10px">
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <strong style="font-size:12.5px;color:var(--ice)">Visual 16:9 TV Designer (Live 1s Stats)</strong>
+                  <div style="display:flex;gap:6px">
+                    <button type="button" class="btn primary" id="tvd-push">Push Live to TV</button>
+                    <button type="button" class="btn" id="tvd-close">Close</button>
+                  </div>
+                </div>
+                <div id="tvd-preview" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid rgba(56,232,255,.35);background:#020c07;padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between;font-family:var(--mono)">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;z-index:1">
+                    <div id="tvd-p-tl" style="font-size:11px;font-weight:700;color:#22ff88;letter-spacing:.1em">ROOMCTL LIVE</div>
+                    <div id="tvd-p-tr" style="font-size:14px;font-weight:700;color:#f4f8ff">02:55</div>
+                  </div>
+                  <div style="text-align:center;z-index:1">
+                    <div id="tvd-p-mid" style="font-size:32px;font-weight:700;line-height:1;color:#f4fff9">52°C</div>
+                    <div id="tvd-p-midsub" style="font-size:10px;color:#9eb5ca;margin-top:3px">CPU TEMP</div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:flex-end;z-index:1">
+                    <div style="background:rgba(4,12,18,.7);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:4px 10px">
+                      <div id="tvd-p-blk" style="font-size:8px;color:#8ea3b8">CPU LOAD</div>
+                      <div id="tvd-p-blv" style="font-size:13px;font-weight:700;color:#22ff88">28%</div>
+                    </div>
+                    <div style="background:rgba(4,12,18,.7);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:4px 10px;text-align:right">
+                      <div id="tvd-p-brk" style="font-size:8px;color:#8ea3b8">GPU TEMP</div>
+                      <div id="tvd-p-brv" style="font-size:13px;font-weight:700;color:#38e8ff">46°C</div>
+                    </div>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)">Top Left
+                    <select id="tvd-tl" class="field">
+                      <option value="title">Custom Title</option>
+                      <option value="music">Now Playing Music</option>
+                      <option value="ag_model">Antigravity Model</option>
+                      <option value="clock">Clock</option>
+                      <option value="none">None</option>
+                    </select>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)">Top Right
+                    <select id="tvd-tr" class="field">
+                      <option value="clock">Clock</option>
+                      <option value="date">Date &amp; Clock</option>
+                      <option value="music">Now Playing Music</option>
+                      <option value="uptime">System Uptime</option>
+                      <option value="peak_temp">Peak Temp</option>
+                      <option value="none">None</option>
+                    </select>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)">Center Hero
+                    <select id="tvd-mid" class="field">
+                      <option value="cpu_temp">CPU Temp</option>
+                      <option value="gpu_temp">GPU Temp</option>
+                      <option value="clock">Big Clock</option>
+                      <option value="music">Now Playing Music</option>
+                      <option value="ag_last">Antigravity Session</option>
+                      <option value="ram_pct">RAM Usage %</option>
+                      <option value="none">None</option>
+                    </select>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)">Background Style
+                    <select id="tvd-bgstyle" class="field">
+                      <option value="neongreen">Neon Green 3D Grid (Anim)</option>
+                      <option value="cyberblue">Electric Blue 3D Grid (Anim)</option>
+                      <option value="aurora">Emerald Aurora (Anim)</option>
+                      <option value="matrix">Matrix Rain (Anim)</option>
+                      <option value="sonar">Emerald Sonar (Anim)</option>
+                      <option value="glow">Radial Glow</option>
+                      <option value="solid">Solid Color</option>
+                    </select>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)">Bottom Left
+                    <select id="tvd-bl" class="field">
+                      <option value="cpu_load">CPU Load %</option>
+                      <option value="cpu_temp">CPU Temp</option>
+                      <option value="cpu_clock">CPU Clock</option>
+                      <option value="gpu_temp">GPU Temp</option>
+                      <option value="gpu_vram">GPU VRAM</option>
+                      <option value="ram_pct">RAM %</option>
+                      <option value="ram_gb">RAM GB</option>
+                      <option value="music">Now Playing</option>
+                      <option value="ag_turns">Antigravity Turns</option>
+                      <option value="none">None</option>
+                    </select>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)">Bottom Right
+                    <select id="tvd-br" class="field">
+                      <option value="gpu_temp">GPU Temp</option>
+                      <option value="gpu_load">GPU Load %</option>
+                      <option value="gpu_power">GPU Power (W)</option>
+                      <option value="gpu_vram">GPU VRAM</option>
+                      <option value="ram_pct">RAM %</option>
+                      <option value="ram_gb">RAM GB</option>
+                      <option value="cpu_temp">CPU Temp</option>
+                      <option value="uptime">Uptime</option>
+                      <option value="procs">Processes</option>
+                      <option value="none">None</option>
+                    </select>
+                  </label>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <input type="text" id="tvd-title" class="field" value="ROOMCTL LIVE" placeholder="Custom Title" style="flex:1;min-width:120px">
+                  <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)">BG <input type="color" id="tvd-bgcol" value="#020c07" style="width:28px;height:24px;border:0;background:none;cursor:pointer"></label>
+                  <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)">Accent <input type="color" id="tvd-acc" value="#22ff88" style="width:28px;height:24px;border:0;background:none;cursor:pointer"></label>
+                  <button type="button" class="btn" id="tvd-bgimg-btn" style="font-size:11px">BG Image</button>
+                  <button type="button" class="btn" id="tvd-bgimg-clr" style="font-size:11px" hidden>Clear BG</button>
+                  <input type="file" id="tvd-bgimg-file" accept=".jpg,.jpeg,.png,.gif,.webp" hidden>
+                </div>
+              </div>
+              <div class="code-editor" id="tv-code-editor" hidden>
+                <div class="ctrl-row">
+                  <span style="font-size:11px;color:var(--muted)">Tokens: {{cpu_temp}} {{cpu_load}} {{gpu_temp}} {{ram_pct}} {{ag_last}}</span>
+                  <div style="display:flex;gap:6px">
+                    <button type="button" class="btn primary" id="tv-code-cast">Push Live to TV</button>
+                    <button type="button" class="btn" id="tv-code-cancel">Cancel</button>
+                  </div>
+                </div>
+                <textarea id="tv-code-src" class="field" spellcheck="false" style="min-height:130px"></textarea>
+              </div>
+
+              <div class="dropzone" id="tv-cast-zone" style="margin-bottom:0;padding:10px">
+                <strong>Show Photo or GIF on Live Display</strong>
+                <span>Drop .jpg, .png, .gif or click to browse</span>
+                <input type="file" id="tv-cast-file" accept=".jpg,.jpeg,.png,.gif,.webp" hidden>
+              </div>
+              <div style="display:flex;gap:8px">
+                <input type="text" id="tv-cast-url" class="field" placeholder="C:\Videos\movie.mp4 or http://... URL" style="flex:1">
+                <button type="button" class="btn" id="tv-cast-go">Play</button>
+                <button type="button" class="btn" id="tv-refresh" title="Refresh status">↻</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="ble-studio" hidden>
+          <div class="phead">
+            <div class="phead-left">
+              <button class="icon-btn" id="back-devices-ble" title="Back to Devices">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                <span>Devices</span>
+              </button>
+              <h1>Room RGB Lights (Bluetooth LE)</h1>
+              <span class="chip"><span class="state"></span><span id="ble-studio-count">2 lights</span></span>
+            </div>
+            <div class="phead-right">
+              <button class="btn" id="ble-scan-btn">Scan BLE</button>
+              <button class="btn primary" id="ble-all-on">All On</button>
+              <button class="btn" id="ble-all-off">All Off</button>
+            </div>
+          </div>
+
+          <div class="tv-grid">
+            <div class="panel wide" style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <h2 style="margin:0">PC Hardware &amp; BLE Lights</h2>
+                <label class="tgl" style="font-size:12px;color:var(--mint)"><input type="checkbox" id="ble-sync-all" checked>Sync All</label>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="pcrgb-priority" style="flex:1;justify-content:center">Take Priority Control (Admin)</button>
+                <button type="button" class="btn" id="pcrgb-refresh" title="Rescan PC RGB hardware">↻</button>
+              </div>
+              <div id="pcrgb-conflicts" style="font-size:11.5px;color:var(--amber)" hidden></div>
+              <div id="pcrgb-list" style="display:flex;flex-direction:column;gap:6px"></div>
+              <div style="border-top:1px solid var(--hairline);padding-top:10px;font-size:11px;color:var(--muted)">Bluetooth LE Strips</div>
+              <div id="ble-lights-list" style="display:flex;flex-direction:column;gap:8px"></div>
+            </div>
+
+            <div class="panel wide" style="display:flex;flex-direction:column;gap:14px">
+              <h2>Color &amp; Brightness</h2>
+              <div class="ctrl-row">
+                <span class="ctrl-label">Color</span>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input type="color" id="ble-color" value="#00ff04" style="width:48px;height:32px;border:0;background:none;cursor:pointer">
+                  <button type="button" class="btn primary" id="ble-apply-color">Apply Color</button>
+                </div>
+              </div>
+              <div id="ble-swatches" style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="swatch" data-hex="#00ff04" style="--sw:#00ff04" title="Pure Neon Green"></button>
+                <button type="button" class="swatch" data-hex="#00b800" style="--sw:#00b800" title="Forest Green"></button>
+                <button type="button" class="swatch" data-hex="#44ff00" style="--sw:#44ff00" title="Lime Green"></button>
+                <button type="button" class="swatch" data-hex="#0066ff" style="--sw:#0066ff" title="Electric Blue"></button>
+                <button type="button" class="swatch" data-hex="#001eff" style="--sw:#001eff" title="Deep Blue"></button>
+                <button type="button" class="swatch" data-hex="#00e5ff" style="--sw:#00e5ff" title="Cyan"></button>
+                <button type="button" class="swatch" data-hex="#ffffff" style="--sw:#ffffff" title="White"></button>
+                <button type="button" class="swatch" data-hex="#ff8800" style="--sw:#ff8800" title="Warm Amber"></button>
+                <button type="button" class="swatch" data-hex="#ff0000" style="--sw:#ff0000" title="Pure Red"></button>
+                <button type="button" class="swatch" data-hex="#ff0088" style="--sw:#ff0088" title="Hot Pink"></button>
+              </div>
+              <div class="ctrl-row">
+                <span class="ctrl-label">Brightness</span>
+                <input type="range" id="ble-bright" class="range" min="1" max="100" value="85">
+                <span id="ble-bright-val" style="font-family:var(--mono);font-size:12.5px;width:38px;text-align:right">85%</span>
+              </div>
+            </div>
+
+            <div class="panel wide" style="display:flex;flex-direction:column;gap:12px">
+              <h2>Live Scenes, Screen Ambilight &amp; Low/High Light Wave</h2>
+              <div style="display:flex;gap:8px">
+                <button type="button" class="btn primary" id="ble-ambilight-btn" style="flex:1;justify-content:center">Screen Monitor Ambilight (Live)</button>
+                <button type="button" class="btn" id="ble-scene-stop">Stop</button>
+              </div>
+              <div class="scene-grid" id="ble-scenes" style="grid-template-columns:repeat(auto-fill,minmax(115px,1fr))">
+                <div class="scard" data-bscene="ambilight">
+                  <div class="scard-art" style="height:38px;background:linear-gradient(135deg,#0ea5e9,#22ff88 55%,#f59e0b)"><span class="scard-kind">SYNC</span></div>
+                  <div class="scard-foot"><span class="scard-name">Screen Sync</span></div>
+                </div>
+                <div class="scard" data-bscene="thermal">
+                  <div class="scard-art" style="height:38px;background:linear-gradient(90deg,#00d4ff,#22ff88 45%,#f59e0b 75%,#ef4444)"><span class="scard-kind">CPU</span></div>
+                  <div class="scard-foot"><span class="scard-name">Thermal Sync</span></div>
+                </div>
+                <div class="scard" data-bscene="emerald_breathe">
+                  <div class="scard-art" style="height:38px;background:radial-gradient(circle at 50% 50%,#22ff88,#02150b 78%)"><span class="scard-kind">WAVE</span></div>
+                  <div class="scard-foot"><span class="scard-name">Emerald Breathe</span></div>
+                </div>
+                <div class="scard" data-bscene="blue_pulse">
+                  <div class="scard-art" style="height:38px;background:radial-gradient(circle at 50% 50%,#00d4ff,#031024 78%)"><span class="scard-kind">BLUE</span></div>
+                  <div class="scard-foot"><span class="scard-name">Electric Pulse</span></div>
+                </div>
+                <div class="scard" data-bscene="cyber_wave">
+                  <div class="scard-art" style="height:38px;background:linear-gradient(135deg,#22ff88,#00d4ff)"><span class="scard-kind">DUAL</span></div>
+                  <div class="scard-foot"><span class="scard-name">Cyber Wave</span></div>
+                </div>
+                <div class="scard" data-bscene="aurora">
+                  <div class="scard-art" style="height:38px;background:linear-gradient(135deg,#10b981,#38e8ff 50%,#0284c7)"><span class="scard-kind">ANIM</span></div>
+                  <div class="scard-foot"><span class="scard-name">Aurora Flow</span></div>
+                </div>
+                <div class="scard" data-bscene="midnight">
+                  <div class="scard-art" style="height:38px;background:linear-gradient(135deg,#071636,#0a3b2c)"><span class="scard-kind">LOW</span></div>
+                  <div class="scard-foot"><span class="scard-name">Midnight Focus</span></div>
+                </div>
+                <div class="scard" data-bscene="sunset">
+                  <div class="scard-art" style="height:38px;background:linear-gradient(135deg,#ff410f,#ffb428)"><span class="scard-kind">WARM</span></div>
+                  <div class="scard-foot"><span class="scard-name">Sunset Chill</span></div>
+                </div>
+                <div class="scard" data-bscene="gaming_neon">
+                  <div class="scard-art" style="height:38px;background:linear-gradient(90deg,#22ff88 50%,#00e5ff 50%)"><span class="scard-kind">FAST</span></div>
+                  <div class="scard-foot"><span class="scard-name">Gaming Neon</span></div>
+                </div>
+              </div>
+
+              <div style="border-top:1px solid var(--hairline);padding-top:10px;display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <span style="font-size:11px;color:var(--ice);font-weight:600;letter-spacing:.08em;text-transform:uppercase">Custom Low / High Light Designer</span>
+                  <label class="tgl" style="font-size:11.5px;color:var(--dim)"><input type="checkbox" id="ble-dual" checked>Dual-Zone Wave</label>
+                </div>
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                  <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted)">Low / Light 1 <input type="color" id="ble-col-a" value="#00ff04" style="width:32px;height:24px;border:0;background:none;cursor:pointer"></label>
+                  <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted)">High / Light 2 <input type="color" id="ble-col-b" value="#0066ff" style="width:32px;height:24px;border:0;background:none;cursor:pointer"></label>
+                  <button type="button" class="btn primary" id="ble-run-custom" style="margin-left:auto;font-size:11.5px">Run Custom Wave</button>
+                </div>
+                <div class="ctrl-row">
+                  <span class="ctrl-label">Low Light</span>
+                  <input type="range" id="ble-min-b" class="range" min="2" max="100" value="15">
+                  <span id="ble-min-val" style="font-family:var(--mono);font-size:12px;width:36px;text-align:right">15%</span>
+                </div>
+                <div class="ctrl-row">
+                  <span class="ctrl-label">High Light</span>
+                  <input type="range" id="ble-max-b" class="range" min="5" max="100" value="100">
+                  <span id="ble-max-val" style="font-family:var(--mono);font-size:12px;width:36px;text-align:right">100%</span>
+                </div>
+                <div class="ctrl-row">
+                  <span class="ctrl-label">Wave Speed</span>
+                  <input type="range" id="ble-speed" class="range" min="1" max="100" value="55">
+                  <span id="ble-speed-val" style="font-family:var(--mono);font-size:12px;width:36px;text-align:right">55%</span>
+                </div>
+              </div>
+
+              <div class="rkeys" id="ble-effects" style="grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--hairline);padding-top:10px">
+                <button type="button" class="btn" data-fx="green_fade" style="font-size:11px">HW Green</button>
+                <button type="button" class="btn" data-fx="blue_fade" style="font-size:11px">HW Blue</button>
+                <button type="button" class="btn" data-fx="rainbow" style="font-size:11px">HW Rainbow</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page mon-page" id="page-settings" hidden>
+        <div class="phead"><h1>Settings</h1></div>
+        <div class="set-grid">
+          <div class="panel wide">
+            <h2>Startup &amp; System Tray</h2>
+            <div class="set-row">
+              <div>
+                <div style="font-size:13.5px;font-weight:500">Launch on Windows startup</div>
+                <div class="set-desc">Automatically start Your Room Your Control in the system tray when Windows boots, syncing LCD, TV, RGB &amp; Phone Hub.</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="set-autostart"><span class="slider"></span></label>
+            </div>
+            <div class="set-row">
+              <div>
+                <div style="font-size:13.5px;font-weight:500">Start minimized to system tray</div>
+                <div class="set-desc">Keep the window hidden on launch while all background servers &amp; RGB sync run silently.</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="set-start-min"><span class="slider"></span></label>
+            </div>
+            <div class="set-row">
+              <div>
+                <div style="font-size:13.5px;font-weight:500">Close to system tray</div>
+                <div class="set-desc">Clicking the window close button hides to the system tray instead of stopping your room services.</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="set-close-tray" checked><span class="slider"></span></label>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button type="button" class="btn" id="set-quit-app" style="color:var(--coral);border-color:rgba(248,113,113,.35)">Quit App Completely</button>
+            </div>
+          </div>
+
+          <div class="panel wide">
+            <h2>Device Access &amp; Conflict Guard</h2>
+            <div class="set-row">
+              <div>
+                <div style="font-size:13.5px;font-weight:500">Auto-terminate conflicting apps</div>
+                <div class="set-desc">Automatically stop DeepCool app and deep_service when they block USB access to the cooler LCD.</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="kill-conflict"><span class="slider"></span></label>
+            </div>
+            <div class="set-row">
+              <div>
+                <div style="font-size:13px;color:var(--dim)">Currently detected</div>
+                <div class="set-desc" id="set-conflicts" style="font-family:var(--mono)">Checking...</div>
+              </div>
+              <button type="button" class="btn" id="set-kill-now">Terminate Now</button>
+            </div>
+          </div>
+
+          <div class="panel wide">
+            <h2>Monitoring &amp; Sensors</h2>
+            <div class="set-row">
+              <label class="k" for="poll">Poll seconds</label>
+              <input type="number" id="poll" class="field" min="1" max="300" value="5" style="width:110px">
+            </div>
+            <div class="set-row">
+              <label class="k" for="lhm-url">LHM Web URL</label>
+              <input type="text" id="lhm-url" class="field" style="flex:1;max-width:260px">
+            </div>
+            <div class="set-row">
+              <div>
+                <div style="font-size:13.5px;font-weight:500">LibreHardwareMonitor source</div>
+                <div class="set-desc">Optional remote web server for motherboard fans &amp; voltages.</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="lhm-on"><span class="slider"></span></label>
+            </div>
+            <div style="margin-top:14px">
+              <button class="btn primary" id="save">Save settings</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page mon-page" id="page-monitor" hidden>
+        <div class="phead">
+          <div class="phead-left">
+            <h1>Monitoring</h1>
+            <button class="live-pill" id="live-toggle" title="Pause or resume live updates">
+              <span class="pulse"></span>
+              <span id="live-label">Live · 5s</span>
+            </button>
+            <button class="icon-btn" id="mon-refresh" title="Refresh now" aria-label="Refresh now">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            </button>
+          </div>
+          <div class="phead-right">
+            <div class="chips" id="sources"></div>
+            <button class="icon-btn on" id="drawer-toggle" title="Toggle sensor library">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              <span>Sensors</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="alert-bar" id="lhm-bar" hidden>
+          <svg class="alert-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          <div class="alert-text" id="lhm-text"></div>
+          <button class="btn" id="lhm-retry">Retry</button>
+          <button class="alert-dismiss" id="lhm-dismiss" title="Dismiss" aria-label="Dismiss">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="vitals" id="vitals">
+          <button class="vital" id="v-cpu" style="--vc: var(--ice)" data-metric="sys.load">
+            <div class="vital-top">
+              <span class="vital-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>CPU</span>
+              <span class="vital-sub" id="v-cpu-sub">-</span>
+            </div>
+            <div class="vital-main"><span class="vital-val" id="v-cpu-val">-</span><span class="vital-unit" id="v-cpu-unit">%</span></div>
+            <div class="vital-bar"><div class="vital-fill" id="v-cpu-bar"></div></div>
+          </button>
+
+          <button class="vital" id="v-mem" style="--vc: var(--neon)" data-metric="sys.mem_used">
+            <div class="vital-top">
+              <span class="vital-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M11 10v4M15 10v4M19 10v4"/></svg>Memory</span>
+              <span class="vital-sub" id="v-mem-sub">-</span>
+            </div>
+            <div class="vital-main"><span class="vital-val" id="v-mem-val">-</span><span class="vital-unit" id="v-mem-unit">%</span></div>
+            <div class="vital-bar"><div class="vital-fill" id="v-mem-bar"></div></div>
+          </button>
+
+          <button class="vital" id="v-gpu" style="--vc: var(--mint)" data-metric="gpu.load">
+            <div class="vital-top">
+              <span class="vital-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="10" cy="12" r="3"/><path d="M14 12h4"/></svg><span id="v-gpu-name">GPU</span></span>
+              <span class="vital-sub" id="v-gpu-sub">-</span>
+            </div>
+            <div class="vital-main"><span class="vital-val" id="v-gpu-val">-</span><span class="vital-unit" id="v-gpu-unit">%</span></div>
+            <div class="vital-bar"><div class="vital-fill" id="v-gpu-bar"></div></div>
+          </button>
+
+          <button class="vital" id="v-therm" style="--vc: var(--amber)" data-metric="sys.procs">
+            <div class="vital-top">
+              <span class="vital-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4a2 2 0 0 0-4 0v10a4 4 0 1 0 4 0z"/><path d="M12 10v6"/></svg><span id="v-therm-name">Thermal</span></span>
+              <span class="vital-sub" id="v-therm-sub">-</span>
+            </div>
+            <div class="vital-main"><span class="vital-val" id="v-therm-val">-</span><span class="vital-unit" id="v-therm-unit"></span></div>
+            <div class="vital-bar"><div class="vital-fill" id="v-therm-bar"></div></div>
+          </button>
+        </div>
+
+        <div class="mon-workspace" id="mon-workspace">
+          <div class="mon-main">
+            <div class="panel wide trend-panel">
+              <div class="trend-head">
+                <div class="trend-title-wrap">
+                  <span class="trend-icon" id="chart-icon"></span>
+                  <div class="trend-meta">
+                    <span class="trend-name" id="chart-name">CPU Load</span>
+                    <span class="trend-group" id="chart-group">system</span>
+                  </div>
+                </div>
+                <div class="trend-stats">
+                  <div class="trend-now">
+                    <span class="trend-now-val" id="chart-now">-</span>
+                    <span class="trend-now-unit" id="chart-unit"></span>
+                  </div>
+                  <div class="stat-pills">
+                    <span class="stat-pill"><span class="sk">min</span><span class="sv" id="lo">-</span></span>
+                    <span class="stat-pill"><span class="sk">avg</span><span class="sv" id="avg">-</span></span>
+                    <span class="stat-pill"><span class="sk">max</span><span class="sv" id="hi">-</span></span>
+                  </div>
+                </div>
+              </div>
+              <div class="plot">
+                <svg id="chart" viewBox="0 0 640 184" preserveAspectRatio="none"></svg>
+                <div class="plot-empty" id="plot-empty" hidden>Collecting history samples...</div>
+                <div class="tip" id="tip"></div>
+              </div>
+            </div>
+
+            <div class="board-sec">
+              <div class="sec-head">
+                <span class="sec-title">Pinned dashboard <span class="badge" id="pin-count">0</span></span>
+                <span class="sec-hint">Click to inspect · Drag to reorder</span>
+              </div>
+              <div class="board" id="board"></div>
+            </div>
+          </div>
+
+          <aside class="panel wide palette" id="palette">
+            <div class="pal-head">
+              <span class="pal-title">Sensors <span class="badge" id="count">0</span></span>
+            </div>
+            <div class="searchwrap">
+              <svg class="s-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="text" id="q" class="field" aria-label="Search sensors" placeholder="Search sensors...">
+              <button class="search-clear" id="q-clear" hidden aria-label="Clear search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="gpills" id="group-pills" role="tablist" aria-label="Sensor groups"></div>
+            <div id="palette-body"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+const invoke = window.__TAURI__?.core?.invoke;
+const $ = (s) => document.querySelector(s);
+const tabs = [...document.querySelectorAll('.tab')];
+let page = 'devices', inStudio = false, studioTab = 'media';
+let pollSecs = 5, lastRun = 0, lastProbe = 0, lastConflictCheck = 0;
+let monitorPaused = false, monitorBusy = false, lhmDismissed = false, drawerOpen = true;
+let widgets = [], metrics = [], hist = {}, openEditor = null, dragKey = null;
+let selectedId = 'sys.load', groupFilter = 'All', query = '';
+let chartData = null, hoverNormX = null, lastChartGroup = null;
+let lastGroupsKey = '', lastPalKey = '', lastLhmMsg = '', lastScenesKey = '';
+let rgbMode = 'sensor', rgbSource = 2, engineRunning = false, lastBright = 80;
+
+const cards = new Map();
+const sourceChips = new Map();
+const palRows = new Map();
+const palGroups = new Map();
+const ARC = Math.PI * 58;
+const COLORS = {
+  ice: '#7dd3fc',
+  neon: '#38e8ff',
+  mint: '#34d399',
+  amber: '#f5b45a',
+  coral: '#ff6b5c',
+  frost: '#9fb3c8'
+};
+const GMAX = { '%': 100, 'C': 110, 'V': 12, 'rpm': 4000, 'W': 500, 'GHz': 6, 'MHz': 6000, 'fps': 240, 'MB/s': 800, 'KB/s': 2000, 'min': 240 };
+
+const escMap = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => escMap[c]);
+const setText = (el, val) => { const s = String(val); if (el && el.textContent !== s) el.textContent = s; };
+const fmt = (v) => {
+  if (v === null || v === undefined || Number.isNaN(v)) return '-';
+  if (Math.abs(v) >= 1000) return Math.round(v).toLocaleString('en-US');
+  if (Number.isInteger(v)) return String(v);
+  return Math.abs(v) >= 100 ? v.toFixed(1) : v.toFixed(2);
+};
+const gaugeMax = (m) => GMAX[m?.unit] || null;
+const niceName = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+
+const ICONS = {
+  cpu: '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+  thermal: '<path d="M14 4a2 2 0 0 0-4 0v10a4 4 0 1 0 4 0z"/><path d="M12 10v6"/>',
+  voltage: '<path d="M13 3 5 14h5l-2 8 8-11h-5z"/>',
+  fan: '<circle cx="12" cy="12" r="1"/><path d="M12 12c0-4 3-6 5-4s-1 4-5 4zM12 12c0 4-3 6-5 4s1-4 5-4zM12 12c4 0 6 3 4 5s-4-1-4-5z"/>',
+  load: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+  storage: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
+  network: '<path d="M12 21v-7"/><path d="M6 11a6 6 0 0 1 12 0"/><circle cx="12" cy="18" r="1.5"/>',
+  system: '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+  gpu: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="10" cy="12" r="3"/><path d="M14 12h4"/>',
+  power: '<path d="M18.4 6.6a9 9 0 1 1-12.8 0"/><path d="M12 2v10"/>',
+  other: '<circle cx="12" cy="12" r="9"/>'
+};
+const icon = (g) => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[g] || ICONS.other) + '</svg>';
+const swatchesHtml = (w) => Object.keys(COLORS).map((c) =>
+  '<button type="button" class="swatch' + ((w.color || 'ice') === c ? ' on' : '') + '" data-color="' + c +
+  '" title="' + c + '" style="--sw:' + COLORS[c] + '"></button>').join('');
+
+async function call(name, payload) {
+  if (!invoke) { setText($('#msg'), 'tauri bridge missing'); return null; }
+  try {
+    const r = await invoke(name, payload);
+    if (r) setText($('#msg'), r);
+    return r;
+  } catch (e) {
+    setText($('#msg'), name + ' failed: ' + e);
+    return null;
+  }
+}
+
+async function ask(name, payload) {
+  if (!invoke) { setText($('#msg'), 'tauri bridge missing'); return null; }
+  try {
+    return await invoke(name, payload);
+  } catch (e) {
+    setText($('#msg'), name + ' failed: ' + e);
+    return null;
+  }
+}
+
+function jsonParse(s) { try { return JSON.parse(s); } catch { return null; } }
+
+tabs.forEach((b) => b.onclick = () => setPage(b.dataset.page));
+function setPage(p) {
+  page = p;
+  tabs.forEach((b) => {
+    if (b.dataset.page === p) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.page').forEach((s) => s.hidden = s.id !== 'page-' + p);
+  call('monitor_set_active', { on: p === 'monitor' });
+  if (p === 'settings') fillSettings();
+  refresh();
+}
+
+for (let i = 0; i < 9; i++) {
+  const c = document.createElement('div');
+  c.className = 'cell';
+  c.textContent = i;
+  $('#slots').appendChild(c);
+}
+$('#start').onclick = async () => { await call('engine_set_running', { on: true }); refreshDevices(); };
+$('#stop').onclick = async () => { await call('engine_set_running', { on: false }); refreshDevices(); };
+$('#card-toggle').onclick = async (e) => {
+  e.stopPropagation();
+  await call('engine_set_running', { on: !engineRunning });
+  refreshDevices();
+};
+function openStudio() {
+  inStudio = true;
+  $('#devices-home').hidden = true;
+  $('#device-studio').hidden = false;
+  $('#tv-studio').hidden = true;
+  $('#ble-studio').hidden = true;
+  refreshDevices();
+  probeDevice(true);
+}
+function openTvStudio() {
+  inStudio = true;
+  $('#devices-home').hidden = true;
+  $('#device-studio').hidden = true;
+  $('#tv-studio').hidden = false;
+  $('#ble-studio').hidden = true;
+  refreshTv(true);
+}
+function openBleStudio() {
+  inStudio = true;
+  $('#devices-home').hidden = true;
+  $('#device-studio').hidden = true;
+  $('#tv-studio').hidden = true;
+  $('#ble-studio').hidden = false;
+  refreshBleLights();
+  refreshPcRgb();
+}
+function closeStudios() {
+  inStudio = false;
+  $('#device-studio').hidden = true;
+  $('#tv-studio').hidden = true;
+  $('#ble-studio').hidden = true;
+  $('#devices-home').hidden = false;
+}
+$('#open-mystique').onclick = openStudio;
+$('#card-open-btn').onclick = (e) => { e.stopPropagation(); openStudio(); };
+$('#open-tv').onclick = openTvStudio;
+$('#tv-card-open').onclick = (e) => { e.stopPropagation(); openTvStudio(); };
+$('#open-ble').onclick = openBleStudio;
+$('#ble-card-open').onclick = (e) => { e.stopPropagation(); openBleStudio(); };
+$('#back-devices').onclick = closeStudios;
+$('#back-devices-tv').onclick = closeStudios;
+$('#back-devices-ble').onclick = closeStudios;
+
+/* bluetooth le rgb lights */
+let bleLights = [], selectedBleMac = '', bleBrightTimer = null;
+function renderBleLights() {
+  const wrap = $('#ble-lights-list');
+  setText($('#ble-card-count'), bleLights.length + ' lights');
+  setText($('#ble-studio-count'), bleLights.length + ' lights');
+  if (bleLights.length) {
+    setText($('#ble-card-sub'), bleLights.map((l) => l.name).join(' · '));
+  }
+  if (!selectedBleMac && bleLights.length) selectedBleMac = bleLights[0].mac;
+  wrap.innerHTML = '';
+  for (const l of bleLights) {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;background:rgba(14,22,34,.7);border:1px solid ' + (l.mac === selectedBleMac ? 'var(--mint)' : 'var(--hairline)') + ';cursor:pointer';
+    row.innerHTML =
+      '<div><div style="font-size:13px;font-weight:600;color:var(--ink)">' + esc(l.name) + '</div>' +
+      '<div style="font-size:11px;font-family:var(--mono);color:var(--muted)">' + esc(l.mac) + ' · ' + esc(l.family.toUpperCase()) + ' · ' + l.rssi + ' dBm</div></div>' +
+      '<div style="display:flex;gap:6px">' +
+      '<button type="button" class="btn" data-bon="' + esc(l.mac) + '" data-bfam="' + esc(l.family) + '" style="padding:4px 9px;font-size:11px">On</button>' +
+      '<button type="button" class="btn" data-boff="' + esc(l.mac) + '" data-bfam="' + esc(l.family) + '" style="padding:4px 9px;font-size:11px">Off</button></div>';
+    row.onclick = (e) => {
+      const onBtn = e.target.closest('[data-bon]');
+      if (onBtn) { e.stopPropagation(); call('ble_power', { mac: onBtn.dataset.bon, family: onBtn.dataset.bfam, on: true }); return; }
+      const offBtn = e.target.closest('[data-boff]');
+      if (offBtn) { e.stopPropagation(); call('ble_power', { mac: offBtn.dataset.boff, family: offBtn.dataset.bfam, on: false }); return; }
+      selectedBleMac = l.mac;
+      renderBleLights();
+    };
+    wrap.appendChild(row);
+  }
+}
+function targetBleLights() {
+  if ($('#ble-sync-all').checked) return bleLights;
+  const one = bleLights.find((l) => l.mac === selectedBleMac);
+  return one ? [one] : bleLights.slice(0, 1);
+}
+async function refreshBleLights() {
+  const list = jsonParse(await ask('ble_list'));
+  if (Array.isArray(list)) { bleLights = list; renderBleLights(); }
+}
+$('#ble-scan-btn').onclick = async () => {
+  setText($('#msg'), 'scanning nearby bluetooth le rgb lights...');
+  const list = jsonParse(await ask('ble_scan', { secs: 5 }));
+  if (Array.isArray(list)) { bleLights = list; renderBleLights(); setText($('#msg'), 'found ' + list.length + ' ble rgb lights'); }
+};
+async function bleAllPower(on) {
+  if (!bleLights.length) await refreshBleLights();
+  await Promise.all(bleLights.map((l) => call('ble_power', { mac: l.mac, family: l.family, on })));
+}
+$('#ble-card-on').onclick = (e) => { e.stopPropagation(); bleAllPower(true); };
+$('#ble-card-off').onclick = (e) => { e.stopPropagation(); bleAllPower(false); };
+$('#ble-all-on').onclick = () => bleAllPower(true);
+$('#ble-all-off').onclick = () => bleAllPower(false);
+async function applyBleHex(hex) {
+  $('#ble-color').value = hex;
+  const [r, g, b] = hexToRgb(hex);
+  const targets = targetBleLights();
+  await Promise.all([
+    ...targets.map((l) => call('ble_rgb', { mac: l.mac, family: l.family, r, g, b })),
+    call('pcrgb_set_all', { r, g, b })
+  ]);
+}
+$('#ble-apply-color').onclick = () => applyBleHex($('#ble-color').value);
+$('#ble-swatches').addEventListener('click', (e) => {
+  const s = e.target.closest('.swatch');
+  if (s) applyBleHex(s.dataset.hex);
+});
+$('#ble-bright').addEventListener('input', () => {
+  const pct = Number($('#ble-bright').value) || 80;
+  setText($('#ble-bright-val'), pct + '%');
+  clearTimeout(bleBrightTimer);
+  bleBrightTimer = setTimeout(() => {
+    const targets = targetBleLights();
+    targets.forEach((l) => call('ble_brightness', { mac: l.mac, family: l.family, pct }));
+  }, 180);
+});
+$('#ble-speed').oninput = () => setText($('#ble-speed-val'), $('#ble-speed').value + '%');
+$('#ble-min-b').oninput = () => setText($('#ble-min-val'), $('#ble-min-b').value + '%');
+$('#ble-max-b').oninput = () => setText($('#ble-max-val'), $('#ble-max-b').value + '%');
+function setBleSceneActive(mode) {
+  $('#ble-scenes').querySelectorAll('.scard[data-bscene]').forEach((el) => {
+    el.classList.toggle('active', el.dataset.bscene === mode);
+  });
+}
+function pushBleScene(mode) {
+  const [r1, g1, b1] = hexToRgb($('#ble-col-a').value);
+  const [r2, g2, b2] = hexToRgb($('#ble-col-b').value);
+  setBleSceneActive(mode);
+  call('ble_set_scene', {
+    mode,
+    r1, g1, b1, r2, g2, b2,
+    minBright: Number($('#ble-min-b').value) || 15,
+    maxBright: Number($('#ble-max-b').value) || 100,
+    speed: Number($('#ble-speed').value) || 55,
+    dualZone: $('#ble-dual').checked,
+    syncAll: $('#ble-sync-all').checked,
+    targetMac: selectedBleMac || ''
+  });
+}
+$('#ble-ambilight-btn').onclick = () => pushBleScene('ambilight');
+$('#ble-scene-stop').onclick = () => pushBleScene('manual');
+$('#ble-run-custom').onclick = () => pushBleScene('custom_wave');
+$('#ble-scenes').addEventListener('click', (e) => {
+  const c = e.target.closest('.scard[data-bscene]');
+  if (c) pushBleScene(c.dataset.bscene);
+});
+$('#ble-effects').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-fx]');
+  if (!b) return;
+  setBleSceneActive('');
+  const speed = Number($('#ble-speed').value) || 60;
+  targetBleLights().forEach((l) => call('ble_effect', { mac: l.mac, family: l.family, effect: b.dataset.fx, speed }));
+});
+refreshBleLights();
+
+/* pc rgb discovery, priority takeover, phone hub & drop-in plugins */
+async function refreshPcRgb() {
+  const st = jsonParse(await ask('pcrgb_status'));
+  if (!st) return;
+  const cf = $('#pcrgb-conflicts');
+  if (st.conflicts && st.conflicts.length) {
+    cf.hidden = false;
+    setText(cf, 'Conflicting RGB apps running: ' + st.conflicts.join(', '));
+  } else {
+    cf.hidden = true;
+  }
+  const wrap = $('#pcrgb-list');
+  wrap.innerHTML = '';
+  for (const d of (st.devices || [])) {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--hairline)';
+    row.innerHTML = '<div><div style="font-size:12.5px;font-weight:500;color:var(--ink)">' + esc(d.name) + '</div>' +
+      '<div style="font-size:10.5px;font-family:var(--mono);color:var(--muted)">' + esc(d.kind) + ' · ' + esc(d.backend.toUpperCase()) + '</div></div>';
+    wrap.appendChild(row);
+  }
+}
+$('#pcrgb-refresh').onclick = refreshPcRgb;
+$('#pcrgb-priority').onclick = async () => {
+  setText($('#msg'), 'requesting admin elevation to stop conflicting rgb services...');
+  await call('pcrgb_take_priority');
+  refreshPcRgb();
+};
+$('#hub-copy-btn').onclick = () => {
+  const u = ($('#hub-url-lbl').textContent || '').trim();
+  if (navigator.clipboard && u) navigator.clipboard.writeText(u).then(() => setText($('#msg'), 'copied ' + u)).catch(() => {});
+};
+async function refreshHubAndPlugins() {
+  const u = await ask('hub_url');
+  if (u) setText($('#hub-url-lbl'), u);
+  const pls = jsonParse(await ask('plugins_list'));
+  const wrap = $('#plugins-wrap');
+  if (!Array.isArray(pls) || !pls.length) { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = '<div style="font-size:12px;color:var(--muted);margin-bottom:8px">Installed Device Plugins</div><div class="dev-grid" id="plugins-grid"></div>';
+  const grid = $('#plugins-grid');
+  for (const p of pls) {
+    const card = document.createElement('div');
+    card.className = 'dev-card';
+    card.innerHTML = '<div class="dev-info"><div class="dev-top"><div><div class="dev-name">' + esc(p.name) + '</div><div class="dev-sub">' + esc(p.category) + (p.description ? ' · ' + esc(p.description) : '') + '</div></div><span class="chip"><span class="state"></span>plugin</span></div><div class="dev-actions">' +
+      (p.actions || []).map((a) => '<button type="button" class="btn" data-plid="' + esc(p.id) + '" data-plact="' + esc(a.id) + '">' + esc(a.label) + '</button>').join('') + '</div></div>';
+    grid.appendChild(card);
+  }
+  grid.onclick = (e) => {
+    const b = e.target.closest('button[data-plid]');
+    if (b) call('plugin_run', { pluginId: b.dataset.plid, actionId: b.dataset.plact });
+  };
+}
+refreshPcRgb();
+refreshHubAndPlugins();
+
+/* samsung tv controls */
+let tvMutedState = false, lastTvPoll = 0, tvVolTimer = null;
+async function refreshTv(force) {
+  if (!force && Date.now() - lastTvPoll < 6000) return;
+  lastTvPoll = Date.now();
+  const ip = ($('#tv-ip').value || '192.168.100.35').trim();
+  const mac = ($('#tv-mac').value || '78:ab:bb:a2:d3:91').trim();
+  ask('tv_display_url', { ip }).then((u) => { if (u) setText($('#tv-live-url'), u); });
+  const st = jsonParse(await ask('tv_status', { ip, mac }));
+  if (!st) return;
+  setText($('#tv-card-name'), st.name || 'Samsung TV');
+  setText($('#tv-title'), st.name || 'Samsung TV');
+  setText($('#tv-card-sub'), (st.model || 'Smart TV') + ' · ' + st.ip);
+  $('#tv-card-state').classList.toggle('bad', !st.online);
+  $('#tv-studio-state').classList.toggle('bad', !st.online);
+  setText($('#tv-card-state-lbl'), st.online ? (st.source || 'online') : 'offline');
+  setText($('#tv-studio-lbl'), st.online ? ('online · ' + st.model + (st.source ? ' · ' + st.source : '')) : 'offline');
+  if (st.volume !== null && st.volume !== undefined) {
+    setText($('#tv-card-vol'), 'vol: ' + st.volume + (st.muted ? ' (muted)' : ''));
+    if (document.activeElement !== $('#tv-vol')) {
+      $('#tv-vol').value = st.volume;
+      setText($('#tv-vol-val'), st.volume);
+    }
+  } else {
+    setText($('#tv-card-vol'), st.online ? 'vol: -' : 'standby');
+  }
+  if (st.muted !== null && st.muted !== undefined) {
+    tvMutedState = !!st.muted;
+    $('#tv-mute').checked = tvMutedState;
+    setText($('#tv-card-mute'), tvMutedState ? 'Unmute' : 'Mute');
+  }
+}
+$('#tv-card-mute').onclick = async (e) => {
+  e.stopPropagation();
+  const ip = ($('#tv-ip').value || '192.168.100.35').trim();
+  await call('tv_mute', { ip, muted: !tvMutedState });
+  refreshTv(true);
+};
+$('#tv-vol').addEventListener('input', () => {
+  const v = Number($('#tv-vol').value);
+  setText($('#tv-vol-val'), v);
+  clearTimeout(tvVolTimer);
+  const ip = ($('#tv-ip').value || '192.168.100.35').trim();
+  tvVolTimer = setTimeout(() => call('tv_volume', { ip, vol: v }), 150);
+});
+$('#tv-mute').onchange = () => {
+  const ip = ($('#tv-ip').value || '192.168.100.35').trim();
+  call('tv_mute', { ip, muted: $('#tv-mute').checked });
+};
+$('#tv-wake').onclick = () => call('tv_wake', { mac: ($('#tv-mac').value || '78:ab:bb:a2:d3:91').trim() });
+let tvScreenIsOff = false;
+$('#tv-screen-off').onclick = async () => {
+  tvScreenIsOff = !tvScreenIsOff;
+  setText($('#tv-screen-off'), tvScreenIsOff ? 'Screen On' : 'Screen Off');
+  await call('tv_screen_off', { ip: ($('#tv-ip').value || '192.168.100.35').trim(), off: tvScreenIsOff });
+};
+$('#tv-power').onclick = () => call('tv_key', { ip: ($('#tv-ip').value || '192.168.100.35').trim(), key: 'KEY_POWEROFF' });
+$('#tv-refresh').onclick = () => refreshTv(true);
+document.querySelectorAll('[data-tvkey]').forEach((b) => {
+  b.onclick = () => call('tv_key', { ip: ($('#tv-ip').value || '192.168.100.35').trim(), key: b.dataset.tvkey });
+});
+async function castTvFile(file) {
+  if (!file) return;
+  const buf = await file.arrayBuffer();
+  const bytes = Array.from(new Uint8Array(buf));
+  await call('tv_display_media', { filename: file.name, bytes });
+  setTvActiveCard('');
+}
+const tvz = $('#tv-cast-zone');
+tvz.onclick = () => $('#tv-cast-file').click();
+$('#tv-cast-file').onchange = (e) => { if (e.target.files?.[0]) castTvFile(e.target.files[0]); e.target.value = ''; };
+tvz.addEventListener('dragover', (e) => { e.preventDefault(); tvz.classList.add('over'); });
+tvz.addEventListener('dragleave', () => tvz.classList.remove('over'));
+tvz.addEventListener('drop', (e) => { e.preventDefault(); tvz.classList.remove('over'); if (e.dataTransfer?.files?.[0]) castTvFile(e.dataTransfer.files[0]); });
+$('#tv-cast-go').onclick = () => {
+  const val = ($('#tv-cast-url').value || '').trim();
+  if (!val) return;
+  const ip = ($('#tv-ip').value || '192.168.100.35').trim();
+  if (/^https?:\/\//i.test(val)) call('tv_cast_url', { ip, url: val });
+  else call('tv_play_path', { ip, path: val });
+};
+$('#tv-pick-movie').onclick = () => {
+  setText($('#msg'), 'choose a movie or media file...');
+  call('tv_pick_and_play', { ip: ($('#tv-ip').value || '192.168.100.35').trim() });
+};
+$('#tv-launch-dash').onclick = () => {
+  call('tv_launch_dashboard', { ip: ($('#tv-ip').value || '192.168.100.35').trim() });
+};
+$('#tv-stop-browser').onclick = () => {
+  call('tv_stop_browser', { ip: ($('#tv-ip').value || '192.168.100.35').trim() });
+};
+let tvAutoMode = 'display', tvSleepTimer = null, tvCycleIdx = 0;
+const TV_CYCLE_MODES = ['audioreactor', 'neongreen', 'cyberblue', 'emeraldpulse', 'emeraldcircuit', 'neonrings', 'neonpulse', 'cockpit', 'aurora', 'matrix', 'network', 'mission', 'antigravity'];
+try {
+  const autoOn = localStorage.getItem('roomctl_tv_autolaunch') === '1';
+  const savedMode = localStorage.getItem('roomctl_tv_automode') || 'display';
+  const skipTv = localStorage.getItem('roomctl_tv_skiptv') !== '0';
+  const cycleOn = localStorage.getItem('roomctl_tv_autocycle') === '1';
+  tvAutoMode = savedMode;
+  $('#tv-auto-launch').checked = autoOn;
+  $('#tv-skip-tv').checked = skipTv;
+  $('#tv-auto-cycle').checked = cycleOn;
+  $('#tv-auto-mode').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.amode === tvAutoMode));
+} catch {}
+$('#tv-auto-cycle').onchange = () => {
+  try { localStorage.setItem('roomctl_tv_autocycle', $('#tv-auto-cycle').checked ? '1' : '0'); } catch {}
+};
+async function runTvWatchdog() {
+  if (!$('#tv-auto-launch').checked || !invoke) return;
+  const ip = ($('#tv-ip').value || '192.168.100.35').trim();
+  const skip = $('#tv-skip-tv').checked;
+  await invoke('tv_watchdog_tick', { ip, mode: tvAutoMode, skipIfTv: skip }).catch(() => {});
+}
+setTimeout(runTvWatchdog, 2000);
+setInterval(runTvWatchdog, 20000);
+
+$('#tv-auto-launch').onchange = () => {
+  try { localStorage.setItem('roomctl_tv_autolaunch', $('#tv-auto-launch').checked ? '1' : '0'); } catch {}
+  if ($('#tv-auto-launch').checked) runTvWatchdog();
+  setText($('#msg'), $('#tv-auto-launch').checked ? 'tv auto-watchdog enabled (' + tvAutoMode + ')' : 'tv auto-watchdog disabled');
+};
+$('#tv-skip-tv').onchange = () => {
+  try { localStorage.setItem('roomctl_tv_skiptv', $('#tv-skip-tv').checked ? '1' : '0'); } catch {}
+};
+$('#tv-auto-mode').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-amode]');
+  if (!b) return;
+  tvAutoMode = b.dataset.amode;
+  $('#tv-auto-mode').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  try { localStorage.setItem('roomctl_tv_automode', tvAutoMode); } catch {}
+  if ($('#tv-auto-launch').checked) runTvWatchdog();
+});
+$('#tv-qual-seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-qual]');
+  if (!b) return;
+  $('#tv-qual-seg').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  call('tv_stream_quality', { quality: b.dataset.qual });
+});
+$('#tv-sleep-seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-sleep]');
+  if (!b) return;
+  $('#tv-sleep-seg').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  clearTimeout(tvSleepTimer);
+  const mins = Number(b.dataset.sleep) || 0;
+  if (mins > 0) {
+    setText($('#msg'), 'tv sleep timer set for ' + mins + ' min');
+    tvSleepTimer = setTimeout(() => {
+      call('tv_key', { ip: ($('#tv-ip').value || '192.168.100.35').trim(), key: 'KEY_POWEROFF' });
+    }, mins * 60000);
+  } else {
+    setText($('#msg'), 'tv sleep timer cancelled');
+  }
+});
+$('#tv-banner-send').onclick = () => {
+  call('tv_display_banner', { text: ($('#tv-banner-txt').value || '').trim() });
+};
+$('#tv-banner-clear').onclick = () => {
+  $('#tv-banner-txt').value = '';
+  call('tv_display_banner', { text: '' });
+};
+
+/* visual 16:9 tv designer */
+let tvdBgDataUrl = '';
+const TVD_SAMPLES = {
+  title: ['TITLE', 'ROOMCTL LIVE'],
+  clock: ['TIME', '02:55'],
+  date: ['DATE', 'Wed Dec 03 · 02:55'],
+  music: ['NOW PLAYING', '♪ Song Title — Artist'],
+  ag_model: ['MODEL', 'Antigravity AI'],
+  ag_last: ['ANTIGRAVITY', 'Active session prompt...'],
+  ag_turns: ['TURNS', '26 turns'],
+  cpu_temp: ['CPU TEMP', '52°C'],
+  cpu_load: ['CPU LOAD', '28%'],
+  cpu_clock: ['CPU CLOCK', '5.20 GHz'],
+  gpu_temp: ['GPU TEMP', '46°C'],
+  gpu_load: ['GPU LOAD', '18%'],
+  gpu_power: ['GPU POWER', '85W'],
+  gpu_vram: ['GPU VRAM', '4.2 / 12 GB'],
+  ram_pct: ['MEMORY', '45%'],
+  ram_gb: ['RAM USED', '28 / 62 GB'],
+  peak_temp: ['PEAK TEMP', '61°C'],
+  uptime: ['UPTIME', '4h 12m'],
+  procs: ['PROCESSES', '214'],
+  none: ['', '']
+};
+
+function saveTvDesignerState() {
+  try {
+    localStorage.setItem('roomctl_tv_designer', JSON.stringify({
+      tl: $('#tvd-tl').value, tr: $('#tvd-tr').value, mid: $('#tvd-mid').value,
+      bl: $('#tvd-bl').value, br: $('#tvd-br').value, bgstyle: $('#tvd-bgstyle').value,
+      title: $('#tvd-title').value, bgcol: $('#tvd-bgcol').value, acc: $('#tvd-acc').value
+    }));
+  } catch {}
+}
+
+function updateTvDesignerPreview() {
+  const tl = $('#tvd-tl').value, tr = $('#tvd-tr').value, mid = $('#tvd-mid').value;
+  const bl = $('#tvd-bl').value, br = $('#tvd-br').value, bgstyle = $('#tvd-bgstyle').value;
+  const title = ($('#tvd-title').value || 'ROOMCTL LIVE').trim();
+  const bgcol = $('#tvd-bgcol').value || '#020c07';
+  const acc = $('#tvd-acc').value || '#22ff88';
+  const prev = $('#tvd-preview');
+  if (tvdBgDataUrl) {
+    prev.style.background = 'center/cover no-repeat url("' + tvdBgDataUrl + '")';
+  } else if (bgstyle === 'neongreen') {
+    prev.style.background = 'linear-gradient(180deg,#02120a 0%,#063b21 55%,#020c07 100%)';
+  } else if (bgstyle === 'cyberblue') {
+    prev.style.background = 'linear-gradient(180deg,#020b18 0%,#062b4d 55%,#020812 100%)';
+  } else if (bgstyle === 'aurora') {
+    prev.style.background = 'linear-gradient(135deg,#041a18,#0ea5e9 50%,#22ff88 100%)';
+  } else if (bgstyle === 'matrix') {
+    prev.style.background = 'radial-gradient(circle at 50% 40%,rgba(34,255,136,.35),#030906 75%)';
+  } else if (bgstyle === 'sonar') {
+    prev.style.background = 'radial-gradient(circle at 50% 50%,rgba(34,255,136,.4),#020c08 75%)';
+  } else if (bgstyle === 'glow') {
+    prev.style.background = 'radial-gradient(circle at 50% 35%,' + acc + '44,' + bgcol + ' 72%)';
+  } else {
+    prev.style.background = bgcol;
+  }
+  const sampleVal = (k) => k === 'title' ? title : (TVD_SAMPLES[k]?.[1] || '');
+  const sampleLbl = (k) => TVD_SAMPLES[k]?.[0] || '';
+  setText($('#tvd-p-tl'), sampleVal(tl));
+  $('#tvd-p-tl').style.color = acc;
+  setText($('#tvd-p-tr'), sampleVal(tr));
+  setText($('#tvd-p-mid'), sampleVal(mid));
+  setText($('#tvd-p-midsub'), sampleLbl(mid));
+  $('#tvd-p-midsub').style.color = acc;
+  setText($('#tvd-p-blk'), sampleLbl(bl));
+  setText($('#tvd-p-blv'), sampleVal(bl));
+  $('#tvd-p-blv').style.color = acc;
+  $('#tvd-p-blv').parentElement.hidden = bl === 'none';
+  setText($('#tvd-p-brk'), sampleLbl(br));
+  setText($('#tvd-p-brv'), sampleVal(br));
+  $('#tvd-p-brv').parentElement.hidden = br === 'none';
+  saveTvDesignerState();
+}
+
+function buildTvDesignerHtml() {
+  const cfg = {
+    tl: $('#tvd-tl').value, tr: $('#tvd-tr').value, mid: $('#tvd-mid').value,
+    bl: $('#tvd-bl').value, br: $('#tvd-br').value, bgstyle: $('#tvd-bgstyle').value,
+    title: ($('#tvd-title').value || 'ROOMCTL LIVE').trim(),
+    bgcol: $('#tvd-bgcol').value || '#020c07',
+    acc: $('#tvd-acc').value || '#22ff88',
+    bgimg: tvdBgDataUrl
+  };
+  const cfgJson = JSON.stringify(cfg).replace(/<\/script/gi, '<\\/script');
+  return '<!doctype html><html><head><meta charset="utf-8"><style>' +
+    '*{box-sizing:border-box;cursor:none!important;outline:none!important}' +
+    'html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:' + cfg.bgcol + ';color:#f4fff9;font-family:Arial,Helvetica,sans-serif}' +
+    '#bg{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0}' +
+    '.wrap{position:fixed;left:0;top:0;width:100%;height:100%;z-index:2;padding:48px 64px}' +
+    '.top{width:100%;overflow:hidden}.tl{float:left;font-size:28px;font-weight:bold;letter-spacing:3px;color:' + cfg.acc + '}.tr{float:right;font-size:44px;font-weight:bold;font-family:monospace;color:#f8fbff}' +
+    '.mid{position:fixed;left:64px;right:64px;top:50%;margin-top:-110px;text-align:center}' +
+    '.midv{font-size:150px;font-weight:bold;font-family:monospace;line-height:1;color:#ffffff;text-shadow:0 8px 36px ' + cfg.acc + '66}' +
+    '.midv.textmode{font-size:48px;line-height:1.25}' +
+    '.midk{font-size:22px;letter-spacing:4px;color:' + cfg.acc + ';margin-top:14px;font-family:monospace}' +
+    '.bot{position:fixed;left:64px;right:64px;bottom:48px;overflow:hidden}' +
+    '.box{background:rgba(6,14,22,0.82);border:1px solid ' + cfg.acc + '66;border-radius:20px;padding:20px 30px;min-width:260px}' +
+    '.bl{float:left}.br{float:right;text-align:right}' +
+    '.k{font-size:15px;letter-spacing:2px;color:#8ea3b8;font-weight:bold}.v{font-size:48px;font-weight:bold;font-family:monospace;margin-top:6px;color:#f4fff9}' +
+    '.hidden{display:none!important}' +
+    '</style></head><body>' +
+    '<canvas id="bg"></canvas>' +
+    '<div class="wrap">' +
+      '<div class="top"><div class="tl" id="z-tl"></div><div class="tr" id="z-tr"></div></div>' +
+      '<div class="mid" id="z-midbox"><div class="midv" id="z-mid">-</div><div class="midk" id="z-midk"></div></div>' +
+      '<div class="bot">' +
+        '<div class="box bl" id="z-blbox"><div class="k" id="z-blk"></div><div class="v" id="z-blv" style="color:' + cfg.acc + '">-</div></div>' +
+        '<div class="box br" id="z-brbox"><div class="k" id="z-brk"></div><div class="v" id="z-brv" style="color:#38e8ff">-</div></div>' +
+      '</div>' +
+    '</div>' +
+    '<script>' +
+    'var CFG=' + cfgJson + ',tick=0,cv=document.getElementById("bg"),ctx=cv.getContext("2d");' +
+    'function rsz(){cv.width=640;cv.height=360;}rsz();window.onresize=rsz;' +
+    'var bgImg=null;if(CFG.bgimg){bgImg=new Image();bgImg.src=CFG.bgimg;}' +
+    'function pad(n){return n<10?"0"+n:""+n;}' +
+    'function lbl(k){var m={title:"",clock:"TIME",date:"DATE",music:"NOW PLAYING",ag_model:"MODEL",ag_last:"ANTIGRAVITY",ag_turns:"TURNS",cpu_temp:"CPU TEMP",cpu_load:"CPU LOAD",cpu_clock:"CPU CLOCK",gpu_temp:"GPU TEMP",gpu_load:"GPU LOAD",gpu_power:"GPU POWER",gpu_vram:"GPU VRAM",ram_pct:"MEMORY",ram_gb:"RAM USED",peak_temp:"PEAK TEMP",uptime:"UPTIME",procs:"PROCESSES",none:""};return m[k]||"";}' +
+    'function val(k,s){var d=new Date(),t=pad(d.getHours())+":"+pad(d.getMinutes());if(k==="none")return"";if(k==="title")return CFG.title;if(k==="clock")return t;if(k==="date")return d.toDateString()+" · "+t;if(k==="music")return s.music_title?((s.music_status==="playing"?"♪ ":"❚❚ ")+s.music_title+(s.music_artist?" — "+s.music_artist:"")):"No Music";if(k==="cpu_temp")return s.cpu_temp+"°C";if(k==="cpu_load")return s.cpu_load+"%";if(k==="gpu_temp")return s.gpu_temp+"°C";if(k==="gpu_load")return s.gpu_load+"%";if(k==="ram_pct")return s.ram_pct+"%";if(k==="ram_gb")return s.ram_gb+"/"+s.ram_total_gb+"G";if(k==="ag_turns")return (s.ag_turns||"0")+" turns";return s[k]||"-";}' +
+    'function draw(){var w=cv.width,h=cv.height;tick+=0.03;if(bgImg&&bgImg.complete){ctx.drawImage(bgImg,0,0,w,h);ctx.fillStyle="rgba(2,8,14,0.35)";ctx.fillRect(0,0,w,h);return;}if(CFG.bgstyle==="neongreen"||CFG.bgstyle==="cyberblue"){var isG=CFG.bgstyle==="neongreen";var g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,isG?"#02120a":"#020b18");g.addColorStop(0.56,isG?"#05351e":"#062b4d");g.addColorStop(1,isG?"#020c07":"#020812");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);var hy=h*0.56;ctx.strokeStyle=isG?"rgba(34,255,136,0.5)":"rgba(56,232,255,0.5)";ctx.lineWidth=1.6;for(var k=-10;k<=10;k++){ctx.beginPath();ctx.moveTo(w*0.5+k*28,hy);ctx.lineTo(w*0.5+k*180,h);ctx.stroke();}var off=(tick*28)%36;for(var r=0;r<12;r++){var y=hy+Math.pow((r*36+off)/432,1.7)*(h-hy);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}}else if(CFG.bgstyle==="aurora"){ctx.fillStyle="#040b12";ctx.fillRect(0,0,w,h);var bs=[[w*0.5+Math.cos(tick)*w*0.3,h*0.35+Math.sin(tick)*h*0.18,"rgba(34,255,136,0.6)"],[w*0.5+Math.cos(tick+2.1)*w*0.3,h*0.62+Math.sin(tick+2.1)*h*0.2,"rgba(56,232,255,0.6)"]];for(var i=0;i<bs.length;i++){var ag=ctx.createRadialGradient(bs[i][0],bs[i][1],10,bs[i][0],bs[i][1],w*0.42);ag.addColorStop(0,bs[i][2]);ag.addColorStop(1,"rgba(4,11,18,0)");ctx.fillStyle=ag;ctx.fillRect(0,0,w,h);}}else if(CFG.bgstyle==="matrix"){ctx.fillStyle="rgba(3,9,6,0.22)";ctx.fillRect(0,0,w,h);ctx.font="bold 18px monospace";var ch="01ABCDEF9753";for(var c=0;c<46;c++){var x=(c/46)*w,ym=(((c*37)%100/100+tick*0.24)%1)*h;ctx.fillStyle="#22ff88";ctx.fillText(ch[(c*7+Math.floor(tick*10))%ch.length],x,ym);}}else if(CFG.bgstyle==="sonar"){ctx.fillStyle="#020c08";ctx.fillRect(0,0,w,h);for(var e=0;e<7;e++){var ep=((e/7)+(tick*0.12))%1;ctx.strokeStyle=e%2===0?"rgba(34,255,136,"+(1-ep).toFixed(2)+")":"rgba(56,232,255,"+((1-ep)*0.75).toFixed(2)+")";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(w*0.5,h*0.5,ep*Math.max(w,h)*0.6,0,Math.PI*2);ctx.stroke();}}else if(CFG.bgstyle==="glow"){ctx.fillStyle=CFG.bgcol;ctx.fillRect(0,0,w,h);var rg=ctx.createRadialGradient(w*0.5,h*0.42,20,w*0.5,h*0.42,w*0.55);rg.addColorStop(0,CFG.acc+"44");rg.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=rg;ctx.fillRect(0,0,w,h);}else{ctx.fillStyle=CFG.bgcol;ctx.fillRect(0,0,w,h);}}' +
+    'var raf=window.requestAnimationFrame||window.webkitRequestAnimationFrame||function(f){return setTimeout(f,25);};function lp(){draw();raf(lp);}raf(lp);' +
+    'function poll(){var x=new XMLHttpRequest();x.open("GET","/state?t="+(new Date().getTime()),true);x.onreadystatechange=function(){if(x.readyState===4&&x.status===200){try{var s=JSON.parse(x.responseText);document.getElementById("z-tl").innerHTML=val(CFG.tl,s);document.getElementById("z-tr").innerHTML=val(CFG.tr,s);var mv=val(CFG.mid,s);var me=document.getElementById("z-mid");me.innerHTML=mv;me.className="midv"+(CFG.mid==="music"||CFG.mid==="ag_last"?" textmode":"");document.getElementById("z-midk").innerHTML=lbl(CFG.mid);document.getElementById("z-midbox").className="mid"+(CFG.mid==="none"?" hidden":"");document.getElementById("z-blk").innerHTML=lbl(CFG.bl);document.getElementById("z-blv").innerHTML=val(CFG.bl,s);document.getElementById("z-blbox").className="box bl"+(CFG.bl==="none"?" hidden":"");document.getElementById("z-brk").innerHTML=lbl(CFG.br);document.getElementById("z-brv").innerHTML=val(CFG.br,s);document.getElementById("z-brbox").className="box br"+(CFG.br==="none"?" hidden":"");}catch(e){}}};x.send();}' +
+    'poll();setInterval(poll,1000);' +
+    '<' + '/script></body></html>';
+}
+
+try {
+  const saved = jsonParse(localStorage.getItem('roomctl_tv_designer') || '');
+  if (saved) {
+    if (saved.tl) $('#tvd-tl').value = saved.tl;
+    if (saved.tr) $('#tvd-tr').value = saved.tr;
+    if (saved.mid) $('#tvd-mid').value = saved.mid;
+    if (saved.bl) $('#tvd-bl').value = saved.bl;
+    if (saved.br) $('#tvd-br').value = saved.br;
+    if (saved.bgstyle) $('#tvd-bgstyle').value = saved.bgstyle;
+    if (saved.title) $('#tvd-title').value = saved.title;
+    if (saved.bgcol) $('#tvd-bgcol').value = saved.bgcol;
+    if (saved.acc) $('#tvd-acc').value = saved.acc;
+  }
+} catch {}
+['#tvd-tl','#tvd-tr','#tvd-mid','#tvd-bl','#tvd-br','#tvd-bgstyle','#tvd-title','#tvd-bgcol','#tvd-acc'].forEach((id) => {
+  $(id).addEventListener('input', updateTvDesignerPreview);
+  $(id).addEventListener('change', updateTvDesignerPreview);
+});
+$('#tvd-bgimg-btn').onclick = () => $('#tvd-bgimg-file').click();
+$('#tvd-bgimg-file').onchange = (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { tvdBgDataUrl = r.result || ''; $('#tvd-bgimg-clr').hidden = false; updateTvDesignerPreview(); };
+  r.readAsDataURL(f);
+  e.target.value = '';
+};
+$('#tvd-bgimg-clr').onclick = () => { tvdBgDataUrl = ''; $('#tvd-bgimg-clr').hidden = true; updateTvDesignerPreview(); };
+$('#tv-toggle-designer').onclick = () => {
+  $('#tv-designer').hidden = !$('#tv-designer').hidden;
+  if (!$('#tv-designer').hidden) { $('#tv-code-editor').hidden = true; updateTvDesignerPreview(); }
+};
+$('#tvd-close').onclick = () => { $('#tv-designer').hidden = true; };
+$('#tvd-push').onclick = () => {
+  setTvActiveCard('');
+  call('tv_display_html', { html: buildTvDesignerHtml() });
+};
+setInterval(() => {
+  if (!$('#tv-auto-cycle').checked || !invoke) return;
+  tvCycleIdx = (tvCycleIdx + 1) % TV_CYCLE_MODES.length;
+  const m = TV_CYCLE_MODES[tvCycleIdx];
+  setTvActiveCard(m);
+  invoke('tv_display_mode', { mode: m }).catch(() => {});
+}, 30000);
+function setTvActiveCard(mode) {
+  $('#tv-templates').querySelectorAll('.scard[data-tvtpl]').forEach((el) => {
+    el.classList.toggle('active', el.dataset.tvtpl === mode);
+  });
+}
+$('#tv-copy-url').onclick = () => {
+  const u = ($('#tv-live-url').textContent || '').trim();
+  if (navigator.clipboard && u) navigator.clipboard.writeText(u).then(() => setText($('#msg'), 'copied ' + u)).catch(() => {});
+};
+$('#tv-cast-stop').onclick = () => {
+  call('tv_cast_stop', { ip: ($('#tv-ip').value || '192.168.100.35').trim() });
+};
+$('#tv-stream-pc').onclick = () => {
+  setTvActiveCard('');
+  setText($('#msg'), 'starting 30fps NVENC pc screen mirror...');
+  call('tv_stream_screen', { ip: ($('#tv-ip').value || '192.168.100.35').trim() });
+};
+
+const TV_CUSTOM_SAMPLE = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:100%;height:100%;background:#070b12;color:#eef6ff;font-family:sans-serif;text-align:center;padding-top:120px}h1{font-size:72px;color:#38e8ff;margin:0}p{font-size:36px;color:#9eb5ca}</style></head><body><h1>CPU {{cpu_temp}}°C · GPU {{gpu_temp}}°C</h1><p>Load {{cpu_load}}% · RAM {{ram_pct}}%</p></body></html>';
+
+$('#tv-templates').addEventListener('click', (e) => {
+  const c = e.target.closest('.scard[data-tvtpl]');
+  if (!c) return;
+  const mode = c.dataset.tvtpl;
+  setTvActiveCard(mode);
+  call('tv_display_mode', { mode });
+});
+
+$('#tv-toggle-code').onclick = () => {
+  const ed = $('#tv-code-editor');
+  ed.hidden = !ed.hidden;
+  if (!ed.hidden && !$('#tv-code-src').value.trim()) $('#tv-code-src').value = TV_CUSTOM_SAMPLE;
+};
+$('#tv-code-cancel').onclick = () => { $('#tv-code-editor').hidden = true; };
+$('#tv-code-cast').onclick = () => {
+  setTvActiveCard('');
+  call('tv_display_html', { html: $('#tv-code-src').value });
+};
+
+document.querySelectorAll('.stab').forEach((b) => {
+  b.onclick = () => {
+    studioTab = b.dataset.stab;
+    document.querySelectorAll('.stab').forEach((x) => x.classList.toggle('on', x === b));
+    $('#stab-media').hidden = studioTab !== 'media';
+    $('#stab-designer').hidden = studioTab !== 'designer';
+    $('#stab-rgb').hidden = studioTab !== 'rgb';
+    $('#stab-info').hidden = studioTab !== 'info';
+    if (studioTab === 'info') probeDevice(true);
+    if (studioTab === 'designer') updateDesignerPreview();
+  };
+});
+
+document.querySelectorAll('[data-tick]').forEach((b) => {
+  b.onclick = async () => {
+    await call('engine_set_tick', { ms: Number(b.dataset.tick) });
+    refreshDevices();
+  };
+});
+document.querySelectorAll('[data-dash]').forEach((b) => {
+  b.onclick = async () => {
+    await call('engine_set_dashboard', { layout: Number(b.dataset.dash) });
+    refreshDevices();
+  };
+});
+
+/* screen brightness & power */
+let brightTimer = null;
+$('#bright').addEventListener('input', () => {
+  const v = Number($('#bright').value);
+  lastBright = v || lastBright;
+  setText($('#bright-val'), v + '%');
+  $('#scr-on').classList.toggle('on', v > 0);
+  $('#scr-off').classList.toggle('on', v === 0);
+  clearTimeout(brightTimer);
+  brightTimer = setTimeout(() => call('set_options', { brightness: v, source: rgbSource }), 180);
+});
+$('#scr-on').onclick = () => {
+  const v = lastBright > 0 ? lastBright : 80;
+  $('#bright').value = v;
+  setText($('#bright-val'), v + '%');
+  $('#scr-on').classList.add('on');
+  $('#scr-off').classList.remove('on');
+  call('set_options', { brightness: v, source: rgbSource });
+};
+$('#scr-off').onclick = () => {
+  $('#bright').value = 0;
+  setText($('#bright-val'), '0%');
+  $('#scr-on').classList.remove('on');
+  $('#scr-off').classList.add('on');
+  call('set_options', { brightness: 0, source: rgbSource });
+};
+
+/* stock firmware pump rgb source: 2=screen ambilight, 0=motherboard argb, 1=thermal warning */
+$('#rgb-sources').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-src]');
+  if (!b) return;
+  rgbSource = Number(b.dataset.src);
+  $('#rgb-sources').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  const br = Number($('#bright').value) || 80;
+  await call('set_options', { brightness: br, source: rgbSource });
+});
+
+/* visual lcd designer: live preview + 480x640 HTML generator */
+let dzBgImgData = '', dzBgIsGif = false;
+const DZ_LABELS = {
+  cpu_temp: { k: 'CPU TEMP', pv: '64°', tok: '{{cpu_temp}}°', sub: 'LOAD {{cpu_load}}%', psub: 'LOAD 34%' },
+  gpu_temp: { k: 'GPU TEMP', pv: '52°', tok: '{{gpu_temp}}°', sub: 'LOAD {{gpu_load}}%', psub: 'LOAD 41%' },
+  cpu_load: { k: 'CPU LOAD', pv: '34%', tok: '{{cpu_load}}%', sub: 'TEMP {{cpu_temp}}°C', psub: 'TEMP 64°C' },
+  gpu_load: { k: 'GPU LOAD', pv: '41%', tok: '{{gpu_load}}%', sub: 'TEMP {{gpu_temp}}°C', psub: 'TEMP 52°C' },
+  ram: { k: 'MEMORY', pv: '38%', tok: '{{ram_pct}}%', sub: '{{ram_gb}} / {{ram_total_gb}} GB', psub: '12.4 / 32 GB' },
+  clock: { k: 'TIME', pv: '23:45', tok: '<span id="clk2">--:--</span>', sub: '{{ag_dir}}', psub: 'room' },
+  ag: { k: 'ANTIGRAVITY', pv: 'Live', tok: '{{ag_model}}', sub: '{{ag_age}} · {{ag_turns}} turns', psub: 'live now' }
+};
+
+function dzBackgroundCss() {
+  const style = $('#dz-bg').value;
+  const ac = $('#dz-accent').value;
+  const bg = $('#dz-bgcol').value;
+  if (style === 'aurora' || style === 'anim-aurora') return 'linear-gradient(155deg,#00e5ff 0%,#3b82f6 35%,#8b5cf6 68%,#ec4899 100%)';
+  if (style === 'anim-matrix') return 'radial-gradient(circle at 50% 45%,#062016 0%,#040907 85%)';
+  if (style === 'anim-ring') return 'radial-gradient(circle at 50% 45%,#0d1b2c 0%,#05080f 80%)';
+  if (style === 'solid') return ac;
+  if (style === 'dark') return bg;
+  if (style === 'grid') return 'linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/28px 28px,' + bg;
+  if (style === 'image' && dzBgImgData) return 'linear-gradient(rgba(6,10,16,.38),rgba(6,10,16,.55)),url("' + dzBgImgData + '") center/cover no-repeat';
+  return 'radial-gradient(circle at 50% 45%,' + bg + ' 0%,' + ac + ' 115%)';
+}
+
+function updateDesignerPreview() {
+  const top = $('#dz-top').value;
+  const mid = $('#dz-mid').value;
+  const bl = $('#dz-bl').value;
+  const br = $('#dz-br').value;
+  const ac = $('#dz-accent').value;
+  const bgStyle = $('#dz-bg').value;
+
+  $('#dz-title-row').hidden = top !== 'title';
+  $('#dz-img-row').hidden = bgStyle !== 'image';
+
+  const prev = $('#des-preview');
+  prev.style.background = dzBackgroundCss();
+
+  const d = new Date();
+  const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const topEl = $('#dp-top');
+  if (top === 'none') { topEl.innerHTML = ''; }
+  else if (top === 'ag') { topEl.innerHTML = '<span style="color:' + ac + '">● ANTIGRAVITY</span><span>' + hhmm + '</span>'; }
+  else if (top === 'title') { topEl.innerHTML = '<span>' + esc($('#dz-title').value || 'ROOMCTL') + '</span><span>' + hhmm + '</span>'; }
+  else { topEl.innerHTML = '<span>' + hhmm + '</span><span>' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</span>'; }
+
+  const m = DZ_LABELS[mid] || DZ_LABELS.cpu_temp;
+  $('#dp-mid').innerHTML =
+    '<div class="dp-mk">' + m.k + '</div>' +
+    '<div class="dp-mv" style="color:' + ac + '">' + (mid === 'clock' ? hhmm : m.pv) + '</div>' +
+    '<div class="dp-ms">' + m.psub + '</div>';
+
+  const botEl = $('#dp-bot');
+  const cell = (k) => {
+    if (k === 'none') return '<div></div>';
+    const x = DZ_LABELS[k];
+    return '<div class="dp-cell"><div class="dp-ck">' + x.k + '</div><div class="dp-cv" style="color:' + ac + '">' + (k === 'clock' ? hhmm : x.pv) + '</div></div>';
+  };
+  botEl.innerHTML = (bl === 'none' && br === 'none') ? '' : (cell(bl) + cell(br));
+}
+
+['#dz-top', '#dz-mid', '#dz-bl', '#dz-br', '#dz-bg', '#dz-accent', '#dz-bgcol', '#dz-title'].forEach((s) => {
+  $(s).addEventListener('input', updateDesignerPreview);
+  $(s).addEventListener('change', updateDesignerPreview);
+});
+$('#dz-swatches').addEventListener('click', (e) => {
+  const s = e.target.closest('.swatch');
+  if (!s) return;
+  $('#dz-accent').value = s.dataset.hex;
+  updateDesignerPreview();
+});
+$('#dz-img-btn').onclick = () => $('#dz-img-file').click();
+$('#dz-img-file').onchange = (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  dzBgIsGif = /\.gif$/i.test(f.name);
+  setText($('#dz-img-name'), f.name);
+  const rd = new FileReader();
+  rd.onload = () => { dzBgImgData = String(rd.result || ''); updateDesignerPreview(); };
+  rd.readAsDataURL(f);
+};
+
+$('#dz-save').onclick = async () => {
+  const top = $('#dz-top').value;
+  const mid = $('#dz-mid').value;
+  const bl = $('#dz-bl').value;
+  const br = $('#dz-br').value;
+  const ac = $('#dz-accent').value;
+  const bgStyle = $('#dz-bg').value;
+  const bgCss = dzBackgroundCss();
+  const titleTxt = esc($('#dz-title').value || 'ROOMCTL');
+  const isAnim = bgStyle.startsWith('anim-') || (bgStyle === 'image' && dzBgIsGif);
+
+  let topHtml = '';
+  if (top === 'clock') topHtml = '<div class="top"><span id="clk">--:--</span><span id="dt"></span></div>';
+  else if (top === 'ag') topHtml = '<div class="top"><span style="color:' + ac + '">● ANTIGRAVITY</span><span id="clk">--:--</span></div>';
+  else if (top === 'title') topHtml = '<div class="top"><span>' + titleTxt + '</span><span id="clk">--:--</span></div>';
+
+  const m = DZ_LABELS[mid] || DZ_LABELS.cpu_temp;
+  const midValSize = mid === 'ag' ? '34px' : '94px';
+  const midHtml = '<div class="mid"><div class="mk">' + m.k + '</div><div class="mv" style="font-size:' + midValSize + ';color:' + ac + '">' + m.tok + '</div><div class="ms">' + m.sub + '</div></div>';
+
+  const bCell = (k) => {
+    if (k === 'none') return '<div></div>';
+    const x = DZ_LABELS[k];
+    const fs = k === 'ag' ? '20px' : '36px';
+    return '<div class="cell"><div class="ck">' + x.k + '</div><div class="cv" style="font-size:' + fs + ';color:' + ac + '">' + x.tok + '</div></div>';
+  };
+  const botHtml = (bl === 'none' && br === 'none') ? '' : '<div class="bot">' + bCell(bl) + bCell(br) + '</div>';
+
+  let animCanvas = '';
+  let animScript = '';
+  if (bgStyle === 'anim-aurora') {
+    animCanvas = '<canvas id="abg" width="480" height="640" style="position:fixed;inset:0;width:480px;height:640px"></canvas>';
+    animScript = 'const t=Number("{{anim_t}}")||0,a=t*Math.PI*2,ctx=document.getElementById("abg").getContext("2d");ctx.fillStyle="#070b14";ctx.fillRect(0,0,480,640);[{x:240+Math.cos(a)*160,y:180+Math.sin(a)*110,c:"rgba(0,229,255,.78)"},{x:240+Math.cos(a+2.1)*170,y:360+Math.sin(a+2.1)*130,c:"rgba(139,92,246,.75)"},{x:240+Math.cos(a+4.2)*150,y:500+Math.sin(a+4.2)*110,c:"rgba(236,72,153,.68)"}].forEach(b=>{const g=ctx.createRadialGradient(b.x,b.y,10,b.x,b.y,290);g.addColorStop(0,b.c);g.addColorStop(1,"rgba(7,11,20,0)");ctx.fillStyle=g;ctx.fillRect(0,0,480,640)});';
+  } else if (bgStyle === 'anim-matrix') {
+    animCanvas = '<canvas id="abg" width="480" height="640" style="position:fixed;inset:0;width:480px;height:640px"></canvas>';
+    animScript = 'const t=Number("{{anim_t}}")||0,ctx=document.getElementById("abg").getContext("2d");ctx.fillStyle="#040907";ctx.fillRect(0,0,480,640);ctx.font="bold 16px Consolas,monospace";const ch="01ABCDEF9753";for(let c=0;c<24;c++){const x=c*20+4,hy=(((c*37)%100/100+t)%1)*640;for(let k=0;k<14;k++){const y=(hy-k*20+640)%640;ctx.fillStyle=k===0?"rgba(220,255,240,.95)":"' + ac + '";ctx.globalAlpha=k===0?1:Math.max(.06,(1-k/14)*.7);ctx.fillText(ch[(c*7+k*3)%ch.length],x,y)}}ctx.globalAlpha=1;';
+  } else if (bgStyle === 'anim-ring') {
+    animCanvas = '<canvas id="abg" width="480" height="640" style="position:fixed;inset:0;width:480px;height:640px"></canvas>';
+    animScript = 'const t=Number("{{anim_t}}")||0,a=t*Math.PI*2,ctx=document.getElementById("abg").getContext("2d");ctx.fillStyle="#05080f";ctx.fillRect(0,0,480,640);ctx.save();ctx.translate(240,310);ctx.rotate(a);ctx.strokeStyle="' + ac + '";ctx.lineWidth=5;ctx.setLineDash([34,18]);ctx.beginPath();ctx.arc(0,0,205,0,Math.PI*2);ctx.stroke();ctx.restore();ctx.save();ctx.translate(240,310);ctx.rotate(-a*2);ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=6;for(let i=0;i<3;i++){const s=i*Math.PI*2/3;ctx.beginPath();ctx.arc(0,0,182,s,s+.8);ctx.stroke()}ctx.restore();';
+  }
+
+  const animHeader = isAnim ? '<!-- roomctl:anim frames=12 ms=1400 -->\n' : '';
+  const html = animHeader + '<!doctype html><html><head><meta charset="utf-8"><style>' +
+    '*{box-sizing:border-box}html,body{margin:0;width:480px;height:640px;overflow:hidden;background:' + bgCss + ';color:#f2f7fc;font-family:Segoe UI,system-ui,sans-serif;font-variant-numeric:tabular-nums}' +
+    '.w{position:relative;z-index:1;height:100%;padding:28px;display:flex;flex-direction:column;justify-content:space-between}' +
+    '.top{display:flex;justify-content:space-between;align-items:center;font:600 18px Consolas,monospace;opacity:.92}' +
+    '.mid{background:rgba(8,12,20,.72);border:1px solid rgba(255,255,255,.16);border-radius:26px;padding:30px 22px;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.45)}' +
+    '.mk{font-size:13px;letter-spacing:.16em;opacity:.75}.mv{font-family:Consolas,monospace;font-weight:700;line-height:1.05;margin:10px 0}.ms{font:500 17px Consolas,monospace;opacity:.88}' +
+    '.bot{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cell{background:rgba(8,12,20,.74);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px}' +
+    '.ck{font-size:12px;letter-spacing:.12em;opacity:.72}.cv{font-family:Consolas,monospace;font-weight:700;margin-top:6px}' +
+    '</style></head><body>' + animCanvas + '<div class="w">' + topHtml + midHtml + botHtml + '</div>' +
+    '<script>const d=new Date(),t0=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");' +
+    'const c=document.getElementById("clk");if(c)c.textContent=t0;' +
+    'const c2=document.getElementById("clk2");if(c2)c2.textContent=t0;' +
+    'const dt=document.getElementById("dt");if(dt)dt.textContent=d.toLocaleDateString("en-US",{month:"short",day:"numeric"});' +
+    animScript + '<' + '/script></body></html>';
+
+  let name = ($('#dz-name').value || 'my-custom').trim().replace(/\.html?$/i, '') + '.html';
+  const bytes = Array.from(new TextEncoder().encode(html));
+  rgbSource = 2;
+  $('#rgb-sources').querySelectorAll('button').forEach((x) => x.classList.toggle('on', Number(x.dataset.src) === 2));
+  await call('set_options', { brightness: Number($('#bright').value) || 80, source: 2 });
+  await call('scene_upload', { filename: name, bytes });
+  refreshDevices();
+};
+
+/* scene upload (photo, gif, html/css/js) */
+async function uploadFile(file) {
+  if (!file) return;
+  const buf = await file.arrayBuffer();
+  const bytes = Array.from(new Uint8Array(buf));
+  await call('scene_upload', { filename: file.name, bytes });
+  refreshDevices();
+}
+const uzone = $('#upload-zone');
+uzone.onclick = () => $('#upload-file').click();
+$('#upload-file').onchange = (e) => {
+  if (e.target.files?.[0]) uploadFile(e.target.files[0]);
+  e.target.value = '';
+};
+uzone.addEventListener('dragover', (e) => { e.preventDefault(); uzone.classList.add('over'); });
+uzone.addEventListener('dragleave', () => uzone.classList.remove('over'));
+uzone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uzone.classList.remove('over');
+  if (e.dataTransfer?.files?.[0]) uploadFile(e.dataTransfer.files[0]);
+});
+
+const STARTER_HTML = `<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;width:480px;height:640px;background:#080c12;color:#e8f2fa;font-family:Segoe UI,sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px}
+  .big{font:700 84px Consolas,monospace;color:#38e8ff}
+  .sub{font:500 22px Consolas,monospace;color:#8ea3b8}
+</style></head><body>
+  <div class="big">{{cpu_temp}}°C</div>
+  <div class="sub">CPU {{cpu_load}}% · GPU {{gpu_temp}}°C</div>
+  <div class="sub">{{ag_model}} · {{ag_age}}</div>
+</body></html>`;
+
+$('#toggle-code').onclick = () => {
+  const ed = $('#code-editor');
+  ed.hidden = !ed.hidden;
+  if (!ed.hidden && !$('#code-src').value.trim()) $('#code-src').value = STARTER_HTML;
+};
+$('#code-cancel').onclick = () => { $('#code-editor').hidden = true; };
+$('#code-save').onclick = async () => {
+  let name = ($('#code-name').value || 'custom.html').trim();
+  if (!name.endsWith('.html') && !name.endsWith('.htm')) name += '.html';
+  const bytes = Array.from(new TextEncoder().encode($('#code-src').value));
+  await call('scene_upload', { filename: name, bytes });
+  $('#code-editor').hidden = true;
+  refreshDevices();
+};
+$('#rescan-scenes').onclick = async () => { await ask('engine_scenes'); refreshDevices(); };
+
+/* pump rgb ring preview & controls */
+function hexToRgb(hex) {
+  const h = hex.replace('#', '');
+  return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0];
+}
+function renderRgbRing() {
+  const svg = $('#rgb-svg');
+  const on = $('#rgb-on').checked;
+  const [r, g, b] = hexToRgb($('#rgb-color').value);
+  let html = '<circle cx="90" cy="90" r="56" fill="#0b1018" stroke="rgba(148,179,214,0.16)" stroke-width="2"/>' +
+    '<text x="90" y="94" text-anchor="middle" fill="#8ea3b8" font-family="monospace" font-size="11">' + (on ? rgbMode : 'off') + '</text>';
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2 - Math.PI / 2;
+    const cx = (90 + 72 * Math.cos(a)).toFixed(1);
+    const cy = (90 + 72 * Math.sin(a)).toFixed(1);
+    let col = '#1e2a3a';
+    if (on) {
+      if (rgbMode === 'rainbow') col = 'hsl(' + Math.round((i / 14) * 360) + ', 90%, 60%)';
+      else if (rgbMode === 'sensor') col = i < 7 ? '#38e8ff' : '#34d399';
+      else if (rgbMode === 'wave') col = 'rgba(' + r + ',' + g + ',' + b + ',' + (0.35 + 0.65 * Math.abs(Math.sin(a))).toFixed(2) + ')';
+      else col = 'rgb(' + r + ',' + g + ',' + b + ')';
+    }
+    html += '<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="' + col + '" style="filter:drop-shadow(0 0 4px ' + col + ')"/>';
+  }
+  svg.innerHTML = html;
+}
+renderRgbRing();
+$('#rgb-modes').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-mode]');
+  if (!b) return;
+  rgbMode = b.dataset.mode;
+  $('#rgb-modes').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  renderRgbRing();
+});
+$('#rgb-on').onchange = renderRgbRing;
+$('#rgb-color').oninput = renderRgbRing;
+$('#rgb-presets').addEventListener('click', (e) => {
+  const s = e.target.closest('.swatch');
+  if (!s) return;
+  $('#rgb-color').value = s.dataset.hex;
+  renderRgbRing();
+});
+$('#rgb-pace').oninput = () => setText($('#rgb-pace-val'), $('#rgb-pace').value);
+$('#rgb-apply').onclick = () => {
+  const [r, g, b] = hexToRgb($('#rgb-color').value);
+  call('set_lights', {
+    mode: rgbMode,
+    r, g, b,
+    pace: Number($('#rgb-pace').value) || 16,
+    on: $('#rgb-on').checked
+  });
+};
+
+/* conflict management */
+async function doKillConflicts() {
+  const res = await call('terminate_conflicts');
+  if (res) setText($('#msg'), res);
+  await refreshConflicts(true);
+  refreshDevices();
+}
+$('#dev-kill-top').onclick = doKillConflicts;
+$('#conflict-kill').onclick = doKillConflicts;
+$('#info-kill').onclick = doKillConflicts;
+$('#set-kill-now').onclick = doKillConflicts;
+$('#reprobe').onclick = () => probeDevice(true);
+
+$('#kill-conflict').onchange = async () => {
+  const on = $('#kill-conflict').checked;
+  await call('monitor_set_layout', { body: JSON.stringify({ kill_conflict: on }) });
+  if (on) await doKillConflicts();
+  else refreshConflicts(true);
+};
+
+$('#save').onclick = () => call('monitor_set_layout', { body: JSON.stringify({
+  poll_seconds: Number($('#poll').value) || 5,
+  lhm_url: $('#lhm-url').value,
+  lhm_enabled: $('#lhm-on').checked,
+  kill_conflict: $('#kill-conflict').checked,
+}) });
+
+function updateLivePill() {
+  const pill = $('#live-toggle');
+  pill.classList.toggle('paused', monitorPaused);
+  setText($('#live-label'), monitorPaused ? 'Paused' : 'Live · ' + pollSecs + 's');
+}
+$('#live-toggle').onclick = () => {
+  monitorPaused = !monitorPaused;
+  updateLivePill();
+  if (!monitorPaused) refreshMonitor();
+};
+$('#mon-refresh').onclick = () => {
+  const btn = $('#mon-refresh');
+  btn.classList.remove('spin');
+  void btn.offsetWidth;
+  btn.classList.add('spin');
+  refreshMonitor();
+};
+$('#drawer-toggle').onclick = () => {
+  drawerOpen = !drawerOpen;
+  $('#mon-workspace').classList.toggle('drawer-closed', !drawerOpen);
+  $('#drawer-toggle').classList.toggle('on', drawerOpen);
+};
+$('#lhm-retry').onclick = () => { lhmDismissed = false; refreshMonitor(); };
+$('#lhm-dismiss').onclick = () => { lhmDismissed = true; $('#lhm-bar').hidden = true; };
+
+$('#q').addEventListener('input', () => {
+  query = $('#q').value.trim();
+  $('#q-clear').hidden = !query;
+  renderPalette();
+});
+$('#q-clear').onclick = () => {
+  $('#q').value = '';
+  query = '';
+  $('#q-clear').hidden = true;
+  renderPalette();
+  $('#q').focus();
+};
+
+$('#vitals').addEventListener('click', (e) => {
+  const btn = e.target.closest('.vital');
+  if (!btn || !btn.dataset.metric) return;
+  selectMetric(btn.dataset.metric);
+});
+
+async function refresh() {
+  lastRun = Date.now();
+  if (page === 'monitor') await refreshMonitor();
+  else if (page === 'settings') await refreshSettings();
+  else await refreshDevices();
+}
+setInterval(() => {
+  if (page === 'monitor' && monitorPaused) return;
+  if (lastRun && Date.now() - lastRun < (page === 'monitor' ? pollSecs * 1000 : 2000)) return;
+  refresh();
+}, 1000);
+
+async function probeDevice(force) {
+  if (!force && Date.now() - lastProbe < 8000) return;
+  lastProbe = Date.now();
+  setText($('#d-probe'), await ask('probe') || 'device not found');
+}
+
+async function refreshConflicts(force) {
+  if (!force && Date.now() - lastConflictCheck < 5000) return;
+  lastConflictCheck = Date.now();
+  const c = jsonParse(await ask('conflict_status'));
+  if (!c) return;
+  const list = c.running || [];
+  const has = list.length > 0;
+  const txt = has ? list.join(', ') : 'none';
+  setText($('#d-conflicts'), txt);
+  setText($('#set-conflicts'), has ? 'Running: ' + txt : 'None (USB bus free)');
+  $('#dev-conflict-chip').hidden = !has;
+  $('#dev-conflict-chip').classList.toggle('bad', has);
+  setText($('#dev-conflict-lbl'), has ? 'held: ' + txt : '');
+  $('#dev-kill-top').hidden = !has;
+  $('#conflict-bar').hidden = !has;
+  if (has) setText($('#conflict-text'), 'Conflicting app running (' + txt + '). Terminate it so roomctl can control the LCD.');
+  if (document.activeElement !== $('#kill-conflict')) $('#kill-conflict').checked = !!c.kill_conflict;
+}
+
+async function refreshDevices() {
+  const j = jsonParse(await ask('engine_status'));
+  if (!j) return;
+  engineRunning = !!j.running;
+  $('#dot').classList.toggle('live', engineRunning);
+  setText($('#sink'), j.sink);
+  setText($('#status'), j.status);
+
+  // overview card
+  const held = /held|busy/i.test(j.status || '');
+  $('#card-state').classList.toggle('bad', held);
+  $('#card-state').classList.toggle('warn', !engineRunning && !held);
+  setText($('#card-state-lbl'), held ? 'held' : engineRunning ? 'streaming' : 'paused');
+  setText($('#card-toggle'), engineRunning ? 'Stop' : 'Start');
+  setText($('#card-scene'), 'scene: ' + (j.scene || '-'));
+  const v = (x) => x === null || x === undefined ? '-' : x;
+  setText($('#card-temps'), 'cpu ' + v(j.sensors.cpu) + '°C · gpu ' + v(j.sensors.gpu) + '°C');
+
+  // update tick & live dashboard segmented buttons
+  $('#tick-seg').querySelectorAll('button').forEach((b) => {
+    b.classList.toggle('on', Number(b.dataset.tick) === j.tick_ms);
+  });
+  $('#dash-seg').querySelectorAll('button').forEach((b) => {
+    b.classList.toggle('on', j.dashboard !== null && j.dashboard !== undefined && Number(b.dataset.dash) === j.dashboard);
+  });
+
+  // reconcile scenes grid only when list changes
+  const scenes = j.scenes || [];
+  setText($('#scene-count'), scenes.length);
+  const skey = scenes.map((s) => s.name + ':' + s.kind).join('|');
+  const scWrap = $('#scenes');
+  if (skey !== lastScenesKey) {
+    lastScenesKey = skey;
+    const artFor = (s) => {
+      const n = s.name.toLowerCase();
+      if (n.includes('matrix')) return 'radial-gradient(circle at 50% 40%,rgba(52,211,153,.45),#040907 75%)';
+      if (n.includes('pulse')) return 'linear-gradient(135deg,#082032,#060910 55%,#0b3b2e)';
+      if (n.includes('aurora')) return 'linear-gradient(135deg,#00e5ff,#3b82f6 40%,#8b5cf6 70%,#ec4899)';
+      if (n.includes('neon')) return 'radial-gradient(circle at 30% 30%,#38e8ff,#0a1929 75%)';
+      if (n.includes('crimson')) return 'radial-gradient(circle at 30% 30%,#ef233c,#1f080d 75%)';
+      if (n.includes('emerald')) return 'radial-gradient(circle at 30% 30%,#10b981,#071d16 75%)';
+      if (n.includes('amber')) return 'radial-gradient(circle at 30% 30%,#f59e0b,#1e1406 75%)';
+      if (n.includes('antigravity')) return 'radial-gradient(circle at 80% 20%,rgba(56,232,255,.45),#09101a 70%)';
+      if (n.includes('cyber')) return 'radial-gradient(circle at 50% 40%,rgba(52,211,153,.35),#0b1422 72%)';
+      if (n.includes('glass')) return 'linear-gradient(145deg,#24344d,#0c111b)';
+      if (n.includes('minimal')) return 'linear-gradient(145deg,#181f2a,#090c10)';
+      if (s.kind === 'animation') return 'linear-gradient(135deg,#4c1d95,#1e1b4b)';
+      if (s.kind === 'image') return 'linear-gradient(135deg,#0f4c5c,#111827)';
+      return 'linear-gradient(135deg,#182436,#0c121c)';
+    };
+    const prettyTitle = (s) => s.name.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    scWrap.innerHTML = '';
+    for (const s of scenes) {
+      const card = document.createElement('div');
+      card.className = 'scard';
+      card.dataset.name = s.name;
+      card.title = s.name;
+      const badge = s.name.startsWith('anim-') ? 'ANIM' : s.kind === 'data' ? 'HTML' : s.kind === 'animation' ? 'GIF' : 'IMG';
+      card.innerHTML =
+        '<div class="scard-art" style="background:' + artFor(s) + '">' +
+          '<span class="scard-kind">' + badge + '</span>' +
+          '<button type="button" class="scard-del" data-del="' + esc(s.name) + '" title="Delete scene">×</button>' +
+        '</div>' +
+        '<div class="scard-foot">' +
+          '<span class="scard-name">' + esc(prettyTitle(s)) + '</span>' +
+          '<span class="scard-live"></span>' +
+        '</div>';
+      scWrap.appendChild(card);
+    }
+  }
+  scWrap.querySelectorAll('.scard').forEach((el) => {
+    el.classList.toggle('active', (j.dashboard === null || j.dashboard === undefined) && el.dataset.name === j.scene);
+  });
+
+  $('#slots').querySelectorAll('.cell').forEach((c, i) => {
+    setText(c, i);
+    c.title = j.slots[i] ? 'Slot ' + i + ': ' + j.slots[i] : 'Slot ' + i + ' (empty)';
+    c.classList.toggle('full', !!j.slots[i]);
+  });
+
+  const sline = 'cpu ' + v(j.sensors.cpu) + '°C ' + j.sensors.load + '% · gpu ' + v(j.sensors.gpu) + '°C ' + v(j.sensors.gpu_load) + '% · ram ' + j.sensors.ram_used + '/' + j.sensors.ram_total + 'MB';
+  setText($('#sensors'), sline);
+  setText($('#d-scene'), j.scene || '-');
+  setText($('#d-tick'), j.tick_ms + ' ms');
+  setText($('#d-run'), engineRunning ? 'yes' : 'no');
+  setText($('#d-sink'), j.sink);
+  setText($('#d-status'), j.status);
+  setText($('#d-sensors'), sline);
+
+  const src = await ask('engine_frame');
+  if (src) {
+    if ($('#frame').src !== src) $('#frame').src = src;
+    if ($('#card-frame').src !== src) $('#card-frame').src = src;
+    $('#frame').hidden = false;
+    $('#frame-ph').hidden = true;
+    $('#card-frame').hidden = false;
+    $('#card-frame-ph').hidden = true;
+  }
+  refreshConflicts(false);
+  refreshTv(false);
+}
+
+$('#scenes').addEventListener('click', async (e) => {
+  const del = e.target.closest('button[data-del]');
+  if (del) {
+    e.stopPropagation();
+    await call('scene_delete', { name: del.dataset.del });
+    lastScenesKey = '';
+    refreshDevices();
+    return;
+  }
+  const card = e.target.closest('.scard');
+  if (!card) return;
+  await call('engine_set_scene', { name: card.dataset.name });
+  refreshDevices();
+});
+
+async function refreshSettings() {
+  const j = jsonParse(await ask('monitor_json'));
+  if (j) {
+    pollSecs = j.poll_seconds || pollSecs;
+    if (document.activeElement !== $('#poll')) $('#poll').value = j.poll_seconds;
+    if (document.activeElement !== $('#lhm-url')) $('#lhm-url').value = j.lhm.url;
+    if (document.activeElement !== $('#lhm-on')) $('#lhm-on').checked = j.lhm.enabled;
+    if (document.activeElement !== $('#kill-conflict')) $('#kill-conflict').checked = !!j.kill_conflict;
+  }
+  refreshConflicts(true);
+}
+function fillSettings() { refreshSettings(); }
+
+function friendly(e) {
+  if (/refused|10061/.test(e)) return 'offline';
+  if (/timed out|10060/.test(e)) return 'timeout';
+  if (/disabled/.test(e)) return 'disabled';
+  return e;
+}
+
+/* persistent trend chart DOM (built once, updated in-place) */
+const chartEls = {};
+function initChart() {
+  const svg = $('#chart');
+  svg.innerHTML =
+    '<defs>' +
+      '<linearGradient id="trend-grad" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#38e8ff" stop-opacity="0.22"/>' +
+        '<stop offset="100%" stop-color="#38e8ff" stop-opacity="0.0"/>' +
+      '</linearGradient>' +
+    '</defs>' +
+    '<line class="gline" id="gl-0" x1="12" y1="18" x2="588" y2="18"/>' +
+    '<line class="gline" id="gl-1" x1="12" y1="92" x2="588" y2="92"/>' +
+    '<line class="gline" id="gl-2" x1="12" y1="166" x2="588" y2="166"/>' +
+    '<text class="ylabel" id="yl-0" x="632" y="21" text-anchor="end"></text>' +
+    '<text class="ylabel" id="yl-1" x="632" y="95" text-anchor="end"></text>' +
+    '<text class="ylabel" id="yl-2" x="632" y="169" text-anchor="end"></text>' +
+    '<polygon class="area" id="c-area" points=""/>' +
+    '<polyline class="line" id="c-line" points=""/>' +
+    '<circle class="live-pt" id="c-live" r="3.5" style="display:none"/>' +
+    '<line class="cross" id="c-cross" x1="0" y1="18" x2="0" y2="166" style="display:none"/>' +
+    '<circle class="pt" id="c-pt" r="4" style="display:none"/>';
+  chartEls.yl0 = $('#yl-0');
+  chartEls.yl1 = $('#yl-1');
+  chartEls.yl2 = $('#yl-2');
+  chartEls.area = $('#c-area');
+  chartEls.line = $('#c-line');
+  chartEls.live = $('#c-live');
+  chartEls.cross = $('#c-cross');
+  chartEls.pt = $('#c-pt');
+}
+initChart();
+
+async function selectMetric(id) {
+  if (!id) return;
+  selectedId = id;
+  if (!hist[id]) {
+    const extra = jsonParse(await ask('monitor_history', { ids: [id] }));
+    if (extra && extra[id]) hist[id] = extra[id];
+  }
+  syncSelectionState();
+  renderChart();
+}
+
+function syncSelectionState() {
+  for (const [id, row] of palRows) row.classList.toggle('sel', id === selectedId);
+  for (const [, card] of cards) card.classList.toggle('sel', card.dataset.id === selectedId);
+  document.querySelectorAll('.vital').forEach((v) => v.classList.toggle('sel', v.dataset.metric === selectedId));
+}
+
+function renderSources(sources) {
+  const wrap = $('#sources');
+  const seen = new Set();
+  for (const s of sources) {
+    seen.add(s.name);
+    let chip = sourceChips.get(s.name);
+    if (!chip) {
+      chip = document.createElement('span');
+      chip.className = 'chip';
+      const st = document.createElement('span');
+      st.className = 'state';
+      const lbl = document.createElement('span');
+      chip.append(st, lbl);
+      chip._lbl = lbl;
+      sourceChips.set(s.name, chip);
+      wrap.appendChild(chip);
+    }
+    const isDisabled = /disabled/.test(s.error || '');
+    chip.classList.toggle('bad', !!s.error && !isDisabled);
+    chip.classList.toggle('warn', isDisabled);
+    setText(chip._lbl, s.error ? s.name + ' · ' + friendly(s.error) : s.name);
+    chip.title = s.error || (s.name + ' connected');
+  }
+  for (const [name, chip] of sourceChips) {
+    if (!seen.has(name)) { chip.remove(); sourceChips.delete(name); }
+  }
+}
+
+function renderLhmAlert(j) {
+  const lhm = j.sources.find((s) => s.name === 'lhm' && s.error && !/disabled/.test(s.error));
+  const bar = $('#lhm-bar');
+  if (!lhm) {
+    lhmDismissed = false;
+    bar.hidden = true;
+    return;
+  }
+  if (lhmDismissed) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const msg = 'LibreHardwareMonitor offline at ' + j.lhm.url + ' (' + friendly(lhm.error) + '). Enable Options > Remote Web Server for motherboard fans & voltages.';
+  if (msg !== lastLhmMsg) {
+    lastLhmMsg = msg;
+    setText($('#lhm-text'), msg);
+  }
+}
+
+function renderVitals(byId) {
+  // CPU
+  const cpuLoad = byId.get('sys.load');
+  const cpuTemp = metrics.find((m) => m.unit === 'C' && (m.group === 'cpu' || m.group === 'thermal') && /cpu|package|tctl/i.test(m.name));
+  setText($('#v-cpu-val'), cpuLoad ? fmt(cpuLoad.value) : '-');
+  setText($('#v-cpu-sub'), cpuTemp && cpuTemp.value != null ? fmt(cpuTemp.value) + ' °C' : 'global load');
+  const cpuP = cpuLoad && cpuLoad.value != null ? Math.max(0, Math.min(1, cpuLoad.value / 100)) : 0;
+  $('#v-cpu-bar').style.transform = 'scaleX(' + cpuP.toFixed(3) + ')';
+
+  // Memory
+  const memUsed = byId.get('sys.mem_used');
+  const memTot = byId.get('sys.mem_total');
+  if (memUsed && memTot && memTot.value > 0) {
+    const pct = (memUsed.value / memTot.value) * 100;
+    setText($('#v-mem-val'), pct.toFixed(0));
+    setText($('#v-mem-unit'), '%');
+    setText($('#v-mem-sub'), (memUsed.value / 1024).toFixed(1) + ' / ' + (memTot.value / 1024).toFixed(1) + ' GB');
+    $('#v-mem-bar').style.transform = 'scaleX(' + Math.max(0, Math.min(1, pct / 100)).toFixed(3) + ')';
+  } else {
+    setText($('#v-mem-val'), '-');
+    setText($('#v-mem-sub'), '-');
+    $('#v-mem-bar').style.transform = 'scaleX(0)';
+  }
+
+  // GPU (fallback to processes if no nvidia-smi)
+  const gpuLoad = byId.get('gpu.load') || byId.get('gpu1.load');
+  const gpuTemp = byId.get('gpu.temp') || byId.get('gpu1.temp');
+  const gpuCard = $('#v-gpu');
+  if (gpuLoad || gpuTemp) {
+    gpuCard.dataset.metric = gpuLoad ? gpuLoad.id : gpuTemp.id;
+    setText($('#v-gpu-name'), 'GPU');
+    if (gpuLoad && gpuLoad.value != null) {
+      setText($('#v-gpu-val'), fmt(gpuLoad.value));
+      setText($('#v-gpu-unit'), '%');
+      setText($('#v-gpu-sub'), gpuTemp && gpuTemp.value != null ? fmt(gpuTemp.value) + ' °C' : 'utilization');
+      $('#v-gpu-bar').style.transform = 'scaleX(' + Math.max(0, Math.min(1, gpuLoad.value / 100)).toFixed(3) + ')';
+    } else {
+      setText($('#v-gpu-val'), fmt(gpuTemp.value));
+      setText($('#v-gpu-unit'), '°C');
+      setText($('#v-gpu-sub'), 'temperature');
+      $('#v-gpu-bar').style.transform = 'scaleX(' + Math.max(0, Math.min(1, (gpuTemp.value || 0) / 100)).toFixed(3) + ')';
+    }
+  } else {
+    const procs = byId.get('sys.procs');
+    const up = byId.get('sys.uptime');
+    gpuCard.dataset.metric = procs ? 'sys.procs' : 'sys.uptime';
+    setText($('#v-gpu-name'), 'Processes');
+    setText($('#v-gpu-val'), procs ? fmt(procs.value) : '-');
+    setText($('#v-gpu-unit'), '');
+    setText($('#v-gpu-sub'), up && up.value != null ? 'up ' + Math.round(up.value / 60) + 'h' : 'active');
+    $('#v-gpu-bar').style.transform = 'scaleX(0.35)';
+  }
+
+  // Thermal (hottest sensor or fan fallback)
+  const thermals = metrics.filter((m) => (m.group === 'thermal' || m.unit === 'C') && m.value != null);
+  const thermCard = $('#v-therm');
+  if (thermals.length) {
+    const hot = thermals.reduce((a, b) => (b.value > a.value ? b : a), thermals[0]);
+    thermCard.dataset.metric = hot.id;
+    setText($('#v-therm-name'), 'Peak Temp');
+    setText($('#v-therm-val'), fmt(hot.value));
+    setText($('#v-therm-unit'), '°C');
+    setText($('#v-therm-sub'), hot.name);
+    $('#v-therm-bar').style.transform = 'scaleX(' + Math.max(0, Math.min(1, hot.value / 100)).toFixed(3) + ')';
+  } else {
+    const fan = metrics.find((m) => m.group === 'fan' && m.value != null);
+    if (fan) {
+      thermCard.dataset.metric = fan.id;
+      setText($('#v-therm-name'), 'Fan');
+      setText($('#v-therm-val'), fmt(fan.value));
+      setText($('#v-therm-unit'), fan.unit);
+      setText($('#v-therm-sub'), fan.name);
+      $('#v-therm-bar').style.transform = 'scaleX(' + Math.max(0, Math.min(1, fan.value / 3000)).toFixed(3) + ')';
+    } else {
+      const up = byId.get('sys.uptime');
+      thermCard.dataset.metric = 'sys.uptime';
+      setText($('#v-therm-name'), 'Uptime');
+      setText($('#v-therm-val'), up && up.value != null ? Math.round(up.value) : '-');
+      setText($('#v-therm-unit'), 'min');
+      setText($('#v-therm-sub'), 'session');
+      $('#v-therm-bar').style.transform = 'scaleX(0.2)';
+    }
+  }
+  syncSelectionState();
+}
+
+async function refreshMonitor() {
+  if (monitorBusy) return;
+  monitorBusy = true;
+  let needFastRetry = false;
+  try {
+    const j = jsonParse(await ask('monitor_json'));
+    if (!j || !(j.metrics && j.metrics.length)) {
+      setText($('#count'), '0');
+      needFastRetry = true;
+      return;
+    }
+    pollSecs = j.poll_seconds || pollSecs;
+    updateLivePill();
+    metrics = j.metrics || [];
+    widgets = j.widgets || [];
+
+    const byId = new Map(metrics.map((m) => [m.id, m]));
+    if (!byId.has(selectedId) && metrics.length) selectedId = metrics[0].id;
+
+    renderSources(j.sources || []);
+    renderLhmAlert(j);
+    renderVitals(byId);
+    renderPalette(byId);
+
+    const ids = [...new Set(widgets.map((w) => w.id).concat([selectedId]))];
+    hist = ids.length ? (jsonParse(await ask('monitor_history', { ids })) || {}) : {};
+
+    renderChart(byId);
+    renderBoard(byId);
+  } finally {
+    monitorBusy = false;
+    if (needFastRetry && page === 'monitor' && !monitorPaused) {
+      setTimeout(() => { if (page === 'monitor' && !monitorPaused) refreshMonitor(); }, 250);
+    }
+  }
+}
+
+/* reconciled sensor library: zero DOM rebuild when filter/list unchanged */
+function renderGroupPills(groups) {
+  const key = groups.join('|');
+  const box = $('#group-pills');
+  if (key !== lastGroupsKey) {
+    lastGroupsKey = key;
+    if (groupFilter !== 'All' && !groups.includes(groupFilter)) groupFilter = 'All';
+    box.innerHTML = ['All', ...groups].map((g) =>
+      '<button type="button" class="gpill' + (g === groupFilter ? ' on' : '') + '" data-group="' + esc(g) + '">' + esc(g) + '</button>'
+    ).join('');
+  } else {
+    box.querySelectorAll('.gpill').forEach((b) => b.classList.toggle('on', b.dataset.group === groupFilter));
+  }
+}
+
+$('#group-pills').addEventListener('click', (e) => {
+  const b = e.target.closest('.gpill');
+  if (!b) return;
+  groupFilter = b.dataset.group;
+  renderPalette();
+});
+
+function buildMetricRow(m) {
+  const row = document.createElement('div');
+  row.className = 'mrow';
+  row.dataset.sel = m.id;
+  row.innerHTML =
+    '<span class="name"></span>' +
+    '<span class="val"></span>' +
+    '<button type="button" class="pin" title="Pin to dashboard">' +
+      '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-4"/><path d="M8 3h8l-1.5 8.5h-5z"/><path d="M9 11.5h6v4h-6z"/></svg>' +
+    '</button>';
+  row._name = row.querySelector('.name');
+  row._val = row.querySelector('.val');
+  row._pin = row.querySelector('.pin');
+  row._pin.dataset.id = m.id;
+  row._pin.dataset.name = m.name;
+  setText(row._name, m.name);
+  return row;
+}
+
+function renderPalette() {
+  const groups = [...new Set(metrics.map((m) => m.group))].sort();
+  renderGroupPills(groups);
+
+  const pal = $('#palette-body');
+  if (!metrics.length) {
+    if (lastPalKey !== '__loading__') {
+      lastPalKey = '__loading__';
+      pal.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+    }
+    setText($('#count'), '0');
+    return;
+  }
+
+  const pinnedIds = new Set(widgets.map((w) => w.id));
+  const q = query.toLowerCase();
+  const visibleGroups = [];
+  let shown = 0;
+
+  for (const g of groupFilter === 'All' ? groups : [groupFilter]) {
+    const rows = metrics.filter((x) => x.group === g && (!q || x.name.toLowerCase().includes(q) || x.id.toLowerCase().includes(q)));
+    if (!rows.length) continue;
+    shown += rows.length;
+    visibleGroups.push({ g, rows });
+  }
+
+  setText($('#count'), shown);
+
+  if (!shown) {
+    if (lastPalKey !== '__empty__') {
+      lastPalKey = '__empty__';
+      pal.innerHTML = '<div class="pal-empty">No sensors match your filter</div>';
+    }
+    return;
+  }
+
+  const structureKey = visibleGroups.map(({ g, rows }) => g + ':' + rows.map((r) => r.id).join(',')).join(';');
+  const needsRebuild = structureKey !== lastPalKey;
+
+  if (needsRebuild) {
+    lastPalKey = structureKey;
+    const frag = document.createDocumentFragment();
+    for (const { g, rows } of visibleGroups) {
+      let sec = palGroups.get(g);
+      if (!sec) {
+        sec = document.createElement('div');
+        sec.className = 'group';
+        const h = document.createElement('h3');
+        h.innerHTML = icon(g) + '<span>' + esc(g) + '</span><span class="gcount"></span>';
+        const list = document.createElement('div');
+        list.className = 'glist';
+        sec.append(h, list);
+        sec._count = h.querySelector('.gcount');
+        sec._list = list;
+        palGroups.set(g, sec);
+      }
+      setText(sec._count, rows.length);
+      const listFrag = document.createDocumentFragment();
+      for (const m of rows) {
+        let row = palRows.get(m.id);
+        if (!row) {
+          row = buildMetricRow(m);
+          palRows.set(m.id, row);
+        }
+        listFrag.appendChild(row);
+      }
+      sec._list.replaceChildren(listFrag);
+      frag.appendChild(sec);
+    }
+    pal.replaceChildren(frag);
+  }
+
+  // hot path: update ONLY numbers and state classes in-place
+  for (const { rows } of visibleGroups) {
+    for (const m of rows) {
+      const row = palRows.get(m.id);
+      if (!row) continue;
+      setText(row._val, fmt(m.value) + (m.unit ? ' ' + m.unit : ''));
+      row.classList.toggle('sel', m.id === selectedId);
+      const isPinned = pinnedIds.has(m.id);
+      row._pin.classList.toggle('pinned', isPinned);
+      row._pin.title = isPinned ? 'Unpin ' + m.name : 'Pin ' + m.name;
+    }
+  }
+}
+
+/* in-place trend chart update */
+function renderChart(byId) {
+  const m = byId ? byId.get(selectedId) : metrics.find((x) => x.id === selectedId);
+  const grp = m ? m.group : 'other';
+  if (grp !== lastChartGroup) {
+    lastChartGroup = grp;
+    $('#chart-icon').innerHTML = icon(grp);
+  }
+  setText($('#chart-name'), m ? niceName(m.name) : selectedId);
+  setText($('#chart-group'), m ? m.group : '');
+  setText($('#chart-now'), m ? fmt(m.value) : '-');
+  setText($('#chart-unit'), m ? m.unit : '');
+
+  const h = hist[selectedId];
+  const emptyEl = $('#plot-empty');
+  if (!h || h.length < 2) {
+    emptyEl.hidden = false;
+    chartEls.area.setAttribute('points', '');
+    chartEls.line.setAttribute('points', '');
+    chartEls.live.style.display = 'none';
+    setText(chartEls.yl0, '');
+    setText(chartEls.yl1, '');
+    setText(chartEls.yl2, '');
+    setText($('#lo'), '-');
+    setText($('#avg'), '-');
+    setText($('#hi'), '-');
+    chartData = null;
+    return;
+  }
+
+  emptyEl.hidden = true;
+  const min = Math.min(...h);
+  const max = Math.max(...h);
+  const avg = h.reduce((a, b) => a + b, 0) / h.length;
+  const span = (max - min) || 1;
+  const W = 640, H = 184, padL = 12, padR = 52, top = 18, bot = 18;
+  const plotW = W - padL - padR;
+  const plotH = H - top - bot;
+  const yFor = (v) => (H - bot) - ((v - min) / span) * plotH;
+
+  const coords = h.map((v, i) => [
+    padL + (i / (h.length - 1)) * plotW,
+    yFor(v)
+  ]);
+  const ptsStr = coords.map(([x, y]) => x.toFixed(1) + ',' + y.toFixed(1)).join(' ');
+  const areaStr = ptsStr + ' ' + (padL + plotW).toFixed(1) + ',' + (H - bot) + ' ' + padL + ',' + (H - bot);
+
+  chartEls.area.setAttribute('points', areaStr);
+  chartEls.line.setAttribute('points', ptsStr);
+
+  const last = coords[coords.length - 1];
+  chartEls.live.setAttribute('cx', last[0].toFixed(1));
+  chartEls.live.setAttribute('cy', last[1].toFixed(1));
+  chartEls.live.style.display = '';
+
+  const u = m && m.unit ? ' ' + m.unit : '';
+  setText(chartEls.yl0, fmt(max));
+  setText(chartEls.yl1, fmt((min + max) / 2));
+  setText(chartEls.yl2, fmt(min));
+  setText($('#lo'), fmt(min) + u);
+  setText($('#avg'), fmt(avg) + u);
+  setText($('#hi'), fmt(max) + u);
+
+  chartData = { h, min, span, W, H, padL, plotW, plotH, top, bot, unit: u };
+  if (hoverNormX !== null) updateHover(hoverNormX);
+}
+
+function updateHover(normX) {
+  if (!chartData) return;
+  const d = chartData;
+  const svg = $('#chart');
+  const r = svg.getBoundingClientRect();
+  if (!r.width) return;
+  const vx = normX * d.W;
+  const i = Math.max(0, Math.min(d.h.length - 1, Math.round(((vx - d.padL) / d.plotW) * (d.h.length - 1))));
+  const x = d.padL + (i / (d.h.length - 1)) * d.plotW;
+  const y = (d.H - d.bot) - ((d.h[i] - d.min) / d.span) * d.plotH;
+  chartEls.cross.setAttribute('x1', x.toFixed(1));
+  chartEls.cross.setAttribute('x2', x.toFixed(1));
+  chartEls.cross.style.display = '';
+  chartEls.pt.setAttribute('cx', x.toFixed(1));
+  chartEls.pt.setAttribute('cy', y.toFixed(1));
+  chartEls.pt.style.display = '';
+
+  const tip = $('#tip');
+  const ago = (d.h.length - 1 - i) * pollSecs;
+  const agoStr = ago === 0 ? 'now' : '-' + ago + 's';
+  tip.innerHTML = esc(fmt(d.h[i]) + d.unit) + '<span class="tip-sub">' + agoStr + '</span>';
+  tip.style.opacity = 1;
+  const px = (x / d.W) * r.width;
+  const py = (y / d.H) * r.height;
+  tip.style.left = Math.min(Math.max(px + 10, 6), Math.max(6, r.width - tip.offsetWidth - 8)) + 'px';
+  tip.style.top = Math.max(py - 34, 6) + 'px';
+}
+
+$('#chart').addEventListener('pointermove', (e) => {
+  if (!chartData) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  hoverNormX = (e.clientX - r.left) / r.width;
+  updateHover(hoverNormX);
+});
+$('#chart').addEventListener('pointerleave', () => {
+  hoverNormX = null;
+  chartEls.cross.style.display = 'none';
+  chartEls.pt.style.display = 'none';
+  $('#tip').style.opacity = 0;
+});
+
+/* persistent widget cards: created once, patched in-place */
+function widgetKeys(list) {
+  const counts = new Map();
+  return list.map((w) => {
+    const n = counts.get(w.id) || 0;
+    counts.set(w.id, n + 1);
+    return n === 0 ? w.id : w.id + '#' + n;
+  });
+}
+
+function buildCard(w, key) {
+  const card = document.createElement('div');
+  card.className = 'w';
+  card.dataset.id = w.id;
+  card.dataset.key = key;
+  card.innerHTML =
+    '<div class="whead">' +
+      '<div class="wtitle-wrap"><span class="wdot"></span><span class="wtitle"></span></div>' +
+      '<div class="wactions">' +
+        '<button type="button" class="gear" title="Edit card" aria-label="Edit card">' +
+          '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16z"/><path d="M14.5 5.5 18.5 9.5"/></svg>' +
+        '</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="wbody">' +
+      '<div class="wvisual">' +
+        '<svg class="gauge" viewBox="0 0 160 94" aria-hidden="true">' +
+          '<path class="g-track" d="M22 76 A58 58 0 0 1 138 76"/>' +
+          '<path class="g-fill" d="M22 76 A58 58 0 0 1 138 76" stroke-dasharray="' + ARC.toFixed(2) + '" stroke-dashoffset="' + ARC.toFixed(2) + '"/>' +
+          '<line class="g-tick" x1="80" y1="18" x2="80" y2="25"/>' +
+          '<circle class="g-dot" r="4" cx="22" cy="76"/>' +
+          '<text class="g-val" x="80" y="54" text-anchor="middle">-</text>' +
+          '<text class="g-unit" x="80" y="69" text-anchor="middle"></text>' +
+          '<text class="g-scale" x="22" y="90" text-anchor="middle">0</text>' +
+          '<text class="g-scale g-max" x="138" y="90" text-anchor="middle"></text>' +
+        '</svg>' +
+        '<div class="plain" hidden><span class="num">-</span><span class="unit"></span></div>' +
+      '</div>' +
+      '<div class="wside">' +
+        '<div class="sparkwrap">' +
+          '<svg class="spark" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true">' +
+            '<polygon class="sp-area" points=""/>' +
+            '<polyline class="sp-line" points=""/>' +
+          '</svg>' +
+        '</div>' +
+        '<div class="wfoot"><span class="wf-lo"></span><span class="wf-hi"></span></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="edit" hidden>' +
+      '<div class="edit-row">' +
+        '<input type="text" aria-label="Card name" class="field">' +
+        '<div class="seg" role="group" aria-label="Card size">' +
+          '<button type="button" data-size="sm">S</button>' +
+          '<button type="button" data-size="md">M</button>' +
+          '<button type="button" data-size="lg">L</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="edit-row">' +
+        '<span class="swatches">' + swatchesHtml(w) + '</span>' +
+        '<label class="tgl"><input type="checkbox" aria-label="Sparkline">Spark</label>' +
+        '<button type="button" class="unpin" title="Remove card">' +
+          '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Remove' +
+        '</button>' +
+      '</div>' +
+    '</div>';
+
+  card._title = card.querySelector('.wtitle');
+  card._gauge = card.querySelector('.gauge');
+  card._fill = card.querySelector('.g-fill');
+  card._val = card.querySelector('.g-val');
+  card._unit = card.querySelector('.g-unit');
+  card._gmax = card.querySelector('.g-max');
+  card._dot = card.querySelector('.g-dot');
+  card._plain = card.querySelector('.plain');
+  card._num = card.querySelector('.num');
+  card._punit = card.querySelector('.plain .unit');
+  card._sparkWrap = card.querySelector('.sparkwrap');
+  card._spArea = card.querySelector('.sp-area');
+  card._spLine = card.querySelector('.sp-line');
+  card._foot = card.querySelector('.wfoot');
+  card._lo = card.querySelector('.wf-lo');
+  card._hi = card.querySelector('.wf-hi');
+  card._edit = card.querySelector('.edit');
+  card._input = card.querySelector('.edit input[type="text"]');
+  card._segBtns = [...card.querySelectorAll('.seg button')];
+  card._sw = [...card.querySelectorAll('.swatch')];
+  card._check = card.querySelector('.edit input[type="checkbox"]');
+  return card;
+}
+
+function updateSpark(card, id, show) {
+  const h = hist[id];
+  if (!show || !h || h.length < 2) {
+    card._sparkWrap.hidden = true;
+    card._foot.hidden = true;
+    return;
+  }
+  card._sparkWrap.hidden = false;
+  card._foot.hidden = false;
+  const min = Math.min(...h);
+  const max = Math.max(...h);
+  const span = (max - min) || 1;
+  const pts = h.map((v, i) =>
+    ((i / (h.length - 1)) * 200).toFixed(1) + ',' + (32 - ((v - min) / span) * 28).toFixed(1)
+  ).join(' ');
+  card._spLine.setAttribute('points', pts);
+  card._spArea.setAttribute('points', pts + ' 200,36 0,36');
+  setText(card._lo, 'min ' + fmt(min));
+  setText(card._hi, 'max ' + fmt(max));
+}
+
+function renderBoard(byIdMap) {
+  const board = $('#board');
+  setText($('#pin-count'), widgets.length);
+
+  if (!metrics.length) {
+    if (!board.querySelector('.skel')) {
+      for (const el of cards.values()) el.remove();
+      cards.clear();
+      board.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+    }
+    return;
+  }
+
+  const byId = byIdMap || new Map(metrics.map((m) => [m.id, m]));
+  if (!widgets.length) {
+    for (const el of cards.values()) el.remove();
+    cards.clear();
+    if (!board.querySelector('.empty')) {
+      board.innerHTML = '<div class="empty"><strong>No pinned sensors yet</strong>Pin any sensor from the library on the right to build your live dashboard.</div>';
+    }
+    return;
+  }
+
+  // clear placeholder nodes if transitioning from empty/loading
+  const placeholder = board.querySelector('.empty, .skel');
+  if (placeholder) board.innerHTML = '';
+
+  const keys = widgetKeys(widgets);
+  const activeKeys = new Set(keys);
+
+  // remove unpinned cards only
+  for (const [k, el] of cards) {
+    if (!activeKeys.has(k)) {
+      el.remove();
+      cards.delete(k);
+    }
+  }
+
+  // reconcile cards in-place without detaching existing DOM nodes
+  for (let idx = 0; idx < widgets.length; idx++) {
+    const w = widgets[idx];
+    const key = keys[idx];
+    const m = byId.get(w.id);
+    let card = cards.get(key);
+    if (!card) {
+      card = buildCard(w, key);
+      cards.set(key, card);
+      card.classList.add('in');
+      board.insertBefore(card, board.children[idx] || null);
+    } else if (!dragKey && board.children[idx] !== card) {
+      board.insertBefore(card, board.children[idx] || null);
+    }
+
+    const sz = w.size || 'md';
+    card.classList.toggle('sm', sz === 'sm');
+    card.classList.toggle('lg', sz === 'lg');
+    card.classList.toggle('sel', w.id === selectedId);
+    const colorHex = COLORS[w.color] || COLORS.ice;
+    if (card.style.getPropertyValue('--cc') !== colorHex) {
+      card.style.setProperty('--cc', colorHex);
+    }
+
+    const gm = m ? gaugeMax(m) : null;
+    const hasValue = m && m.value !== null && m.value !== undefined;
+    const useGauge = gm && hasValue && sz !== 'sm';
+
+    if (useGauge) {
+      card._gauge.style.display = '';
+      card._plain.hidden = true;
+      const p = Math.max(0, Math.min(1, m.value / gm));
+      card._fill.style.strokeDashoffset = (ARC * (1 - p)).toFixed(2);
+      const th = Math.PI * (1 - p);
+      card._dot.setAttribute('cx', (80 + 58 * Math.cos(th)).toFixed(1));
+      card._dot.setAttribute('cy', (76 - 58 * Math.sin(th)).toFixed(1));
+      setText(card._val, fmt(m.value));
+      setText(card._unit, m.unit);
+      setText(card._gmax, gm);
+    } else {
+      card._gauge.style.display = 'none';
+      card._plain.hidden = false;
+      setText(card._num, fmt(m ? m.value : null));
+      setText(card._punit, m ? m.unit : '');
+    }
+
+    setText(card._title, w.title);
+    updateSpark(card, w.id, !!w.spark);
+
+    const isEditing = openEditor === key;
+    card._edit.hidden = !isEditing;
+    if (isEditing) {
+      if (document.activeElement !== card._input) card._input.value = w.title;
+      card._check.checked = !!w.spark;
+      card._segBtns.forEach((b) => b.classList.toggle('on', b.dataset.size === sz));
+      card._sw.forEach((s) => s.classList.toggle('on', s.dataset.color === (w.color || 'ice')));
+    }
+  }
+}
+
+/* palette interactions */
+$('#palette-body').addEventListener('click', async (e) => {
+  const b = e.target.closest('button.pin');
+  if (b) {
+    e.stopPropagation();
+    const id = b.dataset.id;
+    const exists = widgets.some((w) => w.id === id);
+    if (exists) {
+      widgets = widgets.filter((w) => w.id !== id);
+      if (openEditor && openEditor.startsWith(id)) openEditor = null;
+    } else {
+      widgets.push({ id, title: b.dataset.name || id, size: 'md', spark: true, color: 'ice' });
+    }
+    await call('monitor_set_layout', { body: JSON.stringify({ widgets }) });
+    renderPalette();
+    renderBoard();
+    return;
+  }
+  const row = e.target.closest('.mrow');
+  if (!row) return;
+  selectMetric(row.dataset.sel);
+});
+
+/* board interactions */
+function findWidgetByKey(key) {
+  const keys = widgetKeys(widgets);
+  const idx = keys.indexOf(key);
+  return idx >= 0 ? { w: widgets[idx], idx } : null;
+}
+
+let dragState = null, justDragged = false;
+
+$('#board').addEventListener('click', async (e) => {
+  if (justDragged) { justDragged = false; return; }
+  const card = e.target.closest('.w');
+  if (!card) return;
+  const key = card.dataset.key;
+  const found = findWidgetByKey(key);
+  if (!found) return;
+  const { w, idx } = found;
+
+  if (e.target.closest('.gear')) {
+    openEditor = openEditor === key ? null : key;
+    renderBoard();
+    return;
+  }
+  if (e.target.closest('.unpin')) {
+    widgets.splice(idx, 1);
+    openEditor = null;
+    await call('monitor_set_layout', { body: JSON.stringify({ widgets }) });
+    renderPalette();
+    renderBoard();
+    return;
+  }
+  const szBtn = e.target.closest('.seg button');
+  if (szBtn) {
+    w.size = szBtn.dataset.size;
+    await call('monitor_set_layout', { body: JSON.stringify({ widgets }) });
+    renderBoard();
+    return;
+  }
+  const sw = e.target.closest('.swatch');
+  if (sw) {
+    w.color = sw.dataset.color;
+    await call('monitor_set_layout', { body: JSON.stringify({ widgets }) });
+    renderBoard();
+    return;
+  }
+  if (e.target.closest('.edit')) return;
+  selectMetric(w.id);
+});
+
+$('#board').addEventListener('change', async (e) => {
+  const card = e.target.closest('.w');
+  if (!card) return;
+  const found = findWidgetByKey(card.dataset.key);
+  if (!found) return;
+  const { w } = found;
+  if (e.target.matches('input[type="text"]')) w.title = e.target.value.trim() || w.id;
+  if (e.target.matches('input[type="checkbox"]')) w.spark = e.target.checked;
+  await call('monitor_set_layout', { body: JSON.stringify({ widgets }) });
+  renderBoard();
+});
+
+/* pointer-based drag reorder (works reliably in Tauri WebView2) */
+$('#board').addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  if (e.target.closest('.edit, button, input, label')) return;
+  const card = e.target.closest('.w');
+  if (!card) return;
+  dragState = {
+    key: card.dataset.key,
+    card,
+    startX: e.clientX,
+    startY: e.clientY,
+    active: false,
+    moved: false
+  };
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!dragState) return;
+  if (!dragState.active) {
+    if (Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) < 6) return;
+    dragState.active = true;
+    dragKey = dragState.key;
+    dragState.card.classList.add('dragging');
+    document.body.classList.add('is-dragging');
+  }
+  const board = $('#board');
+  let target = null;
+  for (const el of board.children) {
+    if (el === dragState.card || !el.classList.contains('w')) continue;
+    const r = el.getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+      target = el;
+      break;
+    }
+  }
+  if (!target) return;
+  const keys = widgetKeys(widgets);
+  const from = keys.indexOf(dragState.key);
+  const to = keys.indexOf(target.dataset.key);
+  if (from < 0 || to < 0 || from === to) return;
+  const [w] = widgets.splice(from, 1);
+  widgets.splice(to, 0, w);
+  dragState.moved = true;
+  if (from < to) board.insertBefore(dragState.card, target.nextSibling);
+  else board.insertBefore(dragState.card, target);
+});
+
+async function endDrag() {
+  if (!dragState) return;
+  const st = dragState;
+  dragState = null;
+  dragKey = null;
+  if (st.active) {
+    st.card.classList.remove('dragging');
+    document.body.classList.remove('is-dragging');
+    justDragged = true;
+    setTimeout(() => { justDragged = false; }, 50);
+    if (st.moved) {
+      await call('monitor_set_layout', { body: JSON.stringify({ widgets }) });
+    }
+    renderBoard();
+  }
+}
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+
+if (invoke) {
+  invoke('startup_note').then((n) => { if (n) setText($('#msg'), n); }).catch(() => {});
+  invoke('app_prefs').then((raw) => {
+    const p = jsonParse(raw);
+    if (!p) return;
+    if (p.brightness !== undefined) {
+      lastBright = p.brightness;
+      $('#bright').value = p.brightness;
+      setText($('#bright-val'), p.brightness + '%');
+      $('#scr-on').classList.toggle('on', p.brightness > 0);
+      $('#scr-off').classList.toggle('on', p.brightness === 0);
+    }
+    if (p.rgb_source !== undefined) {
+      rgbSource = p.rgb_source;
+      $('#rgb-sources').querySelectorAll('button').forEach((b) => b.classList.toggle('on', Number(b.dataset.src) === rgbSource));
+    }
+    if (p.tv_ip) $('#tv-ip').value = p.tv_ip;
+    if (p.tv_mac) $('#tv-mac').value = p.tv_mac;
+    if (p.tv_quality) {
+      $('#tv-qual-seg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.qual === p.tv_quality));
+    }
+    if (p.tv_mode) setTvActiveCard(p.tv_mode);
+    if (p.tv_banner) $('#tv-banner-txt').value = p.tv_banner;
+    if (p.start_with_windows !== undefined) $('#set-autostart').checked = !!p.start_with_windows;
+    if (p.start_minimized !== undefined) $('#set-start-min').checked = !!p.start_minimized;
+    if (p.close_to_tray !== undefined) $('#set-close-tray').checked = !!p.close_to_tray;
+    if (p.rgb_mode && p.rgb_mode !== 'manual') setBleSceneActive(p.rgb_mode);
+  }).catch(() => {});
+}
+function saveStartupPrefs() {
+  call('set_startup_prefs', {
+    autostart: $('#set-autostart').checked,
+    startMinimized: $('#set-start-min').checked,
+    closeToTray: $('#set-close-tray').checked
+  });
+}
+$('#set-autostart').onchange = saveStartupPrefs;
+$('#set-start-min').onchange = saveStartupPrefs;
+$('#set-close-tray').onchange = saveStartupPrefs;
+$('#set-quit-app').onclick = () => call('quit_app');
+refresh();
+</script>
+</body>
+</html>

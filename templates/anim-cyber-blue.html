@@ -1,0 +1,51 @@
+<!-- roomctl:anim frames=24 ms=1000 -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 480px; height: 640px; overflow: hidden; background: #020914; color: #eef8ff; font-family: "Segoe UI", system-ui, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 480px; height: 640px; }
+  .hud { position: relative; z-index: 2; height: 100%; padding: 38px 32px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+  .tag { font: 700 18px Consolas, monospace; color: #38e8ff; letter-spacing: 3px; }
+  .big { font: 700 104px/1 Consolas, monospace; color: #ffffff; text-shadow: 0 0 28px rgba(56,232,255,.7); }
+  .sub { font: 600 22px Consolas, monospace; color: #22ff88; margin-top: 8px; }
+  .row { display: flex; gap: 14px; }
+  .box { flex: 1; background: rgba(4,16,32,.8); border: 1px solid rgba(56,232,255,.45); border-radius: 18px; padding: 16px; }
+  .k { font: 700 13px Consolas, monospace; color: #7dd3fc; letter-spacing: 2px; }
+  .v { font: 700 34px Consolas, monospace; color: #22ff88; margin-top: 4px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="480" height="640"></canvas>
+<div class="hud">
+  <div class="tag">ELECTRIC BLUE HUD</div>
+  <div>
+    <div class="big">{{cpu_temp}}°</div>
+    <div class="sub">GPU {{gpu_temp}}°C · LOAD {{cpu_load}}%</div>
+  </div>
+  <div class="row">
+    <div class="box"><div class="k">RAM</div><div class="v">{{ram_pct}}%</div></div>
+    <div class="box"><div class="k">GPU LOAD</div><div class="v" style="color:#38e8ff">{{gpu_load}}%</div></div>
+  </div>
+</div>
+<script>
+const t = Number("{{anim_t}}") || 0;
+const a = t * Math.PI * 2;
+const ctx = document.getElementById("c").getContext("2d");
+ctx.fillStyle = "#020914"; ctx.fillRect(0, 0, 480, 640);
+const cx = 240, cy = 315;
+const g = ctx.createRadialGradient(cx, cy, 20, cx, cy, 250);
+g.addColorStop(0, "rgba(0,212,255,.32)"); g.addColorStop(0.6, "rgba(34,255,136,.12)"); g.addColorStop(1, "rgba(2,9,20,0)");
+ctx.fillStyle = g; ctx.fillRect(0, 0, 480, 640);
+ctx.lineCap = "round";
+ctx.lineWidth = 10; ctx.strokeStyle = "#38e8ff";
+ctx.beginPath(); ctx.arc(cx, cy, 175, a, a + Math.PI * 1.15); ctx.stroke();
+ctx.lineWidth = 6; ctx.strokeStyle = "#22ff88";
+ctx.beginPath(); ctx.arc(cx, cy, 198, -a, -a + Math.PI * 0.9); ctx.stroke();
+ctx.lineWidth = 4; ctx.strokeStyle = "rgba(56,232,255,.45)";
+ctx.beginPath(); ctx.arc(cx, cy, 148, a * 2, a * 2 + Math.PI * 0.7); ctx.stroke();
+</script>
+</body>
+</html>

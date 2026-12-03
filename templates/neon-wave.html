@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 480px; height: 640px; overflow: hidden;
+    background: #06090f; color: #e8f2fa; font-family: 'Segoe UI', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .wrap { height: 100%; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  .hdr { display: flex; justify-content: space-between; align-items: center; }
+  .tag { font-family: Consolas, monospace; font-size: 13px; color: #38e8ff; letter-spacing: 0.12em; }
+  .sub { font-family: Consolas, monospace; font-size: 13px; color: #6c8096; }
+  canvas { width: 432px; height: 220px; border-radius: 16px; background: rgba(14, 21, 32, 0.75); border: 1px solid rgba(56, 232, 255, 0.18); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .box { background: rgba(14, 21, 32, 0.9); border: 1px solid rgba(148, 179, 214, 0.14); border-radius: 16px; padding: 16px; }
+  .k { font-size: 12px; color: #7e94aa; letter-spacing: 0.08em; }
+  .v { font-family: Consolas, monospace; font-size: 46px; font-weight: 700; margin-top: 6px; line-height: 1; }
+  .m { font-family: Consolas, monospace; font-size: 14px; color: #8ea3b8; margin-top: 6px; }
+  .foot { font-family: Consolas, monospace; font-size: 13px; color: #8ea3b8; display: flex; justify-content: space-between; padding: 12px 16px; border-radius: 12px; background: rgba(14, 21, 32, 0.75); border: 1px solid rgba(148, 179, 214, 0.12); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <span class="tag">LIVE TELEMETRY</span>
+    <span class="sub">{{ag_provider}} · {{ag_age}}</span>
+  </div>
+  <canvas id="cv" width="432" height="220"></canvas>
+  <div class="stats">
+    <div class="box">
+      <div class="k">CPU PACKAGE</div>
+      <div class="v" style="color:#38e8ff">{{cpu_temp}}°</div>
+      <div class="m">Load {{cpu_load}}%</div>
+    </div>
+    <div class="box">
+      <div class="k">GPU CORE</div>
+      <div class="v" style="color:#34d399">{{gpu_temp}}°</div>
+      <div class="m">Load {{gpu_load}}%</div>
+    </div>
+  </div>
+  <div class="foot">
+    <span>RAM {{ram_gb}} / {{ram_total_gb}} GB</span>
+    <span style="color:#7dd3fc">{{ram_pct}}%</span>
+  </div>
+</div>
+<script>
+const c = document.getElementById('cv');
+const ctx = c.getContext('2d');
+const load = Math.max(12, Math.min(100, Number('{{cpu_load}}') || 35));
+const amp = 18 + (load / 100) * 68;
+const phase = (Date.now() / 600) % (Math.PI * 2);
+ctx.strokeStyle = 'rgba(148,179,214,0.08)';
+for (let y = 44; y < 220; y += 44) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(432, y); ctx.stroke(); }
+const grad = ctx.createLinearGradient(0, 0, 432, 0);
+grad.addColorStop(0, '#38e8ff');
+grad.addColorStop(0.5, '#7dd3fc');
+grad.addColorStop(1, '#34d399');
+ctx.strokeStyle = grad;
+ctx.lineWidth = 3;
+ctx.beginPath();
+for (let x = 0; x <= 432; x += 4) {
+  const t = x / 432;
+  const env = Math.sin(t * Math.PI);
+  const y = 110 + Math.sin(t * 14 + phase) * amp * env + Math.cos(t * 27 - phase) * (amp * 0.25) * env;
+  if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+}
+ctx.stroke();
+</script>
+</body>
+</html>

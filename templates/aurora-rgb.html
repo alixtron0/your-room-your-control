@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 480px; height: 640px; overflow: hidden;
+    background: linear-gradient(155deg, #00e5ff 0%, #3b82f6 34%, #8b5cf6 68%, #ec4899 100%);
+    color: #ffffff; font-family: 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  }
+  .wrap {
+    height: 100%; padding: 26px; display: flex; flex-direction: column; justify-content: space-between;
+    background: radial-gradient(circle at 50% 48%, rgba(8, 12, 20, 0.72) 0%, rgba(8, 12, 20, 0.42) 72%, rgba(8, 12, 20, 0.12) 100%);
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .tag { font-family: Consolas, monospace; font-size: 13px; letter-spacing: 0.16em; opacity: 0.85; }
+  .clk { font-family: Consolas, monospace; font-size: 24px; font-weight: 700; }
+  .hero { text-align: center; display: flex; flex-direction: column; gap: 6px; }
+  .lbl { font-size: 14px; letter-spacing: 0.14em; opacity: 0.8; }
+  .big { font-family: Consolas, monospace; font-size: 112px; font-weight: 700; line-height: 0.95; letter-spacing: -4px; text-shadow: 0 8px 30px rgba(0,0,0,0.45); }
+  .sub { font-family: Consolas, monospace; font-size: 18px; opacity: 0.9; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card {
+    background: rgba(10, 14, 24, 0.68); border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 18px; padding: 16px; backdrop-filter: blur(12px);
+  }
+  .ck { font-size: 12px; letter-spacing: 0.1em; opacity: 0.75; }
+  .cv { font-family: Consolas, monospace; font-size: 36px; font-weight: 700; margin-top: 4px; }
+  .cs { font-family: Consolas, monospace; font-size: 13px; opacity: 0.8; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="tag">AURORA RGB</span>
+    <span class="clk" id="clk">--:--</span>
+  </div>
+  <div class="hero">
+    <div class="lbl">CPU TEMPERATURE</div>
+    <div class="big">{{cpu_temp}}°</div>
+    <div class="sub">LOAD {{cpu_load}}%</div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="ck">GPU CORE</div>
+      <div class="cv">{{gpu_temp}}°C</div>
+      <div class="cs">Load {{gpu_load}}%</div>
+    </div>
+    <div class="card">
+      <div class="ck">MEMORY</div>
+      <div class="cv">{{ram_pct}}%</div>
+      <div class="cs">{{ram_gb}} / {{ram_total_gb}} GB</div>
+    </div>
+  </div>
+</div>
+<script>
+const d = new Date();
+document.getElementById('clk').textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 480px; height: 640px; background: #0b0e14; color: #e8eef7;
+    font-family: 'Segoe UI', sans-serif; }
+  .stack { display: flex; flex-direction: column; gap: 18px; padding: 28px; height: 100%;
+    box-sizing: border-box; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .name { color: #7c8aa0; font-size: 22px; letter-spacing: 1px; }
+  .value { font-size: 34px; font-weight: 600; }
+  .bar { height: 10px; background: #1a2230; border-radius: 5px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #4f8ef7; width: 45%; }
+  .session { margin-top: auto; padding: 14px; border: 1px solid #1f2a3a; border-radius: 8px;
+    font-size: 18px; color: #b6c2d4; }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div class="row"><span class="name">CPU</span><span class="value" id="cpu">45°C</span></div>
+  <div class="bar"><i id="cpub" style="width:40%"></i></div>
+  <div class="row"><span class="name">GPU</span><span class="value" id="gpu">46°C</span></div>
+  <div class="bar"><i id="gpub" style="width:30%"></i></div>
+  <div class="row"><span class="name">RAM</span><span class="value" id="ram">54 GB</span></div>
+  <div class="session" id="session">no session</div>
+</div>
+</body>
+</html>

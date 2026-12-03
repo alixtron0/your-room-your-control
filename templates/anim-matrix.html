@@ -1,0 +1,68 @@
+<!-- roomctl:anim frames=24 ms=1000 -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 480px; height: 640px; overflow: hidden;
+    background: #040907; color: #e8fff4;
+    font-family: 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  }
+  canvas { position: fixed; inset: 0; width: 480px; height: 640px; }
+  .wrap { position: relative; z-index: 1; height: 100%; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  .top { display: flex; justify-content: space-between; font-family: Consolas, monospace; font-size: 15px; color: #34d399; }
+  .mid {
+    background: rgba(4, 12, 9, 0.84); border: 1px solid rgba(52, 211, 153, 0.45);
+    border-radius: 22px; padding: 28px 20px; text-align: center;
+    box-shadow: 0 0 36px rgba(16, 185, 129, 0.18);
+  }
+  .k { font-size: 13px; letter-spacing: 0.16em; color: #6ee7b7; }
+  .v { font-family: Consolas, monospace; font-size: 94px; font-weight: 700; line-height: 1; margin: 10px 0; color: #34d399; text-shadow: 0 0 20px rgba(52, 211, 153, 0.5); }
+  .s { font-family: Consolas, monospace; font-size: 17px; color: #a7f3d0; }
+  .bot { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: rgba(4, 12, 9, 0.86); border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 16px; padding: 14px 16px; }
+  .bk { font-size: 11px; letter-spacing: 0.1em; color: #6ee7b7; }
+  .bv { font-family: Consolas, monospace; font-size: 30px; font-weight: 700; margin-top: 4px; }
+</style>
+</head>
+<body>
+<canvas id="rain" width="480" height="640"></canvas>
+<div class="wrap">
+  <div class="top"><span>MATRIX · {{ag_dir}}</span><span id="clk">--:--</span></div>
+  <div class="mid">
+    <div class="k">CPU CORE</div>
+    <div class="v">{{cpu_temp}}°</div>
+    <div class="s">LOAD {{cpu_load}}%</div>
+  </div>
+  <div class="bot">
+    <div class="card"><div class="bk">GPU TEMP</div><div class="bv">{{gpu_temp}}°C</div></div>
+    <div class="card"><div class="bk">MEMORY</div><div class="bv">{{ram_pct}}%</div></div>
+  </div>
+</div>
+<script>
+const d = new Date();
+document.getElementById('clk').textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+const t = Number('{{anim_t}}') || 0;
+const ctx = document.getElementById('rain').getContext('2d');
+ctx.fillStyle = '#040907';
+ctx.fillRect(0, 0, 480, 640);
+ctx.font = 'bold 16px Consolas, monospace';
+const chars = '01ABCDEF9753';
+const cols = 24;
+for (let c = 0; c < cols; c++) {
+  const x = c * 20 + 4;
+  const seed = (c * 37) % 100 / 100;
+  const headY = ((seed + t) % 1) * 640;
+  for (let k = 0; k < 14; k++) {
+    const y = (headY - k * 20 + 640) % 640;
+    const ch = chars[(c * 7 + k * 3) % chars.length];
+    const alpha = Math.max(0.06, 1 - k / 14);
+    ctx.fillStyle = k === 0 ? 'rgba(210, 255, 235, 0.95)' : 'rgba(52, 211, 153, ' + (alpha * 0.72).toFixed(2) + ')';
+    ctx.fillText(ch, x, y);
+  }
+}
+</script>
+</body>
+</html>

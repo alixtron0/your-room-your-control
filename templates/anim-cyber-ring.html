@@ -1,0 +1,85 @@
+<!-- roomctl:anim frames=24 ms=1000 -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 480px; height: 640px; overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #0d1b2c 0%, #05080f 75%);
+    color: #eef6ff; font-family: 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  }
+  .wrap { height: 100%; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
+  .top { width: 100%; display: flex; justify-content: space-between; font-family: Consolas, monospace; font-size: 16px; color: #7dd3fc; }
+  .stage { position: relative; width: 340px; height: 340px; display: flex; align-items: center; justify-content: center; }
+  canvas { position: absolute; inset: 0; width: 340px; height: 340px; }
+  .core { position: relative; text-align: center; }
+  .ck { font-size: 13px; letter-spacing: 0.16em; color: #8ea3b8; }
+  .cv { font-family: Consolas, monospace; font-size: 86px; font-weight: 700; line-height: 1; margin: 6px 0; color: #38e8ff; text-shadow: 0 0 24px rgba(56, 232, 255, 0.45); }
+  .cs { font-family: Consolas, monospace; font-size: 17px; color: #a7c4dc; }
+  .bot { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: rgba(12, 20, 32, 0.85); border: 1px solid rgba(56, 232, 255, 0.25); border-radius: 16px; padding: 14px 16px; }
+  .bk { font-size: 11px; letter-spacing: 0.12em; color: #7e94aa; }
+  .bv { font-family: Consolas, monospace; font-size: 30px; font-weight: 700; margin-top: 4px; color: #e8f2fa; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span>CYBER RING</span><span id="clk">--:--</span></div>
+  <div class="stage">
+    <canvas id="cv" width="340" height="340"></canvas>
+    <div class="core">
+      <div class="ck">CPU TEMP</div>
+      <div class="cv" id="cput">{{cpu_temp}}°</div>
+      <div class="cs">LOAD {{cpu_load}}%</div>
+    </div>
+  </div>
+  <div class="bot">
+    <div class="card"><div class="bk">GPU TEMP</div><div class="bv" style="color:#34d399">{{gpu_temp}}°C</div></div>
+    <div class="card"><div class="bk">MEMORY</div><div class="bv" style="color:#7dd3fc">{{ram_pct}}%</div></div>
+  </div>
+</div>
+<script>
+const d = new Date();
+document.getElementById('clk').textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+const t = Number('{{anim_t}}') || 0;
+const a = t * Math.PI * 2;
+const temp = Number('{{cpu_temp}}') || 55;
+const col = temp >= 82 ? '#ff6b5c' : temp >= 65 ? '#f5b45a' : '#38e8ff';
+document.getElementById('cput').style.color = col;
+
+const ctx = document.getElementById('cv').getContext('2d');
+const cx = 170, cy = 170;
+// outer rotating dashed tech ring
+ctx.save();
+ctx.translate(cx, cy);
+ctx.rotate(a);
+ctx.strokeStyle = col;
+ctx.lineWidth = 4;
+ctx.setLineDash([28, 16]);
+ctx.beginPath(); ctx.arc(0, 0, 152, 0, Math.PI * 2); ctx.stroke();
+ctx.restore();
+
+// counter-rotating inner arc segments
+ctx.save();
+ctx.translate(cx, cy);
+ctx.rotate(-a * 2);
+ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+ctx.lineWidth = 8;
+for (let i = 0; i < 3; i++) {
+  const s = i * (Math.PI * 2 / 3);
+  ctx.beginPath(); ctx.arc(0, 0, 134, s, s + 0.9); ctx.stroke();
+}
+ctx.restore();
+
+// glowing orbital dot
+const ox = cx + Math.cos(a) * 152;
+const oy = cy + Math.sin(a) * 152;
+ctx.fillStyle = '#ffffff';
+ctx.shadowColor = col;
+ctx.shadowBlur = 16;
+ctx.beginPath(); ctx.arc(ox, oy, 7, 0, Math.PI * 2); ctx.fill();
+</script>
+</body>
+</html>

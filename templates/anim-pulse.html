@@ -1,0 +1,60 @@
+<!-- roomctl:anim frames=24 ms=1000 -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 480px; height: 640px; overflow: hidden;
+    background: #060910; color: #eaf4fc;
+    font-family: 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  }
+  .wrap { height: 100%; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  .hdr { display: flex; justify-content: space-between; font-family: Consolas, monospace; font-size: 14px; color: #38e8ff; letter-spacing: 0.1em; }
+  canvas { width: 432px; height: 240px; border-radius: 18px; background: rgba(12, 18, 28, 0.9); border: 1px solid rgba(56, 232, 255, 0.24); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .box { background: rgba(13, 20, 31, 0.9); border: 1px solid rgba(148, 179, 214, 0.16); border-radius: 18px; padding: 18px; }
+  .k { font-size: 12px; color: #7e94aa; letter-spacing: 0.1em; }
+  .v { font-family: Consolas, monospace; font-size: 50px; font-weight: 700; margin-top: 6px; line-height: 1; }
+  .m { font-family: Consolas, monospace; font-size: 14px; color: #8ea3b8; margin-top: 6px; }
+  .foot { font-family: Consolas, monospace; font-size: 14px; color: #8ea3b8; display: flex; justify-content: space-between; padding: 14px 18px; border-radius: 14px; background: rgba(13, 20, 31, 0.85); border: 1px solid rgba(148, 179, 214, 0.14); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr"><span>NEON PULSE WAVE</span><span id="clk">--:--</span></div>
+  <canvas id="cv" width="432" height="240"></canvas>
+  <div class="stats">
+    <div class="box"><div class="k">CPU TEMP</div><div class="v" style="color:#38e8ff">{{cpu_temp}}°</div><div class="m">Load {{cpu_load}}%</div></div>
+    <div class="box"><div class="k">GPU TEMP</div><div class="v" style="color:#34d399">{{gpu_temp}}°</div><div class="m">Load {{gpu_load}}%</div></div>
+  </div>
+  <div class="foot"><span>RAM {{ram_gb}} / {{ram_total_gb}} GB</span><span style="color:#7dd3fc">{{ram_pct}}%</span></div>
+</div>
+<script>
+const d = new Date();
+document.getElementById('clk').textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+const t = Number('{{anim_t}}') || 0;
+const phase = t * Math.PI * 2;
+const load = Math.max(18, Math.min(100, Number('{{cpu_load}}') || 40));
+const amp = 24 + (load / 100) * 66;
+const ctx = document.getElementById('cv').getContext('2d');
+ctx.strokeStyle = 'rgba(148,179,214,0.08)';
+for (let y = 48; y < 240; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(432, y); ctx.stroke(); }
+const drawWave = (col, mult, offset, width) => {
+  ctx.strokeStyle = col;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  for (let x = 0; x <= 432; x += 4) {
+    const u = x / 432;
+    const env = Math.sin(u * Math.PI);
+    const y = 120 + Math.sin(u * Math.PI * 6 - phase + offset) * amp * mult * env;
+    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+};
+drawWave('rgba(52, 211, 153, 0.55)', 0.65, 1.4, 2.5);
+drawWave('#38e8ff', 1.0, 0, 3.5);
+</script>
+</body>
+</html>

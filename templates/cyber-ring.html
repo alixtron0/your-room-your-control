@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 480px; height: 640px; overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, #132033, #070b11 72%);
+    color: #eef6ff; font-family: 'Segoe UI', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .wrap { height: 100%; padding: 26px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+  .head { width: 100%; display: flex; justify-content: space-between; align-items: baseline; }
+  .time { font-family: Consolas, monospace; font-size: 38px; font-weight: 700; letter-spacing: -1px; }
+  .date { font-size: 14px; color: #7e94aa; }
+  .rings { display: flex; flex-direction: column; gap: 18px; width: 100%; align-items: center; }
+  .ringbox {
+    width: 100%; background: rgba(14, 21, 32, 0.85); border: 1px solid rgba(148, 179, 214, 0.16);
+    border-radius: 22px; padding: 18px 24px; display: flex; align-items: center; gap: 22px;
+  }
+  svg { width: 156px; height: 156px; flex-shrink: 0; }
+  .tr { fill: none; stroke: rgba(148, 179, 214, 0.14); stroke-width: 13; }
+  .fg { fill: none; stroke-width: 13; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 80px 80px; }
+  .info { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .lbl { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: #8ea3b8; }
+  .val { font-family: Consolas, monospace; font-size: 52px; font-weight: 700; line-height: 1; }
+  .sub { font-family: Consolas, monospace; font-size: 16px; color: #7dd3fc; }
+  .foot { width: 100%; background: rgba(14, 21, 32, 0.85); border: 1px solid rgba(148, 179, 214, 0.16); border-radius: 16px; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .fk { font-size: 13px; color: #8ea3b8; letter-spacing: 0.06em; }
+  .fv { font-family: Consolas, monospace; font-size: 18px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="time" id="t">--:--</div>
+    <div class="date" id="d"></div>
+  </div>
+  <div class="rings">
+    <div class="ringbox">
+      <svg viewBox="0 0 160 160">
+        <circle class="tr" cx="80" cy="80" r="64"/>
+        <circle class="fg" id="c-arc" cx="80" cy="80" r="64" stroke="#38e8ff"/>
+      </svg>
+      <div class="info">
+        <div class="lbl">CPU THERMAL</div>
+        <div class="val">{{cpu_temp}}°</div>
+        <div class="sub">LOAD {{cpu_load}}%</div>
+      </div>
+    </div>
+    <div class="ringbox">
+      <svg viewBox="0 0 160 160">
+        <circle class="tr" cx="80" cy="80" r="64"/>
+        <circle class="fg" id="g-arc" cx="80" cy="80" r="64" stroke="#34d399"/>
+      </svg>
+      <div class="info">
+        <div class="lbl">GPU THERMAL</div>
+        <div class="val">{{gpu_temp}}°</div>
+        <div class="sub">LOAD {{gpu_load}}%</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <span class="fk">MEMORY</span>
+    <span class="fv">{{ram_gb}} / {{ram_total_gb}} GB · {{ram_pct}}%</span>
+  </div>
+</div>
+<script>
+const now = new Date();
+document.getElementById('t').textContent = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+document.getElementById('d').textContent = now.toDateString();
+const C = 2 * Math.PI * 64;
+function setArc(id, val) {
+  const el = document.getElementById(id);
+  const n = Math.max(0, Math.min(100, Number(val) || 0));
+  el.style.strokeDasharray = C.toFixed(1);
+  el.style.strokeDashoffset = (C * (1 - n / 100)).toFixed(1);
+  if (n >= 82) el.setAttribute('stroke', '#ff6b5c');
+  else if (n >= 65) el.setAttribute('stroke', '#f5b45a');
+}
+setArc('c-arc', '{{cpu_temp}}');
+setArc('g-arc', '{{gpu_temp}}');
+</script>
+</body>
+</html>
