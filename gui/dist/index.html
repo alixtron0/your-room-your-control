@@ -1718,20 +1718,30 @@ async function runTvWatchdog() {
 setTimeout(runTvWatchdog, 2000);
 setInterval(runTvWatchdog, 20000);
 
+function saveTvAutoPrefs() {
+  const autoLaunch = $('#tv-auto-launch').checked;
+  const skipTv = $('#tv-skip-tv').checked;
+  try {
+    localStorage.setItem('roomctl_tv_autolaunch', autoLaunch ? '1' : '0');
+    localStorage.setItem('roomctl_tv_skiptv', skipTv ? '1' : '0');
+    localStorage.setItem('roomctl_tv_automode', tvAutoMode);
+  } catch {}
+  if (invoke) invoke('tv_set_auto_prefs', { autoLaunch, autoMode: tvAutoMode, skipTv }).catch(() => {});
+}
 $('#tv-auto-launch').onchange = () => {
-  try { localStorage.setItem('roomctl_tv_autolaunch', $('#tv-auto-launch').checked ? '1' : '0'); } catch {}
+  saveTvAutoPrefs();
   if ($('#tv-auto-launch').checked) runTvWatchdog();
   setText($('#msg'), $('#tv-auto-launch').checked ? 'tv auto-watchdog enabled (' + tvAutoMode + ')' : 'tv auto-watchdog disabled');
 };
 $('#tv-skip-tv').onchange = () => {
-  try { localStorage.setItem('roomctl_tv_skiptv', $('#tv-skip-tv').checked ? '1' : '0'); } catch {}
+  saveTvAutoPrefs();
 };
 $('#tv-auto-mode').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-amode]');
   if (!b) return;
   tvAutoMode = b.dataset.amode;
   $('#tv-auto-mode').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
-  try { localStorage.setItem('roomctl_tv_automode', tvAutoMode); } catch {}
+  saveTvAutoPrefs();
   if ($('#tv-auto-launch').checked) runTvWatchdog();
 });
 $('#tv-qual-seg').addEventListener('click', (e) => {
@@ -3368,6 +3378,18 @@ if (invoke) {
     }
     if (p.tv_ip) $('#tv-ip').value = p.tv_ip;
     if (p.tv_mac) $('#tv-mac').value = p.tv_mac;
+    if (p.tv_mode) {
+      setTvActiveCard(p.tv_mode);
+      invoke('tv_display_mode', { mode: p.tv_mode }).catch(() => {});
+    }
+    if (p.tv_auto_launch !== undefined) {
+      $('#tv-auto-launch').checked = !!p.tv_auto_launch;
+      if (p.tv_auto_mode) {
+        tvAutoMode = p.tv_auto_mode;
+        $('#tv-auto-mode').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.amode === tvAutoMode));
+      }
+      if (p.tv_skip_tv !== undefined) $('#tv-skip-tv').checked = !!p.tv_skip_tv;
+    }
     if (p.tv_quality) {
       $('#tv-qual-seg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.qual === p.tv_quality));
     }

@@ -88,9 +88,9 @@ pub fn detect_conflicts() -> Vec<String> {
 
 // triggers windows UAC elevation prompt to stop conflicting vendor rgb apps and start OpenRGB SDK for SMBus Corsair RAM
 pub fn take_priority_control() -> Result<String, String> {
-    let ps_inner = r#"$svcs = @('ArmouryCrateService','LightingService','SignalRgbService','CorsairDeviceControlService','CorsairCpuIdService','iCUEDevicePluginHost','Razer Game Manager Service','deep_service')
+    let ps_inner = r#"$svcs = @('ArmouryCrateService','AsusFanControlService','LightingService','SignalRgbService','CorsairDeviceControlService','CorsairCpuIdService','iCUEDevicePluginHost','Razer Game Manager Service','deep_service')
 foreach($s in $svcs) { Stop-Service -Name $s -Force -ErrorAction SilentlyContinue }
-$procs = @('ArmouryCrate*','ArmourySwAgent','ArmourySocketServer','LightingService','SignalRgb*','iCUE*','Corsair*','Razer*','GCC*','L-Connect*','DeepCool*','deep_service','OpenRGB')
+$procs = @('ArmouryCrate*','AsusFanControlService','ArmourySwAgent','ArmourySocketServer','LightingService','SignalRgb*','iCUE*','Corsair*','Razer*','GCC*','L-Connect*','DeepCool*','deep_service','OpenRGB')
 foreach($p in $procs) { Get-Process -Name $p -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue }
 $wg = Get-Command winget -ErrorAction SilentlyContinue
 if(-not (Get-Service -Name 'PawnIO' -ErrorAction SilentlyContinue) -and $wg) {
@@ -309,9 +309,17 @@ pub fn set_device_rgb(id: &str, r: u8, g: u8, b: u8) -> Result<String, String> {
         let msg = hid_set_target("aura", r, g, b)?;
         return Ok(format!("ASUS AURA -> #{r:02X}{g:02X}{b:02X} ({msg})"));
     }
+    if up.contains("1532&PID_0549") || up.contains("0549") {
+        let msg = hid_set_target("headset", r, g, b)?;
+        return Ok(format!("Razer Kraken V3 -> #{r:02X}{g:02X}{b:02X} ({msg})"));
+    }
     if up.contains("1532") {
-        let msg = hid_set_target("razer", r, g, b)?;
-        return Ok(format!("Razer -> #{r:02X}{g:02X}{b:02X} ({msg})"));
+        let msg = hid_set_target("mouse", r, g, b)?;
+        return Ok(format!("Razer Basilisk V3 -> #{r:02X}{g:02X}{b:02X} ({msg})"));
+    }
+    if up.contains("320F") {
+        let msg = hid_set_target("keyboard", r, g, b)?;
+        return Ok(format!("RGB Keyboard -> #{r:02X}{g:02X}{b:02X} ({msg})"));
     }
     if up.contains("1044") {
         let msg = hid_set_target("gigabyte", r, g, b)?;
@@ -373,11 +381,11 @@ fn hid_helper_exe() -> Result<PathBuf, String> {
         .map(|p| p.to_path_buf())
         .unwrap_or_else(std::env::temp_dir);
     let _ = std::fs::create_dir_all(&dir);
-    let exe = dir.join("roomctl_hid_rgb_v5.exe");
+    let exe = dir.join("roomctl_hid_rgb_v6.exe");
     if exe.exists() {
         return Ok(exe);
     }
-    let cs = dir.join("roomctl_hid_rgb_v5.cs");
+    let cs = dir.join("roomctl_hid_rgb_v6.cs");
     std::fs::write(&cs, HID_RGB_CS).map_err(|e| e.to_string())?;
     let csc = r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe";
     let mut cmd = Command::new(csc);
@@ -532,6 +540,48 @@ class Program {
         return RazerCmd(h, 0x1F, 0x0F, 0x02, new byte[] { 0x00, 0x00, 0x01, 0x00, 0x00, 0x01, r, g, b });
     }
 
+    static bool SendRazerHeadset(IntPtr h, byte r, byte g, byte b) {
+        // Razer Kraken V3 (1532:0549 MI_03&Col01): 62-byte Output Report (0x40 0x01 mode + 0x40 0x03 RGB)
+        uint w;
+        byte[] mode = new byte[62];
+        mode[0] = 0x40; mode[1] = 0x01; mode[2] = 0x00; mode[3] = 0x0F; mode[4] = 0x08;
+        WriteFile(h, mode, 62, out w, IntPtr.Zero);
+        Thread.Sleep(8);
+        byte[] col = new byte[62];
+        col[0] = 0x40; col[1] = 0x03; col[2] = 0x00;
+        for (int k = 3; k + 2 < 15; k += 3) { col[k] = r; col[k + 1] = g; col[k + 2] = b; }
+        return WriteFile(h, col, 62, out w, IntPtr.Zero);
+    }
+
+    static bool SendKeyboard(IntPtr h, byte r, byte g, byte b) {
+        // Redragon K580RGB / EVision (320F:5000 MI_01&Col04): 64-byte Output Report (0x04 0x8C init + 8x 56-byte RGB frames)
+        uint w;
+        byte[] init = new byte[64];
+        init[0] = 0x04; init[1] = 0x8C; init[2] = 0x00; init[3] = 0x0B; init[4] = 0x30; init[5] = 0x50; init[6] = 0x01;
+        WriteFile(h, init, 64, out w, IntPtr.Zero);
+        Thread.Sleep(10);
+        byte[] rgb = new byte[448];
+        for (int k = 0; k + 2 < rgb.Length; k += 3) { rgb[k] = r; rgb[k + 1] = g; rgb[k + 2] = b; }
+        bool ok = false;
+        for (int idx = 0; idx < 8; idx++) {
+            byte[] pkt = new byte[64];
+            int bytesSent = idx * 56;
+            int sum = 0;
+            for (int j = 0; j < 56; j++) { pkt[8 + j] = rgb[bytesSent + j]; sum += pkt[8 + j]; }
+            int chk = idx >= 5 ? (sum + (idx - 5) * 56 + 99) : (sum + bytesSent + 74);
+            pkt[0] = 0x04;
+            pkt[1] = (byte)(chk & 0xFF);
+            pkt[2] = (byte)((chk >> 8) & 0xFF);
+            pkt[3] = 0x12;
+            pkt[4] = 56;
+            pkt[5] = (byte)(bytesSent & 0xFF);
+            pkt[6] = (byte)((bytesSent >> 8) & 0xFF);
+            pkt[7] = 0x00;
+            if (WriteFile(h, pkt, 64, out w, IntPtr.Zero)) ok = true;
+        }
+        return ok;
+    }
+
     static bool SendGigabyte(IntPtr h, byte r, byte g, byte b) {
         // Gigabyte AORUS C700 Case (1044:7A4C MI_00): exact Aorus_ATC800 9-byte sequence
         HidD_SetFeature(h, new byte[] { 0x00, 0xBE, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xCC }, 9);
@@ -548,19 +598,25 @@ class Program {
     static string ApplyTarget(List<string> paths, string target, byte r, byte g, byte b) {
         var hit = new List<string>();
         bool wantAura = target == "all" || target == "aura";
-        bool wantRazer = target == "all" || target == "razer";
+        bool wantMouse = target == "all" || target == "mouse" || target == "razer";
+        bool wantHeadset = target == "all" || target == "headset" || target == "razer";
+        bool wantKbd = target == "all" || target == "keyboard";
         bool wantGiga = target == "all" || target == "gigabyte";
         foreach (var path in paths) {
             string up = path.ToUpperInvariant();
             bool isAura = wantAura && up.Contains("VID_0B05&PID_19AF&MI_02");
-            bool isRazer = wantRazer && up.Contains("VID_1532&PID_0099&MI_03");
+            bool isMouse = wantMouse && up.Contains("VID_1532&PID_0099&MI_03");
+            bool isHeadset = wantHeadset && up.Contains("VID_1532&PID_0549&MI_03&COL01");
+            bool isKbd = wantKbd && up.Contains("VID_320F&PID_5000&MI_01&COL04");
             bool isGiga = wantGiga && up.Contains("VID_1044&PID_7A4C&MI_00");
-            if (!isAura && !isRazer && !isGiga) continue;
+            if (!isAura && !isMouse && !isHeadset && !isKbd && !isGiga) continue;
             IntPtr h = CreateFile(path, 0xC0000000, 0x03, IntPtr.Zero, 3, 0, IntPtr.Zero);
             if (h == new IntPtr(-1)) continue;
             try {
                 if (isAura && SendAura(h, r, g, b) && !hit.Contains("ASUS AURA")) hit.Add("ASUS AURA");
-                if (isRazer && SendRazer(h, r, g, b) && !hit.Contains("Razer Basilisk V3")) hit.Add("Razer Basilisk V3");
+                if (isMouse && SendRazer(h, r, g, b) && !hit.Contains("Razer Basilisk V3")) hit.Add("Razer Basilisk V3");
+                if (isHeadset && SendRazerHeadset(h, r, g, b) && !hit.Contains("Razer Kraken V3")) hit.Add("Razer Kraken V3");
+                if (isKbd && SendKeyboard(h, r, g, b) && !hit.Contains("Redragon Keyboard")) hit.Add("Redragon Keyboard");
                 if (isGiga && SendGigabyte(h, r, g, b) && !hit.Contains("Gigabyte AORUS")) hit.Add("Gigabyte AORUS");
             } finally { CloseHandle(h); }
         }

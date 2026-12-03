@@ -556,6 +556,20 @@ async fn tv_watchdog_tick(ip: String, mode: String, skip_if_tv: bool) -> String 
     bg(move || tv::watchdog_tick(&ip, &mode, skip_if_tv)).await
 }
 
+#[tauri::command]
+fn tv_set_auto_prefs(auto_launch: bool, auto_mode: String, skip_tv: bool) -> String {
+    prefs::update(|p| {
+        p.tv_auto_launch = auto_launch;
+        p.tv_auto_mode = auto_mode.clone();
+        p.tv_skip_tv = skip_tv;
+    });
+    if auto_launch {
+        format!("tv auto-launch enabled ({auto_mode})")
+    } else {
+        "tv auto-launch disabled".to_string()
+    }
+}
+
 fn spawn_system_tray(app: tauri::AppHandle) {
     thread::spawn(move || {
         let script = "Add-Type -AssemblyName System.Windows.Forms; \
@@ -635,6 +649,21 @@ fn main() {
     tauri::Builder::default()
         .setup(move |app| {
             let p = prefs::get();
+            if !p.tv_mode.is_empty() {
+                tv::set_display_mode(&p.tv_mode);
+            }
+            if !p.tv_quality.is_empty() {
+                tv::set_stream_quality(&p.tv_quality);
+            }
+            if p.tv_auto_launch {
+                let ip = p.tv_ip.clone();
+                let mode = p.tv_auto_mode.clone();
+                let skip = p.tv_skip_tv;
+                thread::spawn(move || {
+                    thread::sleep(Duration::from_secs(2));
+                    let _ = tv::watchdog_tick(&ip, &mode, skip);
+                });
+            }
             if start_min_arg || p.start_minimized {
                 if let Some(w) = app.get_webview_window("main") {
                     let _ = w.hide();
@@ -693,6 +722,7 @@ fn main() {
             tv_stream_audio,
             tv_display_banner,
             tv_watchdog_tick,
+            tv_set_auto_prefs,
             app_prefs,
             ble_list,
             ble_scan,
