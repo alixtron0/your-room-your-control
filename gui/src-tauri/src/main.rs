@@ -1,5 +1,7 @@
 // desktop console over the same engine (all I/O commands run async off the UI thread so the GUI stays 60fps smooth)
 
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
 use std::sync::Arc;
