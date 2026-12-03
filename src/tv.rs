@@ -313,6 +313,7 @@ fn enrich_state_from_monitor(map: &mut serde_json::Map<String, serde_json::Value
         }
     }
 
+    let (pc_time, pc_date) = pc_local_clock();
     for (k, val) in [
         ("cpu_clock", cpu_clock),
         ("cpu_power", cpu_power),
@@ -324,9 +325,44 @@ fn enrich_state_from_monitor(map: &mut serde_json::Map<String, serde_json::Value
         ("uptime", uptime),
         ("peak_temp", peak_temp),
         ("cooler_scene", eng.scene_name()),
+        ("pc_time", pc_time),
+        ("pc_date", pc_date),
     ] {
         map.insert(k.to_string(), serde_json::Value::String(val));
     }
+}
+
+#[cfg(windows)]
+fn pc_local_clock() -> (String, String) {
+    #[repr(C)]
+    struct SystemTime {
+        year: u16,
+        month: u16,
+        dow: u16,
+        day: u16,
+        hour: u16,
+        min: u16,
+        sec: u16,
+        ms: u16,
+    }
+    unsafe extern "system" {
+        fn GetLocalTime(st: *mut SystemTime);
+    }
+    let mut st = SystemTime { year: 0, month: 0, dow: 0, day: 0, hour: 0, min: 0, sec: 0, ms: 0 };
+    unsafe { GetLocalTime(&mut st) };
+    let days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    let dn = days.get(st.dow as usize).copied().unwrap_or("");
+    let mn = months.get(st.month.saturating_sub(1) as usize).copied().unwrap_or("");
+    (
+        format!("{:02}:{:02}", st.hour, st.min),
+        format!("{dn}, {mn} {:02}, {}", st.day, st.year),
+    )
+}
+
+#[cfg(not(windows))]
+fn pc_local_clock() -> (String, String) {
+    ("00:00".to_string(), String::new())
 }
 
 fn send_http(s: &mut TcpStream, ctype: &str, body: &[u8]) {
@@ -556,10 +592,11 @@ document.onclick = tryFullscreen;
 document.onkeydown = tryFullscreen;
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
+var pcTime = '', pcDate = '';
 function updateClock() {
   var d = new Date();
-  var t = pad(d.getHours()) + ':' + pad(d.getMinutes());
-  var ds = d.toDateString();
+  var t = pcTime || (pad(d.getHours()) + ':' + pad(d.getMinutes()));
+  var ds = pcDate || d.toDateString();
   document.getElementById('v-clk').innerHTML = t;
   document.getElementById('v-date').innerHTML = ds;
   document.getElementById('k-clk').innerHTML = t;
@@ -1022,6 +1059,9 @@ function pollState() {
       try {
         var s = JSON.parse(xhr.responseText);
         lastState = s;
+        if (s.pc_time) pcTime = s.pc_time;
+        if (s.pc_date) pcDate = s.pc_date;
+        updateClock();
         cpuHist.push(parseFloat(s.cpu_load) || 0);
         gpuHist.push(parseFloat(s.gpu_load) || 0);
         if (cpuHist.length > 40) cpuHist.shift();

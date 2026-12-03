@@ -625,10 +625,15 @@ fn main() {
     tv::start_display_server(engine.clone());
     hub::start_hub_server(engine.clone());
     ble::start_rgb_engine(engine.clone());
-    if engine.kill_conflict() {
-        cfg.device.kill_conflict = true;
-    }
+    // automatically terminate DeepCool on startup and watch in background so it never steals the LCD
+    cfg.device.kill_conflict = true;
     let note = conflict::ensure_free(&cfg);
+    thread::spawn(|| loop {
+        thread::sleep(Duration::from_secs(15));
+        if !conflict::list_conflicts().is_empty() {
+            let _ = conflict::terminate_conflicts();
+        }
+    });
     {
         let e = engine.clone();
         thread::spawn(move || e.run());
