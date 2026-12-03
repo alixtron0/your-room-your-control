@@ -752,6 +752,8 @@ pub struct ChromaLayer {
     pub c2: [u8; 3],
     pub speed: u8,
     pub brightness: u8,
+    pub reverse: bool,
+    pub density: u8, // 1=wide, 2=medium, 3=tight
 }
 
 impl Default for ChromaLayer {
@@ -762,6 +764,8 @@ impl Default for ChromaLayer {
             c2: [0, 160, 255],
             speed: 55,
             brightness: 95,
+            reverse: false,
+            density: 2,
         }
     }
 }
@@ -828,6 +832,12 @@ fn lerp_rgb(a: [u8; 3], b: [u8; 3], t: f64, bri: f64) -> (u8, u8, u8) {
 fn render_strip(layer: &ChromaLayer, n: usize, t: f64) -> Vec<(u8, u8, u8)> {
     let bri = (layer.brightness.min(100) as f64) / 100.0;
     let spd = 0.15 + (layer.speed.min(100) as f64 / 100.0) * 1.45;
+    let dens = match layer.density {
+        1 => 0.55,
+        3 => 1.85,
+        _ => 1.0,
+    };
+    let dir = if layer.reverse { -1.0 } else { 1.0 };
     let nf = n.max(1) as f64;
     let mut out = Vec::with_capacity(n);
 
@@ -841,8 +851,89 @@ fn render_strip(layer: &ChromaLayer, n: usize, t: f64) -> Vec<(u8, u8, u8)> {
         }
         "rainbow_wave" => {
             for i in 0..n {
-                let h = (i as f64 / nf) - t * spd * 0.45;
+                let h = (i as f64 / nf) * dens - dir * t * spd * 0.45;
                 out.push(hsv_to_rgb(h, 1.0, bri));
+            }
+        }
+        "cyber_pulse" => {
+            // silky cyberpunk cyan <-> magenta flowing wave
+            for i in 0..n {
+                let x = (i as f64 / nf) * std::f64::consts::TAU * dens;
+                let w = 0.5 + 0.5 * (x * 1.3 - dir * t * spd * 1.5).sin();
+                out.push(lerp_rgb([0, 229, 255], [255, 0, 140], w, bri));
+            }
+        }
+        "emerald_matrix" => {
+            // smooth digital neon-green rain droplets with soft glowing tails
+            for i in 0..n {
+                let mut boost = 0.0f64;
+                for s in 0..5 {
+                    let phase = (dir * t * spd * (0.48 + s as f64 * 0.13) + s as f64 * 0.41).rem_euclid(1.0);
+                    let head = phase * (nf + 8.0) - 4.0;
+                    let dist = head - i as f64;
+                    if dist >= 0.0 && dist < 10.0 {
+                        let tail = (-dist * 0.42).exp();
+                        if tail > boost { boost = tail; }
+                    }
+                }
+                out.push(lerp_rgb([0, 18, 2], [0, 255, 4], boost, bri));
+            }
+        }
+        "sunset_glow" => {
+            // warm golden-amber <-> coral <-> twilight indigo drift
+            for i in 0..n {
+                let x = (i as f64 / nf) * std::f64::consts::TAU * dens;
+                let w = 0.5 + 0.5 * (x * 1.0 - dir * t * spd * 0.85).sin();
+                let c = if w > 0.5 {
+                    lerp_rgb([255, 75, 43], [255, 195, 30], (w - 0.5) * 2.0, bri)
+                } else {
+                    lerp_rgb([58, 18, 120], [255, 75, 43], w * 2.0, bri)
+                };
+                out.push(c);
+            }
+        }
+        "ice_crystal" => {
+            // crisp glacier white <-> ice cyan <-> deep sapphire shimmer
+            for i in 0..n {
+                let x = (i as f64 / nf) * std::f64::consts::TAU * dens;
+                let w = 0.5 + 0.5 * (x * 1.6 - dir * t * spd * 1.0).sin() * (x * 0.8 + t * spd * 0.5).cos();
+                let c = if w > 0.72 {
+                    lerp_rgb([0, 210, 255], [225, 248, 255], (w - 0.72) / 0.28, bri)
+                } else {
+                    lerp_rgb([8, 35, 130], [0, 210, 255], w / 0.72, bri)
+                };
+                out.push(c);
+            }
+        }
+        "vapor_drift" => {
+            // silky pastel teal <-> violet <-> rose wave
+            for i in 0..n {
+                let x = (i as f64 / nf) * std::f64::consts::TAU * dens;
+                let w = 0.5 + 0.5 * (x * 1.1 - dir * t * spd * 0.95).sin();
+                let c = if w > 0.5 {
+                    lerp_rgb([145, 70, 255], [255, 95, 190], (w - 0.5) * 2.0, bri)
+                } else {
+                    lerp_rgb([0, 225, 210], [145, 70, 255], w * 2.0, bri)
+                };
+                out.push(c);
+            }
+        }
+        "dual_sweep" => {
+            // smooth mirrored dual-beam scanner sweeping from center outward
+            let pos = (0.5 - 0.5 * (t * spd * 2.1).cos()) * (nf * 0.5);
+            let mid = nf * 0.5;
+            for i in 0..n {
+                let d1 = ((i as f64) - (mid - pos)).abs();
+                let d2 = ((i as f64) - (mid + pos)).abs();
+                let g1 = (-d1 * 0.36).exp();
+                let g2 = (-d2 * 0.36).exp();
+                let boost = g1.max(g2);
+                let col = if g1 >= g2 {
+                    lerp_rgb([8, 10, 16], layer.c1, boost, bri)
+                } else {
+                    lerp_rgb([8, 10, 16], layer.c2, boost, bri)
+                };
+                out.push(col);
             }
         }
         "dropping_stars" => {
