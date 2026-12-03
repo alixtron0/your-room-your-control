@@ -700,11 +700,27 @@ fn main() {
             }
             if p.tv_auto_launch {
                 let ip = p.tv_ip.clone();
-                let mode = p.tv_auto_mode.clone();
+                let saved_tpl = if p.tv_mode.is_empty() { "mission".to_string() } else { p.tv_mode.clone() };
+                let auto_mode = p.tv_auto_mode.clone();
                 let skip = p.tv_skip_tv;
                 thread::spawn(move || {
                     thread::sleep(Duration::from_secs(2));
-                    let _ = tv::watchdog_tick(&ip, &mode, skip);
+                    let st = tv::probe(&ip, "");
+                    if !st.online {
+                        return;
+                    }
+                    if auto_mode == "stream" {
+                        let _ = tv::stream_screen(&ip);
+                    } else {
+                        if skip && (st.source.starts_with("HDMI") || st.source == "TV") {
+                            return;
+                        }
+                        tv::set_display_mode(&saved_tpl);
+                        let _ = tv::launch_dashboard(&ip);
+                        // re-apply saved template after TV browser finishes loading so it always snaps to the exact saved view
+                        thread::sleep(Duration::from_secs(5));
+                        tv::set_display_mode(&saved_tpl);
+                    }
                 });
             }
             if start_min_arg || p.start_minimized {

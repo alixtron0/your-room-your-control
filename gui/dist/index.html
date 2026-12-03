@@ -3489,6 +3489,7 @@ $('#set-quit-app').onclick = () => call('quit_app');
 /* chroma studio (25 fps per-led effects & per-device assignment) */
 const CHROMA_DEVS = [
   { key: 'aura', label: 'Motherboard / Strimer / Fans', eff: 'rainbow_wave', c1: '#00ff04' },
+  { key: 'case_rgb', label: 'Gigabyte AORUS C700G Case', eff: 'aurora', c1: '#00ff04' },
   { key: 'ram', label: 'Corsair DDR5 RAM', eff: 'dropping_stars', c1: '#00d4ff' },
   { key: 'mouse', label: 'Razer Basilisk V3', eff: 'aurora', c1: '#00ff04' },
   { key: 'headset', label: 'Razer Kraken V3', eff: 'breathe', c1: '#0084ff' },
@@ -3530,6 +3531,7 @@ function sendChromaStudio(active) {
     sync_all: chromaMode === 'sync',
     global: { effect: chromaEffect, c1, c2, speed, brightness },
     aura: { effect: chromaEffect, c1, c2, speed, brightness },
+    case_rgb: { effect: chromaEffect, c1, c2, speed, brightness },
     ram: { effect: chromaEffect, c1, c2, speed, brightness },
     mouse: { effect: chromaEffect, c1, c2, speed, brightness },
     headset: { effect: chromaEffect, c1, c2, speed, brightness },

@@ -41,7 +41,8 @@ pub struct PcRgbStatus {
 }
 
 const KNOWN_USB_RGB: &[(&str, &str, &str)] = &[
-    ("VID_0B05&PID_19AF", "ASUS AURA Motherboard & ARGB Headers (Strimer / Fans / Case Sync)", "Motherboard / ARGB"),
+    ("VID_0B05&PID_19AF", "ASUS AURA Motherboard & ARGB Headers (Strimer / Fans)", "Motherboard / ARGB"),
+    ("VID_1044&PID_7A4C", "Gigabyte AORUS C700G Case RGB", "PC Case"),
     ("VID_1532&PID_0099", "Razer Basilisk V3", "Mouse"),
     ("VID_1532&PID_0549", "Razer Kraken V3", "Headset"),
     ("VID_3633&PID_0009", "DeepCool Mystique 360 Pump RGB", "Cooler"),
@@ -196,6 +197,10 @@ pub fn set_device_rgb(id: &str, r: u8, g: u8, b: u8) -> Result<String, String> {
     if up.contains("0B05") {
         let msg = hid_set_target("aura", r, g, b)?;
         return Ok(format!("ASUS AURA -> #{r:02X}{g:02X}{b:02X} ({msg})"));
+    }
+    if up.contains("1044") || up.contains("7A4C") {
+        let msg = hid_set_target("case", r, g, b)?;
+        return Ok(format!("Gigabyte AORUS C700G -> #{r:02X}{g:02X}{b:02X} ({msg})"));
     }
     if up.contains("0549") {
         let msg = hid_set_target("headset", r, g, b)?;
@@ -456,11 +461,11 @@ fn hid_helper_exe() -> Result<PathBuf, String> {
         .map(|p| p.to_path_buf())
         .unwrap_or_else(std::env::temp_dir);
     let _ = std::fs::create_dir_all(&dir);
-    let exe = dir.join("roomctl_safe_rgb_v2.exe");
+    let exe = dir.join("roomctl_safe_rgb_v3.exe");
     if exe.exists() {
         return Ok(exe);
     }
-    let cs = dir.join("roomctl_safe_rgb_v2.cs");
+    let cs = dir.join("roomctl_safe_rgb_v3.cs");
     std::fs::write(&cs, HID_SAFE_RGB_CS).map_err(|e| e.to_string())?;
     let csc = r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe";
     let mut cmd = Command::new(csc);
@@ -559,6 +564,7 @@ class Program {
                 if (!string.IsNullOrEmpty(path)) {
                     string up = path.ToUpperInvariant();
                     if (up.Contains("VID_0B05&PID_19AF&MI_02") ||
+                        up.Contains("VID_1044&PID_7A4C&MI_00") ||
                         up.Contains("VID_1532&PID_0099&MI_03") ||
                         up.Contains("VID_1532&PID_0549&MI_03&COL01")) {
                         list.Add(path);
@@ -624,21 +630,38 @@ class Program {
         return WriteFile(h, col, 62, out w, IntPtr.Zero);
     }
 
+    // Gigabyte AORUS C700G Case (1044:7A4C MI_00): exact reverse-engineered 9-byte Feature Report protocol
+    // 0xCA 0x00 (USB source) -> 0xC9 0x01 0x64 0x05 (consistent, 100%) -> 0xCD R G B -> 0xB6 (apply)
+    static bool c700Inited = false;
+    static bool SendAorusC700(IntPtr h, byte r, byte g, byte b) {
+        if (!c700Inited) {
+            HidD_SetFeature(h, new byte[] { 0x00, 0xCA, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 9);
+            HidD_SetFeature(h, new byte[] { 0x00, 0xC9, 0x01, 0x64, 0x05, 0x00, 0x00, 0x00, 0x00 }, 9);
+            c700Inited = true;
+        }
+        bool ok = HidD_SetFeature(h, new byte[] { 0x00, 0xCD, r, g, b, 0x00, 0x00, 0x00, 0x00 }, 9);
+        HidD_SetFeature(h, new byte[] { 0x00, 0xB6, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 9);
+        return ok;
+    }
+
     static string ApplyTarget(List<string> paths, string target, byte r, byte g, byte b) {
         var hit = new List<string>();
         bool wantAura = target == "all" || target == "aura";
+        bool wantCase = target == "all" || target == "case";
         bool wantMouse = target == "all" || target == "mouse";
         bool wantHeadset = target == "all" || target == "headset";
         foreach (var path in paths) {
             string up = path.ToUpperInvariant();
             bool isAura = wantAura && up.Contains("VID_0B05&PID_19AF&MI_02");
+            bool isCase = wantCase && up.Contains("VID_1044&PID_7A4C&MI_00");
             bool isMouse = wantMouse && up.Contains("VID_1532&PID_0099&MI_03");
             bool isHeadset = wantHeadset && up.Contains("VID_1532&PID_0549&MI_03&COL01");
-            if (!isAura && !isMouse && !isHeadset) continue;
+            if (!isAura && !isCase && !isMouse && !isHeadset) continue;
             IntPtr h = CreateFile(path, 0xC0000000, 0x03, IntPtr.Zero, 3, 0, IntPtr.Zero);
             if (h == new IntPtr(-1)) continue;
             try {
                 if (isAura && SendAura(h, r, g, b) && !hit.Contains("ASUS AURA")) hit.Add("ASUS AURA");
+                if (isCase && SendAorusC700(h, r, g, b) && !hit.Contains("AORUS C700G")) hit.Add("AORUS C700G");
                 if (isMouse && SendRazerMouse(h, r, g, b) && !hit.Contains("Razer Basilisk V3")) hit.Add("Razer Basilisk V3");
                 if (isHeadset && SendRazerHeadset(h, r, g, b) && !hit.Contains("Razer Kraken V3")) hit.Add("Razer Kraken V3");
             } finally { CloseHandle(h); }
@@ -750,6 +773,7 @@ pub struct ChromaStudioConfig {
     pub sync_all: bool,
     pub global: ChromaLayer,
     pub aura: ChromaLayer,
+    pub case_rgb: ChromaLayer,
     pub ram: ChromaLayer,
     pub mouse: ChromaLayer,
     pub headset: ChromaLayer,
@@ -763,6 +787,7 @@ impl Default for ChromaStudioConfig {
             sync_all: true,
             global: ChromaLayer::default(),
             aura: ChromaLayer::default(),
+            case_rgb: ChromaLayer::default(),
             ram: ChromaLayer::default(),
             mouse: ChromaLayer::default(),
             headset: ChromaLayer::default(),
@@ -1026,6 +1051,7 @@ fn ensure_chroma_thread() {
                 }
                 let t = start.elapsed().as_secs_f64();
                 let aura_layer = if cfg.sync_all { &cfg.global } else { &cfg.aura };
+                let case_layer = if cfg.sync_all { &cfg.global } else { &cfg.case_rgb };
                 let ram_layer = if cfg.sync_all { &cfg.global } else { &cfg.ram };
                 let mouse_layer = if cfg.sync_all { &cfg.global } else { &cfg.mouse };
                 let headset_layer = if cfg.sync_all { &cfg.global } else { &cfg.headset };
@@ -1043,8 +1069,10 @@ fn ensure_chroma_thread() {
                 };
                 let _ = openrgb_set_strip(&ram_leds);
 
-                // ~12 FPS on Razer Mouse & Headset
+                // ~12 FPS on Gigabyte AORUS C700G Case + Razer Mouse & Headset
                 if tick % 2 == 0 {
+                    let cc = render_strip(case_layer, 12, t)[0];
+                    let _ = hid_set_target("case", cc.0, cc.1, cc.2);
                     let mc = render_strip(mouse_layer, 12, t)[0];
                     let _ = hid_set_target("mouse", mc.0, mc.1, mc.2);
                     let hc = render_strip(headset_layer, 12, t)[0];
