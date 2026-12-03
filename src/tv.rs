@@ -1324,18 +1324,22 @@ pub fn get_volume(ip: &str, rc_url: &str) -> Result<u8, String> {
     val.trim().parse::<u8>().map_err(|e| e.to_string())
 }
 
-// tries UPnP SetVolume first; falls back to legacy TCP remote KEY_VOLUP/KEY_VOLDOWN when UPnP returns 500
+// tries UPnP SetVolume first (re-discovering UPnP path if stale); falls back to legacy TCP remote keys
 pub fn set_volume(ip: &str, vol: u8) -> Result<(), String> {
-    let (_, rc_url, _, _) = resolve_upnp(ip, false);
     let v = vol.min(100);
     let body = format!(
         "<u:SetVolume xmlns:u=\"urn:schemas-upnp-org:service:RenderingControl:1\">\
          <InstanceID>0</InstanceID><Channel>Master</Channel><DesiredVolume>{v}</DesiredVolume></u:SetVolume>"
     );
+    let (_, rc_url, _, _) = resolve_upnp(ip, false);
     if soap(ip, &rc_url, "urn:schemas-upnp-org:service:RenderingControl:1#SetVolume", &body).is_ok() {
         return Ok(());
     }
-    let cur = get_volume(ip, &rc_url).unwrap_or(v);
+    let (_, rc_url2, _, _) = resolve_upnp(ip, true);
+    if soap(ip, &rc_url2, "urn:schemas-upnp-org:service:RenderingControl:1#SetVolume", &body).is_ok() {
+        return Ok(());
+    }
+    let cur = get_volume(ip, &rc_url2).unwrap_or(v);
     let key = if v >= cur { "KEY_VOLUP" } else { "KEY_VOLDOWN" };
     let steps = cur.abs_diff(v).min(5).max(1);
     for _ in 0..steps {
@@ -1909,6 +1913,13 @@ fn find_loopback_audio_device() -> Option<String> {
     None
 }
 
+static STREAM_AUDIO_TV: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+pub fn set_stream_audio(target: &str) {
+    let to_tv = !target.eq_ignore_ascii_case("pc");
+    STREAM_AUDIO_TV.store(to_tv, std::sync::atomic::Ordering::Relaxed);
+}
+
 fn spawn_screen_ffmpeg(use_nvenc: bool) -> std::io::Result<Child> {
     let q = current_stream_quality();
     let (scale, fps, bitrate, maxrate, gop) = match q.as_str() {
@@ -1918,10 +1929,15 @@ fn spawn_screen_ffmpeg(use_nvenc: bool) -> std::io::Result<Child> {
     };
     let mut ff = Command::new("ffmpeg");
     ff.args(["-f", "gdigrab", "-framerate", fps, "-draw_mouse", "1", "-i", "desktop"]);
-    if let Some(dev) = find_loopback_audio_device() {
-        ff.args(["-f", "dshow", "-i", &format!("audio={dev}")]);
+    let audio_to_tv = STREAM_AUDIO_TV.load(std::sync::atomic::Ordering::Relaxed);
+    if audio_to_tv {
+        if let Some(dev) = find_loopback_audio_device() {
+            ff.args(["-f", "dshow", "-i", &format!("audio={dev}")]);
+        } else {
+            ff.args(["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000"]);
+        }
     } else {
-        // samsung f5500 expects an AAC 48kHz stereo audio track in MPEG-TS; silent track prevents "Audio not supported"
+        // PC audio mode: send silent AAC track to TV so speakers/headset on PC play with zero echo
         ff.args(["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000"]);
     }
     ff.args(["-vf", scale]);

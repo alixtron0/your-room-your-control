@@ -24,7 +24,13 @@
           Settings
         </button>
       </nav>
-      <div class="foot" id="msg">ready</div>
+      <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--hairline);display:flex;flex-direction:column;gap:6px">
+        <a href="https://github.com/alixtron0/your-room-your-control" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid var(--hairline);color:var(--frost);text-decoration:none;font-size:11.5px">
+          <span>by <strong>alixtron0</strong></span>
+          <span style="color:#fbbf24;font-weight:600">★ Star</span>
+        </a>
+        <div class="foot" id="msg" style="margin-top:0">ready</div>
+      </div>
     </nav>
 
     <main>
@@ -129,8 +135,17 @@
                 </div>
                 <div class="dev-actions">
                   <button type="button" class="btn primary" id="hub-copy-btn">Copy Phone URL</button>
+                  <button type="button" class="btn" id="hub-qr-btn">Show QR Code</button>
                 </div>
               </div>
+            </div>
+          </div>
+          <div id="hub-qr-modal" hidden style="position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px">
+            <div style="background:var(--surface);border:1px solid var(--hairline-strong);border-radius:16px;padding:20px;max-width:300px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center">
+              <div style="font-size:15px;font-weight:600;color:var(--frost)">Scan on Phone</div>
+              <div id="hub-qr-box" style="background:#fff;padding:12px;border-radius:12px;display:inline-flex"></div>
+              <code id="hub-qr-url" style="font-family:var(--mono);font-size:11.5px;color:var(--ice);word-break:break-all"></code>
+              <button type="button" class="btn primary" id="hub-qr-close" style="width:100%;justify-content:center">Close</button>
             </div>
           </div>
           <div id="plugins-wrap" style="margin-top:16px"></div>
@@ -474,6 +489,12 @@
                 <input type="range" id="tv-vol" class="range" min="0" max="100" value="20">
                 <span id="tv-vol-val" style="font-family:var(--mono);font-size:12.5px;width:30px;text-align:right">20</span>
               </div>
+              <div class="ctrl-row" style="justify-content:flex-end;gap:6px">
+                <button type="button" class="btn" data-tvvol="-5" style="padding:4px 10px;font-size:11.5px">-5</button>
+                <button type="button" class="btn" data-tvvol="-1" style="padding:4px 10px;font-size:11.5px">-1</button>
+                <button type="button" class="btn" data-tvvol="1" style="padding:4px 10px;font-size:11.5px">+1</button>
+                <button type="button" class="btn" data-tvvol="5" style="padding:4px 10px;font-size:11.5px">+5</button>
+              </div>
               <div class="ctrl-row">
                 <span class="ctrl-label">Mute</span>
                 <label class="switch"><input type="checkbox" id="tv-mute"><span class="slider"></span></label>
@@ -569,6 +590,13 @@
                   <button type="button" data-qual="720p60">720p60</button>
                   <button type="button" class="on" data-qual="1080p30">1080p30</button>
                   <button type="button" data-qual="1080p60">1080p60</button>
+                </div>
+              </div>
+              <div class="ctrl-row">
+                <span class="ctrl-label">Stream Audio</span>
+                <div class="seg" id="tv-audio-seg">
+                  <button type="button" class="on" data-saudio="tv">TV Speakers</button>
+                  <button type="button" data-saudio="pc">PC Speakers</button>
                 </div>
               </div>
 
@@ -1420,11 +1448,21 @@ async function refreshPcRgb() {
   wrap.innerHTML = '';
   for (const d of (st.devices || [])) {
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--hairline)';
-    row.innerHTML = '<div><div style="font-size:12.5px;font-weight:500;color:var(--ink)">' + esc(d.name) + '</div>' +
-      '<div style="font-size:10.5px;font-family:var(--mono);color:var(--muted)">' + esc(d.kind) + ' · ' + esc(d.backend.toUpperCase()) + '</div></div>';
+    row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--hairline)';
+    row.innerHTML = '<div style="min-width:0"><div style="font-size:12.5px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(d.name) + '</div>' +
+      '<div style="font-size:10.5px;font-family:var(--mono);color:var(--muted)">' + esc(d.kind) + ' · ' + esc(d.backend.toUpperCase()) + '</div></div>' +
+      '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' +
+      '<input type="color" class="pcdev-col" value="#ff0000" style="width:28px;height:24px;border:0;background:none;cursor:pointer">' +
+      '<button type="button" class="btn pcdev-apply" data-devid="' + esc(d.id) + '" style="padding:4px 9px;font-size:11px">Set</button></div>';
     wrap.appendChild(row);
   }
+  wrap.onclick = (e) => {
+    const b = e.target.closest('button.pcdev-apply');
+    if (!b) return;
+    const inp = b.parentElement.querySelector('input.pcdev-col');
+    const [r, g, bl] = hexToRgb(inp ? inp.value : '#ff0000');
+    call('pcrgb_device_color', { id: b.dataset.devid, r, g, b: bl });
+  };
 }
 $('#pcrgb-refresh').onclick = refreshPcRgb;
 $('#pcrgb-priority').onclick = async () => {
@@ -1436,6 +1474,94 @@ $('#hub-copy-btn').onclick = () => {
   const u = ($('#hub-url-lbl').textContent || '').trim();
   if (navigator.clipboard && u) navigator.clipboard.writeText(u).then(() => setText($('#msg'), 'copied ' + u)).catch(() => {});
 };
+// compact offline QR code encoder (Version 2-L/3-L byte mode) rendered as crisp SVG
+function makeQrSvg(text) {
+  const bytes = new TextEncoder().encode(text);
+  // Version 2-L (25x25, 34 data bytes, 10 EC bytes) or Version 3-L (29x29, 55 data bytes, 15 EC bytes)
+  const ver = bytes.length <= 32 ? 2 : 3;
+  const sz = ver === 2 ? 25 : 29;
+  const dataCap = ver === 2 ? 34 : 55;
+  const ecCount = ver === 2 ? 10 : 15;
+  const bits = [];
+  const pushBits = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+  pushBits(4, 4); pushBits(bytes.length, 8);
+  for (const b of bytes) pushBits(b, 8);
+  pushBits(0, Math.min(4, dataCap * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  const cw = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j]; cw.push(v);
+  }
+  for (let p = 0; cw.length < dataCap; p++) cw.push(p % 2 === 0 ? 0xEC : 0x11);
+  // GF(256) Reed-Solomon
+  const gfMul = (a, b) => { let r = 0; for (let i = 0; i < 8; i++) { if (b & 1) r ^= a; const hi = a & 0x80; a = (a << 1) & 0xFF; if (hi) a ^= 0x1D; b >>= 1; } return r; };
+  let gen = [1];
+  for (let i = 0, p = 1; i < ecCount; i++, p = gfMul(p, 2)) {
+    const ng = new Array(gen.length + 1).fill(0);
+    for (let j = 0; j < gen.length; j++) { ng[j] ^= gen[j]; ng[j + 1] ^= gfMul(gen[j], p); }
+    gen = ng;
+  }
+  const rem = new Array(ecCount).fill(0);
+  for (const b of cw) {
+    const f = b ^ rem.shift(); rem.push(0);
+    for (let i = 0; i < ecCount; i++) rem[i] ^= gfMul(gen[i + 1], f);
+  }
+  const all = cw.concat(rem);
+  const m = Array.from({ length: sz }, () => new Array(sz).fill(-1));
+  const set = (r, c, v) => { if (r >= 0 && r < sz && c >= 0 && c < sz) m[r][c] = v; };
+  const finder = (r0, c0) => {
+    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+      const inside = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+      const dark = inside && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+      set(r0 + r, c0 + c, dark ? 1 : 0);
+    }
+  };
+  finder(0, 0); finder(0, sz - 7); finder(sz - 7, 0);
+  const ac = ver === 2 ? 18 : 22;
+  for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) {
+    set(ac + r, ac + c, (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0)) ? 1 : 0);
+  }
+  for (let i = 8; i < sz - 8; i++) { set(6, i, i % 2 === 0 ? 1 : 0); set(i, 6, i % 2 === 0 ? 1 : 0); }
+  set(sz - 8, 8, 1);
+  // Reserve format info
+  for (let i = 0; i < 9; i++) { if (m[8][i] === -1) m[8][i] = 0; if (m[i][8] === -1) m[i][8] = 0; }
+  for (let i = 0; i < 8; i++) { if (m[8][sz - 1 - i] === -1) m[8][sz - 1 - i] = 0; if (m[sz - 1 - i][8] === -1) m[sz - 1 - i][8] = 0; }
+  // Place data bits with mask 0 ((r + c) % 2 === 0)
+  let bi = 0;
+  for (let col = sz - 1; col > 0; col -= 2) {
+    if (col === 6) col--;
+    const up = (((sz - 1 - col) / 2) | 0) % 2 === 0;
+    for (let k = 0; k < sz; k++) {
+      const r = up ? sz - 1 - k : k;
+      for (let dc = 0; dc < 2; dc++) {
+        const c = col - dc;
+        if (m[r][c] !== -1) continue;
+        const bit = bi < all.length * 8 ? (all[bi >> 3] >> (7 - (bi & 7))) & 1 : 0;
+        bi++;
+        m[r][c] = bit ^ (((r + c) & 1) === 0 ? 1 : 0);
+      }
+    }
+  }
+  // Format bits for EC=L (01), Mask=0 (000) -> 0x77C4
+  const fmt = 0x77C4;
+  for (let i = 0; i < 6; i++) { const b = (fmt >> (14 - i)) & 1; m[8][i] = b; m[sz - 1 - i][8] = b; }
+  m[8][7] = (fmt >> 8) & 1; m[8][8] = (fmt >> 7) & 1; m[7][8] = (fmt >> 6) & 1;
+  m[sz - 7][8] = (fmt >> 8) & 1;
+  for (let i = 0; i < 6; i++) { const b = (fmt >> i) & 1; m[i][8] = b; m[8][sz - 1 - i] = b; }
+  m[8][sz - 7] = (fmt >> 6) & 1; m[8][sz - 8] = (fmt >> 7) & 1;
+  let rects = '';
+  for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) if (m[r][c] === 1) rects += '<rect x="' + c + '" y="' + r + '" width="1" height="1"/>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + sz + ' ' + sz + '" width="200" height="200" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">' + rects + '</g></svg>';
+}
+$('#hub-qr-btn').onclick = () => {
+  const u = ($('#hub-url-lbl').textContent || '').trim();
+  if (!u) return;
+  $('#hub-qr-box').innerHTML = makeQrSvg(u);
+  setText($('#hub-qr-url'), u);
+  $('#hub-qr-modal').hidden = false;
+};
+$('#hub-qr-close').onclick = () => { $('#hub-qr-modal').hidden = true; };
+$('#hub-qr-modal').onclick = (e) => { if (e.target === $('#hub-qr-modal')) $('#hub-qr-modal').hidden = true; };
 async function refreshHubAndPlugins() {
   const u = await ask('hub_url');
   if (u) setText($('#hub-url-lbl'), u);
@@ -1502,7 +1628,24 @@ $('#tv-vol').addEventListener('input', () => {
   setText($('#tv-vol-val'), v);
   clearTimeout(tvVolTimer);
   const ip = ($('#tv-ip').value || '192.168.100.35').trim();
-  tvVolTimer = setTimeout(() => call('tv_volume', { ip, vol: v }), 150);
+  tvVolTimer = setTimeout(() => call('tv_volume', { ip, vol: v }), 140);
+});
+$('#tv-vol').addEventListener('change', () => {
+  const v = Number($('#tv-vol').value);
+  setText($('#tv-vol-val'), v);
+  clearTimeout(tvVolTimer);
+  const ip = ($('#tv-ip').value || '192.168.100.35').trim();
+  call('tv_volume', { ip, vol: v });
+});
+document.querySelectorAll('[data-tvvol]').forEach((b) => {
+  b.onclick = () => {
+    const cur = Number($('#tv-vol').value) || 0;
+    const next = Math.max(0, Math.min(100, cur + Number(b.dataset.tvvol)));
+    $('#tv-vol').value = next;
+    setText($('#tv-vol-val'), next);
+    const ip = ($('#tv-ip').value || '192.168.100.35').trim();
+    call('tv_volume', { ip, vol: next });
+  };
 });
 $('#tv-mute').onchange = () => {
   const ip = ($('#tv-ip').value || '192.168.100.35').trim();
@@ -1596,6 +1739,12 @@ $('#tv-qual-seg').addEventListener('click', (e) => {
   if (!b) return;
   $('#tv-qual-seg').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
   call('tv_stream_quality', { quality: b.dataset.qual });
+});
+$('#tv-audio-seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-saudio]');
+  if (!b) return;
+  $('#tv-audio-seg').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  call('tv_stream_audio', { target: b.dataset.saudio });
 });
 $('#tv-sleep-seg').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-sleep]');

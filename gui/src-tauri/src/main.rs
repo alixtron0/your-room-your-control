@@ -530,6 +530,21 @@ fn tv_stream_quality(quality: String) -> String {
 }
 
 #[tauri::command]
+fn tv_stream_audio(target: String) -> String {
+    tv::set_stream_audio(&target);
+    format!("stream audio output set to {}", target.to_uppercase())
+}
+
+#[tauri::command]
+async fn pcrgb_device_color(id: String, r: u8, g: u8, b: u8) -> String {
+    bg(move || match pcrgb::set_device_rgb(&id, r, g, b) {
+        Ok(msg) => msg,
+        Err(e) => e,
+    })
+    .await
+}
+
+#[tauri::command]
 fn tv_display_banner(text: String) -> String {
     let empty = text.trim().is_empty();
     tv::set_display_banner(text);
@@ -675,6 +690,7 @@ fn main() {
             tv_pick_and_play,
             tv_play_path,
             tv_stream_quality,
+            tv_stream_audio,
             tv_display_banner,
             tv_watchdog_tick,
             app_prefs,
@@ -687,6 +703,7 @@ fn main() {
             ble_set_scene,
             pcrgb_status,
             pcrgb_set_all,
+            pcrgb_device_color,
             pcrgb_take_priority,
             hub_url,
             plugins_list,

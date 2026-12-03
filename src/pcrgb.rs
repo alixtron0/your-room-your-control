@@ -297,6 +297,49 @@ fn openrgb_list() -> Result<Vec<PcRgbDevice>, String> {
     Ok(list)
 }
 
+pub fn set_device_rgb(id: &str, r: u8, g: u8, b: u8) -> Result<String, String> {
+    if let Some(idx_str) = id.strip_prefix("orgb:") {
+        let idx = idx_str.parse::<u32>().map_err(|_| "bad openrgb index".to_string())?;
+        openrgb_set_device(idx, r, g, b)?;
+        return Ok(format!("device {id} -> #{r:02X}{g:02X}{b:02X}"));
+    }
+    let up = id.to_uppercase();
+    if up.contains("0B05") {
+        let msg = hid_set_target("aura", r, g, b)?;
+        return Ok(format!("ASUS AURA -> #{r:02X}{g:02X}{b:02X} ({msg})"));
+    }
+    if up.contains("1532") {
+        let msg = hid_set_target("razer", r, g, b)?;
+        return Ok(format!("Razer -> #{r:02X}{g:02X}{b:02X} ({msg})"));
+    }
+    if up.contains("1044") {
+        let msg = hid_set_target("gigabyte", r, g, b)?;
+        return Ok(format!("Gigabyte AORUS -> #{r:02X}{g:02X}{b:02X} ({msg})"));
+    }
+    if up.contains("CORSAIR") || up.contains("SMBUS") {
+        if let Ok(n) = openrgb_set_all(r, g, b) {
+            if n > 0 {
+                return Ok(format!("Corsair RAM via OpenRGB ({n} devices) -> #{r:02X}{g:02X}{b:02X}"));
+            }
+        }
+        return Err("Corsair RAM requires OpenRGB SDK (click Take Priority Control (Admin) to auto-start OpenRGB)".to_string());
+    }
+    set_all_rgb(r, g, b)
+}
+
+fn openrgb_set_device(dev_idx: u32, r: u8, g: u8, b: u8) -> Result<(), String> {
+    let mut s = openrgb_connect().ok_or("openrgb offline")?;
+    let n_leds: u16 = 64;
+    let data_size: u32 = 4 + 2 + (n_leds as u32) * 4;
+    let mut payload = Vec::with_capacity(data_size as usize);
+    payload.extend_from_slice(&data_size.to_le_bytes());
+    payload.extend_from_slice(&n_leds.to_le_bytes());
+    for _ in 0..n_leds {
+        payload.extend_from_slice(&[r, g, b, 0]);
+    }
+    openrgb_send(&mut s, dev_idx, 1050, &payload).map_err(|e| e.to_string())
+}
+
 fn openrgb_set_all(r: u8, g: u8, b: u8) -> Result<u32, String> {
     let mut s = openrgb_connect().ok_or("openrgb offline")?;
     openrgb_send(&mut s, 0, 0, &[]).map_err(|e| e.to_string())?;
@@ -327,11 +370,11 @@ fn hid_helper_exe() -> Result<PathBuf, String> {
         .map(|p| p.to_path_buf())
         .unwrap_or_else(std::env::temp_dir);
     let _ = std::fs::create_dir_all(&dir);
-    let exe = dir.join("roomctl_hid_rgb_v2.exe");
+    let exe = dir.join("roomctl_hid_rgb_v3.exe");
     if exe.exists() {
         return Ok(exe);
     }
-    let cs = dir.join("roomctl_hid_rgb_v2.cs");
+    let cs = dir.join("roomctl_hid_rgb_v3.cs");
     std::fs::write(&cs, HID_RGB_CS).map_err(|e| e.to_string())?;
     let csc = r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe";
     let mut cmd = Command::new(csc);
@@ -354,6 +397,10 @@ fn hid_helper_exe() -> Result<PathBuf, String> {
 
 // persistent stdin daemon: zero process-spawn overhead during live ambilight / animations
 fn hid_set_all(r: u8, g: u8, b: u8) -> Result<String, String> {
+    hid_set_target("all", r, g, b)
+}
+
+fn hid_set_target(target: &str, r: u8, g: u8, b: u8) -> Result<String, String> {
     let lock = HID_DAEMON.get_or_init(|| Mutex::new(None));
     let mut guard = match lock.lock() {
         Ok(g) => g,
@@ -377,7 +424,7 @@ fn hid_set_all(r: u8, g: u8, b: u8) -> Result<String, String> {
         *guard = Some(HidDaemon { _child: child, stdin, stdout });
     }
     if let Some(d) = guard.as_mut() {
-        if writeln!(d.stdin, "{r} {g} {b}").is_ok() && d.stdin.flush().is_ok() {
+        if writeln!(d.stdin, "{target} {r} {g} {b}").is_ok() && d.stdin.flush().is_ok() {
             let mut resp = String::new();
             if d.stdout.read_line(&mut resp).is_ok() && !resp.trim().is_empty() {
                 return Ok(resp.trim().to_string());
@@ -390,11 +437,13 @@ fn hid_set_all(r: u8, g: u8, b: u8) -> Result<String, String> {
 
 const HID_RGB_CS: &str = r#"using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Runtime.InteropServices;
 
 class Program {
     [DllImport("hid.dll")] static extern void HidD_GetHidGuid(out Guid g);
     [DllImport("hid.dll", SetLastError = true)] static extern bool HidD_SetFeature(IntPtr h, byte[] buf, int len);
+    [DllImport("hid.dll", SetLastError = true)] static extern bool HidD_GetFeature(IntPtr h, byte[] buf, int len);
     [DllImport("hid.dll", SetLastError = true)] static extern bool HidD_SetOutputReport(IntPtr h, byte[] buf, int len);
     [DllImport("setupapi.dll", CharSet = CharSet.Auto, SetLastError = true)]
     static extern IntPtr SetupDiGetClassDevs(ref Guid g, IntPtr e, IntPtr hwnd, uint flags);
@@ -436,67 +485,76 @@ class Program {
     }
 
     static bool SendAura(IntPtr h, byte r, byte g, byte b) {
-        // ASUS AURA USB Gen2 (0B05:19AF) static mode 0xEC 0x3B + color 0xEC 0x36 + commit 0xEC 0x3F
-        byte[] mode = new byte[65]; mode[0] = 0xEC; mode[1] = 0x3B; mode[2] = 0x00; mode[3] = 0x00; mode[4] = 0x01;
-        byte[] col = new byte[65]; col[0] = 0xEC; col[1] = 0x36; col[2] = 0x00; col[3] = 0x00; col[4] = 0x00;
-        for (int i = 5; i + 2 < 65; i += 3) { col[i] = r; col[i + 1] = g; col[i + 2] = b; }
-        byte[] commit = new byte[65]; commit[0] = 0xEC; commit[1] = 0x3F; commit[2] = 0x55;
-        uint w;
-        bool ok = WriteFile(h, mode, 65, out w, IntPtr.Zero) || HidD_SetOutputReport(h, mode, 65);
-        WriteFile(h, col, 65, out w, IntPtr.Zero);
-        WriteFile(h, commit, 65, out w, IntPtr.Zero);
+        // ASUS AURA USB Gen2 (0B05:19AF MI_02): Direct mode 0xEC 0x35 + Direct RGB 0xEC 0x40 (0x80 apply)
+        uint w = 0;
+        bool ok = false;
+        for (byte ch = 0; ch < 4; ch++) {
+            byte[] mode = new byte[65];
+            mode[0] = 0xEC; mode[1] = 0x35; mode[2] = ch; mode[3] = 0x00; mode[4] = 0x00; mode[5] = 0xFF;
+            if (WriteFile(h, mode, 65, out w, IntPtr.Zero)) ok = true;
+        }
+        for (byte ch = 0; ch < 4; ch++) {
+            for (byte start = 0; start < 60; start += 20) {
+                byte[] pkt = new byte[65];
+                pkt[0] = 0xEC; pkt[1] = 0x40;
+                pkt[2] = (byte)(ch | (start == 40 ? 0x80 : 0x00));
+                pkt[3] = start; pkt[4] = 20;
+                for (int k = 0; k < 20; k++) { pkt[5 + k * 3] = r; pkt[6 + k * 3] = g; pkt[7 + k * 3] = b; }
+                if (WriteFile(h, pkt, 65, out w, IntPtr.Zero)) ok = true;
+            }
+        }
+        byte[] fm = new byte[65]; fm[0] = 0xEC; fm[1] = 0x3B; fm[2] = 0x00; fm[3] = 0x00; fm[4] = 0x01;
+        WriteFile(h, fm, 65, out w, IntPtr.Zero);
+        byte[] fc = new byte[65]; fc[0] = 0xEC; fc[1] = 0x36; fc[2] = 0x00; fc[3] = 0x00; fc[4] = 0x00;
+        for (int k = 5; k + 2 < 65; k += 3) { fc[k] = r; fc[k + 1] = g; fc[k + 2] = b; }
+        WriteFile(h, fc, 65, out w, IntPtr.Zero);
         return ok;
     }
 
-    static bool SendRazer(IntPtr h, byte r, byte g, byte b) {
-        // Razer 90-byte Chroma static effect feature report (report ID 0x00 + 90 bytes)
+    static bool RazerCmd(IntPtr h, byte tx, byte cls, byte cmd, byte[] args) {
         byte[] rep = new byte[91];
-        rep[0] = 0x00; // report id
-        rep[1] = 0x00; // status
-        rep[2] = 0x1F; // transaction id
-        rep[6] = 0x09; // data size
-        rep[7] = 0x0F; // command class (extended matrix)
-        rep[8] = 0x02; // command id (set effect)
-        rep[9] = 0x00; // varstore (no save)
-        rep[10] = 0x00; // led id (all/zero)
-        rep[11] = 0x01; // effect id (static)
-        rep[14] = 0x01; // 1 color
-        rep[15] = r; rep[16] = g; rep[17] = b;
-        byte crc = 0;
-        for (int i = 3; i <= 88; i++) crc ^= rep[i];
+        rep[0] = 0x00; rep[1] = 0x00; rep[2] = tx;
+        rep[6] = (byte)args.Length; rep[7] = cls; rep[8] = cmd;
+        Array.Copy(args, 0, rep, 9, args.Length);
+        byte crc = 0; for (int i = 3; i <= 88; i++) crc ^= rep[i];
         rep[89] = crc;
-        return HidD_SetFeature(h, rep, 91);
+        if (!HidD_SetFeature(h, rep, 91)) return false;
+        Thread.Sleep(8);
+        byte[] resp = new byte[91]; resp[0] = 0x00;
+        HidD_GetFeature(h, resp, 91);
+        return resp[1] == 0x02;
+    }
+
+    static bool SendRazer(IntPtr h, byte r, byte g, byte b) {
+        // Ensure Normal device mode (0x00, 0x00) then Extended Matrix Static color
+        RazerCmd(h, 0x1F, 0x00, 0x04, new byte[] { 0x00, 0x00 });
+        return RazerCmd(h, 0x1F, 0x0F, 0x02, new byte[] { 0x00, 0x00, 0x01, 0x00, 0x00, 0x01, r, g, b });
     }
 
     static bool SendGigabyte(IntPtr h, byte r, byte g, byte b) {
-        // Gigabyte RGB Fusion 2.0 64-byte feature report (0xCC 0x20..0x27 static + 0xCC 0x28 apply)
-        bool any = false;
-        for (byte z = 0x20; z <= 0x27; z++) {
-            byte[] rep = new byte[64];
-            rep[0] = 0xCC; rep[1] = z; rep[2] = 0x01; // static
-            rep[11] = 0x01; // static mode
-            rep[12] = 0x64; // brightness 100
-            rep[14] = b; rep[15] = g; rep[16] = r;
-            if (HidD_SetFeature(h, rep, 64)) any = true;
-        }
-        byte[] apply = new byte[64]; apply[0] = 0xCC; apply[1] = 0x28; apply[2] = 0xFF;
-        HidD_SetFeature(h, apply, 64);
-        return any;
+        uint w;
+        byte[] rep = new byte[65];
+        rep[0] = 0x00; rep[1] = 0xCC; rep[2] = 0x20; rep[3] = 0xFF;
+        rep[12] = 0x01; rep[13] = 0x64; rep[15] = b; rep[16] = g; rep[17] = r;
+        return WriteFile(h, rep, 65, out w, IntPtr.Zero) || HidD_SetOutputReport(h, rep, 65);
     }
 
-    static string ApplyAll(List<string> paths, byte r, byte g, byte b) {
+    static string ApplyTarget(List<string> paths, string target, byte r, byte g, byte b) {
         var hit = new List<string>();
+        bool wantAura = target == "all" || target == "aura";
+        bool wantRazer = target == "all" || target == "razer";
+        bool wantGiga = target == "all" || target == "gigabyte";
         foreach (var path in paths) {
             string up = path.ToUpperInvariant();
-            bool isAura = up.Contains("VID_0B05&PID_19AF");
-            bool isRazer = up.Contains("VID_1532&PID_0099") || up.Contains("VID_1532&PID_0549");
-            bool isGiga = up.Contains("VID_1044&PID_7A4C");
+            bool isAura = wantAura && up.Contains("VID_0B05&PID_19AF&MI_02");
+            bool isRazer = wantRazer && up.Contains("VID_1532&PID_0099&MI_03");
+            bool isGiga = wantGiga && up.Contains("VID_1044&PID_7A4C&MI_01");
             if (!isAura && !isRazer && !isGiga) continue;
             IntPtr h = CreateFile(path, 0xC0000000, 0x03, IntPtr.Zero, 3, 0, IntPtr.Zero);
             if (h == new IntPtr(-1)) continue;
             try {
                 if (isAura && SendAura(h, r, g, b) && !hit.Contains("ASUS AURA")) hit.Add("ASUS AURA");
-                if (isRazer && SendRazer(h, r, g, b) && !hit.Contains("Razer Chroma")) hit.Add("Razer Chroma");
+                if (isRazer && SendRazer(h, r, g, b) && !hit.Contains("Razer Basilisk V3")) hit.Add("Razer Basilisk V3");
                 if (isGiga && SendGigabyte(h, r, g, b) && !hit.Contains("Gigabyte AORUS")) hit.Add("Gigabyte AORUS");
             } finally { CloseHandle(h); }
         }
@@ -509,10 +567,10 @@ class Program {
             string line;
             while ((line = Console.ReadLine()) != null) {
                 var p = line.Trim().Split(' ');
-                if (p.Length >= 3) {
+                if (p.Length >= 4) {
                     byte r, g, b;
-                    if (byte.TryParse(p[0], out r) && byte.TryParse(p[1], out g) && byte.TryParse(p[2], out b)) {
-                        Console.WriteLine(ApplyAll(paths, r, g, b));
+                    if (byte.TryParse(p[1], out r) && byte.TryParse(p[2], out g) && byte.TryParse(p[3], out b)) {
+                        Console.WriteLine(ApplyTarget(paths, p[0], r, g, b));
                         continue;
                     }
                 }
@@ -520,8 +578,8 @@ class Program {
             }
             return;
         }
-        if (args.Length < 3) return;
-        Console.WriteLine(ApplyAll(paths, byte.Parse(args[0]), byte.Parse(args[1]), byte.Parse(args[2])));
+        if (args.Length < 4) return;
+        Console.WriteLine(ApplyTarget(paths, args[0], byte.Parse(args[1]), byte.Parse(args[2]), byte.Parse(args[3])));
     }
 }
 "#;

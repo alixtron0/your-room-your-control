@@ -18,9 +18,12 @@ DeepCool Mystique LCD · Samsung Smart TV Live Studio · PC & BLE RGB Ambilight 
 
 ## Why `YRYC`?
 
-Tired of running 6 bloated vendor apps (Armoury Crate, SignalRGB, iCUE, DeepCool, Razer Synapse, TV remote apps) that fight over USB/SMBus ports and eat gigabytes of RAM?
+> **Say NO to bloated big-company apps that hog gigabytes of RAM, spy on your telemetry, force logins, and break your hardware.**  
+> **Your Room Your Control** is built in **pure native Rust** — light as a feather, blazing fast, 100% local, zero cloud, zero tracking, zero subscriptions.
 
-**Your Room Your Control** replaces them with **one lightweight native Rust app** that starts silently in your Windows System Tray, claims priority hardware control, and syncs your entire room over USB, Bluetooth LE, and local Wi-Fi — **with zero cloud accounts, zero telemetry, and zero subscriptions.**
+Tired of running 6 heavy vendor apps (Armoury Crate, SignalRGB, iCUE, DeepCool, Razer Synapse, TV remote apps) that fight over USB/SMBus ports and harvest your data in the background?
+
+**Your Room Your Control** replaces all of them with **one ultra-lightweight native Rust app** that starts silently in your Windows System Tray, claims priority hardware control, and syncs your entire desk & room over USB, Bluetooth LE, and local Wi-Fi.
 
 ---
 
