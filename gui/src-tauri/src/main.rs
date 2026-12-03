@@ -272,19 +272,57 @@ async fn plugin_run(plugin_id: String, action_id: String) -> String {
 }
 
 #[tauri::command]
-async fn set_startup_prefs(autostart: bool, start_minimized: bool, close_to_tray: bool) -> String {
+async fn set_startup_prefs(
+    autostart: bool,
+    start_minimized: bool,
+    close_to_tray: bool,
+    run_as_admin: Option<bool>,
+) -> String {
+    let as_admin = run_as_admin.unwrap_or_else(|| prefs::get().run_as_admin);
     bg(move || {
-        if let Err(e) = prefs::set_windows_autostart(autostart) {
+        if let Err(e) = prefs::set_windows_autostart_mode(autostart, as_admin) {
             return format!("startup setting failed: {e}");
         }
         prefs::update(|p| {
             p.start_with_windows = autostart;
             p.start_minimized = start_minimized;
             p.close_to_tray = close_to_tray;
+            p.run_as_admin = as_admin;
         });
-        "startup & tray settings saved".to_string()
+        if autostart && as_admin {
+            "admin startup task registered (runs elevated on boot)".to_string()
+        } else {
+            "startup & tray settings saved".to_string()
+        }
     })
     .await
+}
+
+#[tauri::command]
+async fn relaunch_as_admin(app: tauri::AppHandle) -> String {
+    match bg(prefs::relaunch_as_admin).await {
+        Ok(()) => {
+            app.exit(0);
+            "relaunching as administrator...".to_string()
+        }
+        Err(e) => format!("elevation failed: {e}"),
+    }
+}
+
+#[tauri::command]
+fn chroma_apply(json: String) -> String {
+    // stop old ble scene loop so Chroma Studio 25fps engine has exclusive smooth control
+    ble::set_scene_cfg(ble::RgbSceneCfg::default());
+    match pcrgb::apply_chroma_studio(&json) {
+        Ok(m) => m,
+        Err(e) => e,
+    }
+}
+
+#[tauri::command]
+fn chroma_stop() -> String {
+    pcrgb::stop_chroma_studio();
+    "chroma studio stopped".to_string()
 }
 
 #[tauri::command]
@@ -740,10 +778,13 @@ fn main() {
             pcrgb_set_all,
             pcrgb_device_color,
             pcrgb_take_priority,
+            chroma_apply,
+            chroma_stop,
             hub_url,
             plugins_list,
             plugin_run,
             set_startup_prefs,
+            relaunch_as_admin,
             quit_app,
             monitor_json,
             monitor_history,

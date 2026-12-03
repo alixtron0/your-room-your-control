@@ -42,8 +42,6 @@
               <span class="badge" id="dev-count">4</span>
             </div>
             <div class="phead-right">
-              <span class="chip" id="dev-conflict-chip" hidden><span class="state"></span><span id="dev-conflict-lbl"></span></span>
-              <button class="btn" id="dev-kill-top" hidden>Terminate DeepCool</button>
             </div>
           </div>
 
@@ -886,7 +884,65 @@
             </div>
 
             <div class="panel wide" style="display:flex;flex-direction:column;gap:12px">
-              <h2>Live Scenes, Screen Ambilight &amp; Low/High Light Wave</h2>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <h2 style="margin:0">Chroma Studio (25 FPS Per-LED Effects)</h2>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <div class="seg" id="chroma-mode-seg">
+                    <button type="button" class="on" data-cmode="sync">Sync All</button>
+                    <button type="button" data-cmode="per">Per-Device</button>
+                  </div>
+                  <button type="button" class="btn" id="chroma-stop-btn" style="padding:4px 10px;font-size:12px">Stop</button>
+                </div>
+              </div>
+              <div class="scene-grid" id="chroma-presets" style="grid-template-columns:repeat(auto-fill,minmax(122px,1fr))">
+                <div class="scard" data-ceff="rainbow_wave">
+                  <div class="scard-art" style="height:38px;background:linear-gradient(90deg,#ff004c,#ff9900,#00ff04,#00d4ff,#8b5cf6)"><span class="scard-kind">25 FPS</span></div>
+                  <div class="scard-foot"><span class="scard-name">Rainbow Wave</span></div>
+                </div>
+                <div class="scard" data-ceff="dropping_stars">
+                  <div class="scard-art" style="height:38px;background:radial-gradient(circle at 22% 45%,#fff,transparent 14%),radial-gradient(circle at 65% 35%,#7dd3fc,transparent 18%),linear-gradient(135deg,#040814,#0d1b3a)"><span class="scard-kind">STARS</span></div>
+                  <div class="scard-foot"><span class="scard-name">Dropping Stars</span></div>
+                </div>
+                <div class="scard" data-ceff="comet">
+                  <div class="scard-art" style="height:38px;background:linear-gradient(90deg,#06101c 15%,#0a84ff 70%,#ffffff 96%)"><span class="scard-kind">METEOR</span></div>
+                  <div class="scard-foot"><span class="scard-name">Comet Trail</span></div>
+                </div>
+                <div class="scard" data-ceff="aurora">
+                  <div class="scard-art" style="height:38px;background:linear-gradient(135deg,#00ff04,#00d4ff 55%,#0038a8)"><span class="scard-kind">SMOOTH</span></div>
+                  <div class="scard-foot"><span class="scard-name">Cyber Aurora</span></div>
+                </div>
+                <div class="scard" data-ceff="fire">
+                  <div class="scard-art" style="height:38px;background:linear-gradient(90deg,#7a0900,#ff4500 55%,#ffd028)"><span class="scard-kind">FLAME</span></div>
+                  <div class="scard-foot"><span class="scard-name">Fire &amp; Embers</span></div>
+                </div>
+                <div class="scard" data-ceff="ocean">
+                  <div class="scard-art" style="height:38px;background:linear-gradient(135deg,#001b6e,#0084ff 55%,#00e5ff)"><span class="scard-kind">CALM</span></div>
+                  <div class="scard-foot"><span class="scard-name">Ocean Ripple</span></div>
+                </div>
+                <div class="scard" data-ceff="plasma">
+                  <div class="scard-art" style="height:38px;background:linear-gradient(135deg,#ff0088,#0a84ff 55%,#00ff04)"><span class="scard-kind">LIQUID</span></div>
+                  <div class="scard-foot"><span class="scard-name">Neon Plasma</span></div>
+                </div>
+                <div class="scard" data-ceff="breathe">
+                  <div class="scard-art" style="height:38px;background:radial-gradient(circle at 50% 50%,#00ff04,#0a0c10 78%)"><span class="scard-kind">EASE</span></div>
+                  <div class="scard-foot"><span class="scard-name">Smooth Breathe</span></div>
+                </div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-top:4px">
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)">Color 1 <input type="color" id="chroma-c1" value="#00ff04" style="width:32px;height:24px;border:0;background:none;cursor:pointer"></label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)">Color 2 <input type="color" id="chroma-c2" value="#0084ff" style="width:32px;height:24px;border:0;background:none;cursor:pointer"></label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);flex:1;min-width:130px">Speed <input type="range" id="chroma-spd" class="range" min="5" max="100" value="55"></label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);flex:1;min-width:130px">Brightness <input type="range" id="chroma-bri" class="range" min="10" max="100" value="95"></label>
+              </div>
+              <div id="chroma-per-panel" hidden style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--hairline);padding-top:10px">
+                <div style="font-size:11.5px;color:var(--dim)">Assign each device its own independent effect &amp; color:</div>
+                <div id="chroma-per-rows" style="display:flex;flex-direction:column;gap:6px"></div>
+                <button type="button" class="btn primary" id="chroma-per-apply" style="align-self:flex-start">Apply Per-Device Studio</button>
+              </div>
+            </div>
+
+            <div class="panel wide" style="display:flex;flex-direction:column;gap:12px">
+              <h2>Screen Ambilight &amp; BLE Room Scenes</h2>
               <div style="display:flex;gap:8px">
                 <button type="button" class="btn primary" id="ble-ambilight-btn" style="flex:1;justify-content:center">Screen Monitor Ambilight (Live)</button>
                 <button type="button" class="btn" id="ble-scene-stop">Stop</button>
@@ -993,7 +1049,15 @@
               </div>
               <label class="switch"><input type="checkbox" id="set-close-tray" checked><span class="slider"></span></label>
             </div>
-            <div style="margin-top:12px;display:flex;gap:8px">
+            <div class="set-row">
+              <div>
+                <div style="font-size:13.5px;font-weight:500">Always launch as Administrator on startup</div>
+                <div class="set-desc">Registers a Windows Scheduled Task so the app starts elevated with full hardware &amp; Corsair RAM SMBus access without UAC popups.</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="set-run-admin"><span class="slider"></span></label>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn primary" id="set-relaunch-admin">Relaunch as Administrator Now</button>
               <button type="button" class="btn" id="set-quit-app" style="color:var(--coral);border-color:rgba(248,113,113,.35)">Quit App Completely</button>
             </div>
           </div>
@@ -2310,7 +2374,7 @@ async function doKillConflicts() {
   await refreshConflicts(true);
   refreshDevices();
 }
-$('#dev-kill-top').onclick = doKillConflicts;
+if ($('#dev-kill-top')) $('#dev-kill-top').onclick = doKillConflicts;
 $('#conflict-kill').onclick = doKillConflicts;
 $('#info-kill').onclick = doKillConflicts;
 $('#set-kill-now').onclick = doKillConflicts;
@@ -2402,10 +2466,12 @@ async function refreshConflicts(force) {
   const txt = has ? list.join(', ') : 'none';
   setText($('#d-conflicts'), txt);
   setText($('#set-conflicts'), has ? 'Running: ' + txt : 'None (USB bus free)');
-  $('#dev-conflict-chip').hidden = !has;
-  $('#dev-conflict-chip').classList.toggle('bad', has);
-  setText($('#dev-conflict-lbl'), has ? 'held: ' + txt : '');
-  $('#dev-kill-top').hidden = !has;
+  if ($('#dev-conflict-chip')) {
+    $('#dev-conflict-chip').hidden = !has;
+    $('#dev-conflict-chip').classList.toggle('bad', has);
+    setText($('#dev-conflict-lbl'), has ? 'held: ' + txt : '');
+  }
+  if ($('#dev-kill-top')) $('#dev-kill-top').hidden = !has;
   $('#conflict-bar').hidden = !has;
   if (has) setText($('#conflict-text'), 'Conflicting app running (' + txt + '). Terminate it so roomctl can control the LCD.');
   if (document.activeElement !== $('#kill-conflict')) $('#kill-conflict').checked = !!c.kill_conflict;
@@ -3398,6 +3464,7 @@ if (invoke) {
     if (p.start_with_windows !== undefined) $('#set-autostart').checked = !!p.start_with_windows;
     if (p.start_minimized !== undefined) $('#set-start-min').checked = !!p.start_minimized;
     if (p.close_to_tray !== undefined) $('#set-close-tray').checked = !!p.close_to_tray;
+    if (p.run_as_admin !== undefined) $('#set-run-admin').checked = !!p.run_as_admin;
     if (p.rgb_mode && p.rgb_mode !== 'manual') setBleSceneActive(p.rgb_mode);
   }).catch(() => {});
 }
@@ -3405,13 +3472,107 @@ function saveStartupPrefs() {
   call('set_startup_prefs', {
     autostart: $('#set-autostart').checked,
     startMinimized: $('#set-start-min').checked,
-    closeToTray: $('#set-close-tray').checked
+    closeToTray: $('#set-close-tray').checked,
+    runAsAdmin: $('#set-run-admin').checked
   });
 }
 $('#set-autostart').onchange = saveStartupPrefs;
 $('#set-start-min').onchange = saveStartupPrefs;
 $('#set-close-tray').onchange = saveStartupPrefs;
+$('#set-run-admin').onchange = () => {
+  if ($('#set-run-admin').checked) $('#set-autostart').checked = true;
+  saveStartupPrefs();
+};
+$('#set-relaunch-admin').onclick = () => call('relaunch_as_admin');
 $('#set-quit-app').onclick = () => call('quit_app');
+
+/* chroma studio (25 fps per-led effects & per-device assignment) */
+const CHROMA_DEVS = [
+  { key: 'aura', label: 'Motherboard / Strimer / Fans', eff: 'rainbow_wave', c1: '#00ff04' },
+  { key: 'ram', label: 'Corsair DDR5 RAM', eff: 'dropping_stars', c1: '#00d4ff' },
+  { key: 'mouse', label: 'Razer Basilisk V3', eff: 'aurora', c1: '#00ff04' },
+  { key: 'headset', label: 'Razer Kraken V3', eff: 'breathe', c1: '#0084ff' },
+  { key: 'ble', label: 'BLE Room LED Strip', eff: 'aurora', c1: '#00ff04' }
+];
+const CHROMA_EFF_OPTS = [
+  ['rainbow_wave', 'Rainbow Wave'],
+  ['dropping_stars', 'Dropping Stars'],
+  ['comet', 'Comet Trail'],
+  ['aurora', 'Cyber Aurora'],
+  ['fire', 'Fire & Embers'],
+  ['ocean', 'Ocean Ripple'],
+  ['plasma', 'Neon Plasma'],
+  ['breathe', 'Smooth Breathe'],
+  ['static', 'Static Color'],
+  ['off', 'Off']
+];
+let chromaMode = 'sync', chromaEffect = 'rainbow_wave';
+(function buildChromaPerRows() {
+  const wrap = $('#chroma-per-rows');
+  if (!wrap) return;
+  wrap.innerHTML = CHROMA_DEVS.map((d) =>
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--hairline)">' +
+    '<span style="font-size:12px;color:var(--frost);flex:1;min-width:120px">' + esc(d.label) + '</span>' +
+    '<select class="field cper-eff" data-ckey="' + d.key + '" style="padding:4px 8px;font-size:11.5px">' +
+    CHROMA_EFF_OPTS.map(([v, l]) => '<option value="' + v + '"' + (v === d.eff ? ' selected' : '') + '>' + l + '</option>').join('') +
+    '</select>' +
+    '<input type="color" class="cper-col" data-ckey="' + d.key + '" value="' + d.c1 + '" style="width:28px;height:24px;border:0;background:none;cursor:pointer">' +
+    '</div>'
+  ).join('');
+})();
+function sendChromaStudio(active) {
+  const c1 = hexToRgb($('#chroma-c1').value);
+  const c2 = hexToRgb($('#chroma-c2').value);
+  const speed = Number($('#chroma-spd').value) || 55;
+  const brightness = Number($('#chroma-bri').value) || 95;
+  const cfg = {
+    active,
+    sync_all: chromaMode === 'sync',
+    global: { effect: chromaEffect, c1, c2, speed, brightness },
+    aura: { effect: chromaEffect, c1, c2, speed, brightness },
+    ram: { effect: chromaEffect, c1, c2, speed, brightness },
+    mouse: { effect: chromaEffect, c1, c2, speed, brightness },
+    headset: { effect: chromaEffect, c1, c2, speed, brightness },
+    ble: { effect: chromaEffect, c1, c2, speed, brightness }
+  };
+  document.querySelectorAll('.cper-eff').forEach((sel) => {
+    const k = sel.dataset.ckey;
+    const colEl = document.querySelector('.cper-col[data-ckey="' + k + '"]');
+    cfg[k] = { effect: sel.value, c1: hexToRgb(colEl ? colEl.value : '#00ff04'), c2, speed, brightness };
+  });
+  call('chroma_apply', { json: JSON.stringify(cfg) });
+}
+$('#chroma-mode-seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-cmode]');
+  if (!b) return;
+  chromaMode = b.dataset.cmode;
+  $('#chroma-mode-seg').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  $('#chroma-per-panel').hidden = chromaMode !== 'per';
+});
+$('#chroma-presets').addEventListener('click', (e) => {
+  const c = e.target.closest('.scard[data-ceff]');
+  if (!c) return;
+  chromaEffect = c.dataset.ceff;
+  chromaMode = 'sync';
+  $('#chroma-mode-seg').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.cmode === 'sync'));
+  $('#chroma-per-panel').hidden = true;
+  $('#chroma-presets').querySelectorAll('.scard[data-ceff]').forEach((x) => x.classList.toggle('active', x === c));
+  sendChromaStudio(true);
+});
+$('#chroma-per-apply').onclick = () => {
+  chromaMode = 'per';
+  sendChromaStudio(true);
+};
+$('#chroma-stop-btn').onclick = () => {
+  $('#chroma-presets').querySelectorAll('.scard[data-ceff]').forEach((x) => x.classList.remove('active'));
+  call('chroma_stop');
+  pushBleScene('manual');
+};
+['#chroma-c1', '#chroma-c2', '#chroma-spd', '#chroma-bri'].forEach((id) => {
+  $(id).addEventListener('change', () => {
+    if ($('#chroma-presets .scard.active') || chromaMode === 'per') sendChromaStudio(true);
+  });
+});
 refresh();
 </script>
 </body>

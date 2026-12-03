@@ -13,7 +13,7 @@ use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 struct HidDaemon {
     _child: Child,
@@ -456,11 +456,11 @@ fn hid_helper_exe() -> Result<PathBuf, String> {
         .map(|p| p.to_path_buf())
         .unwrap_or_else(std::env::temp_dir);
     let _ = std::fs::create_dir_all(&dir);
-    let exe = dir.join("roomctl_safe_rgb_v1.exe");
+    let exe = dir.join("roomctl_safe_rgb_v2.exe");
     if exe.exists() {
         return Ok(exe);
     }
-    let cs = dir.join("roomctl_safe_rgb_v1.cs");
+    let cs = dir.join("roomctl_safe_rgb_v2.cs");
     std::fs::write(&cs, HID_SAFE_RGB_CS).map_err(|e| e.to_string())?;
     let csc = r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe";
     let mut cmd = Command::new(csc);
@@ -646,12 +646,63 @@ class Program {
         return hit.Count > 0 ? string.Join(", ", hit) : "NONE";
     }
 
+    static bool SendAuraStrip(IntPtr h, byte[] rgb180) {
+        uint w = 0;
+        bool ok = false;
+        for (byte ch = 0; ch < 5; ch++) {
+            for (byte start = 0; start < 60; start += 20) {
+                byte[] pkt = new byte[65];
+                pkt[0] = 0xEC; pkt[1] = 0x40;
+                pkt[2] = (byte)(ch | (start == 40 ? 0x80 : 0x00));
+                pkt[3] = start; pkt[4] = 20;
+                Buffer.BlockCopy(rgb180, start * 3, pkt, 5, 60);
+                if (WriteFile(h, pkt, 65, out w, IntPtr.Zero)) ok = true;
+            }
+        }
+        return ok;
+    }
+
+    static bool auraInited = false;
+    static void EnsureAuraDirect(IntPtr h) {
+        if (auraInited) return;
+        uint w = 0;
+        byte[] stopg2 = new byte[65];
+        stopg2[0] = 0xEC; stopg2[1] = 0x52; stopg2[2] = 0x53; stopg2[3] = 0x00; stopg2[4] = 0x01;
+        WriteFile(h, stopg2, 65, out w, IntPtr.Zero);
+        for (byte ch = 0; ch < 5; ch++) {
+            byte[] mode = new byte[65];
+            mode[0] = 0xEC; mode[1] = 0x35; mode[2] = ch; mode[3] = 0x00; mode[4] = 0x00; mode[5] = 0xFF;
+            WriteFile(h, mode, 65, out w, IntPtr.Zero);
+        }
+        auraInited = true;
+    }
+
+    static string ApplyStrip(List<string> paths, string hex) {
+        if (hex.Length < 360) return "NONE";
+        byte[] rgb = new byte[180];
+        for (int i = 0; i < 180; i++) rgb[i] = Convert.ToByte(hex.Substring(i * 2, 2), 16);
+        foreach (var path in paths) {
+            if (!path.ToUpperInvariant().Contains("VID_0B05&PID_19AF&MI_02")) continue;
+            IntPtr h = CreateFile(path, 0xC0000000, 0x03, IntPtr.Zero, 3, 0, IntPtr.Zero);
+            if (h == new IntPtr(-1)) continue;
+            try {
+                EnsureAuraDirect(h);
+                if (SendAuraStrip(h, rgb)) return "ASUS AURA";
+            } finally { CloseHandle(h); }
+        }
+        return "NONE";
+    }
+
     static void Main(string[] args) {
         var paths = EnumSafePaths();
         if (args.Length > 0 && args[0] == "daemon") {
             string line;
             while ((line = Console.ReadLine()) != null) {
                 var p = line.Trim().Split(' ');
+                if (p.Length >= 2 && p[0] == "strip") {
+                    Console.WriteLine(ApplyStrip(paths, p[1]));
+                    continue;
+                }
                 if (p.Length >= 4) {
                     byte r, g, b;
                     if (byte.TryParse(p[1], out r) && byte.TryParse(p[2], out g) && byte.TryParse(p[3], out b)) {
@@ -668,3 +719,350 @@ class Program {
     }
 }
 "#;
+
+// --- 25 FPS Per-LED Chroma Studio Engine (Smooth ASUS/Chroma-grade animations) ---
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ChromaLayer {
+    pub effect: String,
+    pub c1: [u8; 3],
+    pub c2: [u8; 3],
+    pub speed: u8,
+    pub brightness: u8,
+}
+
+impl Default for ChromaLayer {
+    fn default() -> Self {
+        Self {
+            effect: "rainbow_wave".to_string(),
+            c1: [0, 255, 4],
+            c2: [0, 160, 255],
+            speed: 55,
+            brightness: 95,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ChromaStudioConfig {
+    pub active: bool,
+    pub sync_all: bool,
+    pub global: ChromaLayer,
+    pub aura: ChromaLayer,
+    pub ram: ChromaLayer,
+    pub mouse: ChromaLayer,
+    pub headset: ChromaLayer,
+    pub ble: ChromaLayer,
+}
+
+impl Default for ChromaStudioConfig {
+    fn default() -> Self {
+        Self {
+            active: false,
+            sync_all: true,
+            global: ChromaLayer::default(),
+            aura: ChromaLayer::default(),
+            ram: ChromaLayer::default(),
+            mouse: ChromaLayer::default(),
+            headset: ChromaLayer::default(),
+            ble: ChromaLayer::default(),
+        }
+    }
+}
+
+static CHROMA_CFG: OnceLock<Mutex<ChromaStudioConfig>> = OnceLock::new();
+static CHROMA_STARTED: OnceLock<()> = OnceLock::new();
+
+fn hsv_to_rgb(h: f64, s: f64, v: f64) -> (u8, u8, u8) {
+    let h = ((h % 1.0) + 1.0) % 1.0 * 6.0;
+    let i = h.floor() as i32;
+    let f = h - i as f64;
+    let p = v * (1.0 - s);
+    let q = v * (1.0 - s * f);
+    let t = v * (1.0 - s * (1.0 - f));
+    let (r, g, b) = match i % 6 {
+        0 => (v, t, p),
+        1 => (q, v, p),
+        2 => (p, v, t),
+        3 => (p, q, v),
+        4 => (t, p, v),
+        _ => (v, p, q),
+    };
+    ((r * 255.0) as u8, (g * 255.0) as u8, (b * 255.0) as u8)
+}
+
+fn lerp_rgb(a: [u8; 3], b: [u8; 3], t: f64, bri: f64) -> (u8, u8, u8) {
+    let t = t.clamp(0.0, 1.0);
+    let r = (a[0] as f64 + (b[0] as f64 - a[0] as f64) * t) * bri;
+    let g = (a[1] as f64 + (b[1] as f64 - a[1] as f64) * t) * bri;
+    let bl = (a[2] as f64 + (b[2] as f64 - a[2] as f64) * t) * bri;
+    (r.clamp(0.0, 255.0) as u8, g.clamp(0.0, 255.0) as u8, bl.clamp(0.0, 255.0) as u8)
+}
+
+fn render_strip(layer: &ChromaLayer, n: usize, t: f64) -> Vec<(u8, u8, u8)> {
+    let bri = (layer.brightness.min(100) as f64) / 100.0;
+    let spd = 0.15 + (layer.speed.min(100) as f64 / 100.0) * 1.45;
+    let nf = n.max(1) as f64;
+    let mut out = Vec::with_capacity(n);
+
+    match layer.effect.as_str() {
+        "off" => {
+            for _ in 0..n { out.push((0, 0, 0)); }
+        }
+        "static" => {
+            let c = lerp_rgb(layer.c1, layer.c1, 0.0, bri);
+            for _ in 0..n { out.push(c); }
+        }
+        "rainbow_wave" => {
+            for i in 0..n {
+                let h = (i as f64 / nf) - t * spd * 0.45;
+                out.push(hsv_to_rgb(h, 1.0, bri));
+            }
+        }
+        "dropping_stars" => {
+            // deep base sky + 6 independent shooting stars with smooth trailing tails
+            let base = [
+                (layer.c2[0] as f64 * 0.08) as u8,
+                (layer.c2[1] as f64 * 0.08) as u8,
+                (layer.c2[2] as f64 * 0.08) as u8,
+            ];
+            for i in 0..n {
+                let mut boost = 0.0f64;
+                let mut sparkle = 0.0f64;
+                for s in 0..6 {
+                    let phase = (t * spd * (0.42 + s as f64 * 0.11) + s as f64 * 0.37) % 1.0;
+                    let head = phase * (nf + 10.0) - 5.0;
+                    let dist = head - i as f64;
+                    if dist >= 0.0 && dist < 9.0 {
+                        let tail = (-dist * 0.48).exp();
+                        if tail > boost { boost = tail; }
+                        if dist < 1.2 { sparkle = (1.0 - dist / 1.2).max(sparkle); }
+                    }
+                }
+                let mut col = lerp_rgb(base, layer.c1, boost, bri);
+                if sparkle > 0.1 {
+                    col.0 = (col.0 as f64 + 140.0 * sparkle * bri).min(255.0) as u8;
+                    col.1 = (col.1 as f64 + 140.0 * sparkle * bri).min(255.0) as u8;
+                    col.2 = (col.2 as f64 + 140.0 * sparkle * bri).min(255.0) as u8;
+                }
+                out.push(col);
+            }
+        }
+        "comet" => {
+            let head = ((t * spd * 0.55) % 1.0) * nf;
+            for i in 0..n {
+                let mut d = head - i as f64;
+                if d < 0.0 { d += nf; }
+                let tail = (-d * 0.24).exp();
+                let mix = (tail * 1.2).clamp(0.0, 1.0);
+                let col = lerp_rgb(layer.c2, layer.c1, mix, bri * (0.12 + 0.88 * tail));
+                out.push(col);
+            }
+        }
+        "aurora" => {
+            for i in 0..n {
+                let x = i as f64 / nf * std::f64::consts::TAU;
+                let w1 = 0.5 + 0.5 * (x * 1.2 - t * spd * 1.1).sin();
+                let w2 = 0.5 + 0.5 * (x * 2.1 + t * spd * 0.7).cos();
+                let mix = (w1 * 0.65 + w2 * 0.35).clamp(0.0, 1.0);
+                out.push(lerp_rgb(layer.c1, layer.c2, mix, bri * (0.45 + 0.55 * w2)));
+            }
+        }
+        "fire" => {
+            for i in 0..n {
+                let x = i as f64 / nf;
+                let flick = 0.55
+                    + 0.25 * (x * 9.0 - t * spd * 4.5).sin()
+                    + 0.20 * (x * 17.0 - t * spd * 7.2).cos();
+                let heat = (flick * (1.0 - x * 0.35)).clamp(0.0, 1.0);
+                let c = if heat > 0.65 {
+                    lerp_rgb([255, 70, 0], [255, 210, 40], (heat - 0.65) / 0.35, bri)
+                } else {
+                    lerp_rgb([120, 8, 0], [255, 70, 0], heat / 0.65, bri)
+                };
+                out.push(c);
+            }
+        }
+        "ocean" => {
+            for i in 0..n {
+                let x = i as f64 / nf * std::f64::consts::TAU;
+                let w = 0.5 + 0.5 * (x * 1.5 - t * spd * 0.9).sin() * (x * 0.7 + t * spd * 0.4).cos();
+                out.push(lerp_rgb([0, 28, 120], [0, 225, 255], w, bri));
+            }
+        }
+        "plasma" => {
+            for i in 0..n {
+                let x = i as f64 / nf * std::f64::consts::TAU;
+                let w = 0.5 + 0.5 * (x * 2.0 - t * spd * 1.6).sin();
+                out.push(lerp_rgb(layer.c1, layer.c2, w, bri));
+            }
+        }
+        "breathe" => {
+            let w = 0.5 - 0.5 * (t * spd * 1.6).cos();
+            let c = lerp_rgb(layer.c2, layer.c1, w, bri * (0.15 + 0.85 * w));
+            for _ in 0..n { out.push(c); }
+        }
+        _ => {
+            let c = lerp_rgb(layer.c1, layer.c1, 0.0, bri);
+            for _ in 0..n { out.push(c); }
+        }
+    }
+    out
+}
+
+fn hid_set_aura_strip(leds: &[(u8, u8, u8)]) -> Result<(), String> {
+    let mut hex = String::with_capacity(360);
+    for i in 0..60 {
+        let (r, g, b) = leds.get(i).copied().unwrap_or((0, 0, 0));
+        use std::fmt::Write as _;
+        let _ = write!(&mut hex, "{r:02X}{g:02X}{b:02X}");
+    }
+    let lock = HID_DAEMON.get_or_init(|| Mutex::new(None));
+    let mut guard = match lock.lock() {
+        Ok(g) => g,
+        Err(e) => e.into_inner(),
+    };
+    if guard.is_none() {
+        let exe = hid_helper_exe()?;
+        let mut cmd = Command::new(exe);
+        cmd.arg("daemon")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000);
+        }
+        let mut child = cmd.spawn().map_err(|e| e.to_string())?;
+        let stdin = child.stdin.take().ok_or("no hid stdin")?;
+        let stdout = BufReader::new(child.stdout.take().ok_or("no hid stdout")?);
+        *guard = Some(HidDaemon { _child: child, stdin, stdout });
+    }
+    if let Some(d) = guard.as_mut() {
+        if writeln!(d.stdin, "strip {hex}").is_ok() && d.stdin.flush().is_ok() {
+            let mut resp = String::new();
+            let _ = d.stdout.read_line(&mut resp);
+            return Ok(());
+        }
+    }
+    *guard = None;
+    Err("strip daemon reset".to_string())
+}
+
+fn openrgb_set_strip(leds: &[(u8, u8, u8)]) -> Result<(), String> {
+    with_openrgb(|c| {
+        let targets: Vec<(u32, u16)> = c
+            .ctrls
+            .iter()
+            .filter(|x| orgb_is_ram(&x.name))
+            .map(|x| (x.idx, x.leds))
+            .collect();
+        for (idx, count) in targets {
+            if count == 0 { continue; }
+            if !c.custom_set.contains(&idx) {
+                openrgb_send(&mut c.stream, idx, 1100, &[])?;
+                c.custom_set.push(idx);
+            }
+            let size: u32 = 4 + 2 + count as u32 * 4;
+            let mut p = Vec::with_capacity(size as usize);
+            p.extend_from_slice(&size.to_le_bytes());
+            p.extend_from_slice(&count.to_le_bytes());
+            for i in 0..count as usize {
+                let src_idx = (i * leds.len()) / (count as usize).max(1);
+                let (r, g, b) = leds.get(src_idx).copied().unwrap_or((0, 0, 0));
+                p.extend_from_slice(&[r, g, b, 0]);
+            }
+            openrgb_send(&mut c.stream, idx, 1050, &p)?;
+        }
+        Ok(())
+    })
+}
+
+pub fn apply_chroma_studio(json_str: &str) -> Result<String, String> {
+    let cfg: ChromaStudioConfig = serde_json::from_str(json_str).map_err(|e| format!("bad chroma config: {e}"))?;
+    let active = cfg.active;
+    let label = if cfg.sync_all {
+        cfg.global.effect.clone()
+    } else {
+        "custom per-device".to_string()
+    };
+    let lock = CHROMA_CFG.get_or_init(|| Mutex::new(ChromaStudioConfig::default()));
+    match lock.lock() {
+        Ok(mut g) => *g = cfg,
+        Err(e) => *e.into_inner() = cfg,
+    }
+    ensure_chroma_thread();
+    if active {
+        Ok(format!("chroma studio running: {label}"))
+    } else {
+        Ok("chroma studio stopped".to_string())
+    }
+}
+
+pub fn stop_chroma_studio() {
+    if let Some(lock) = CHROMA_CFG.get() {
+        match lock.lock() {
+            Ok(mut g) => g.active = false,
+            Err(e) => e.into_inner().active = false,
+        }
+    }
+}
+
+fn ensure_chroma_thread() {
+    CHROMA_STARTED.get_or_init(|| {
+        std::thread::spawn(|| {
+            let start = Instant::now();
+            let mut tick: u64 = 0;
+            loop {
+                let cfg = CHROMA_CFG
+                    .get()
+                    .and_then(|m| m.lock().ok().map(|g| g.clone()))
+                    .unwrap_or_default();
+                if !cfg.active {
+                    std::thread::sleep(Duration::from_millis(200));
+                    continue;
+                }
+                let t = start.elapsed().as_secs_f64();
+                let aura_layer = if cfg.sync_all { &cfg.global } else { &cfg.aura };
+                let ram_layer = if cfg.sync_all { &cfg.global } else { &cfg.ram };
+                let mouse_layer = if cfg.sync_all { &cfg.global } else { &cfg.mouse };
+                let headset_layer = if cfg.sync_all { &cfg.global } else { &cfg.headset };
+                let ble_layer = if cfg.sync_all { &cfg.global } else { &cfg.ble };
+
+                // 25 FPS per-LED streaming on ASUS AURA (Motherboard + Strimer + Fans)
+                let aura_leds = render_strip(aura_layer, 60, t);
+                let _ = hid_set_aura_strip(&aura_leds);
+
+                // 25 FPS per-LED streaming on Corsair DDR5 RAM (OpenRGB)
+                let ram_leds = if cfg.sync_all {
+                    aura_leds.clone()
+                } else {
+                    render_strip(ram_layer, 20, t)
+                };
+                let _ = openrgb_set_strip(&ram_leds);
+
+                // ~12 FPS on Razer Mouse & Headset
+                if tick % 2 == 0 {
+                    let mc = render_strip(mouse_layer, 12, t)[0];
+                    let _ = hid_set_target("mouse", mc.0, mc.1, mc.2);
+                    let hc = render_strip(headset_layer, 12, t)[0];
+                    let _ = hid_set_target("headset", hc.0, hc.1, hc.2);
+                }
+
+                // ~5 FPS on BLE Room LED strips (prevents GATT congestion)
+                if tick % 5 == 0 {
+                    let bc = render_strip(ble_layer, 12, t)[0];
+                    let lights = crate::prefs::get().ble_lights;
+                    for l in lights {
+                        let _ = crate::ble::set_rgb(&l.mac, &l.family, bc.0, bc.1, bc.2);
+                    }
+                }
+
+                tick = tick.wrapping_add(1);
+                std::thread::sleep(Duration::from_millis(40));
+            }
+        });
+    });
+}

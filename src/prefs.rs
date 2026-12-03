@@ -27,6 +27,7 @@ pub struct AppPrefs {
     pub start_with_windows: bool,
     pub start_minimized: bool,
     pub close_to_tray: bool,
+    pub run_as_admin: bool,
 }
 
 impl Default for AppPrefs {
@@ -51,17 +52,62 @@ impl Default for AppPrefs {
             start_with_windows: false,
             start_minimized: false,
             close_to_tray: true,
+            run_as_admin: false,
         }
     }
 }
 
 pub fn set_windows_autostart(enable: bool) -> Result<(), String> {
+    set_windows_autostart_mode(enable, false)
+}
+
+pub fn set_windows_autostart_mode(enable: bool, as_admin: bool) -> Result<(), String> {
     let key = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
     let name = "YourRoomYourControl";
+    let task_name = "YourRoomYourControl_Admin";
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let exe_str = exe.display().to_string();
+
+    if enable && as_admin {
+        // remove non-admin HKCU Run entry and register an elevated ONLOGON Scheduled Task (requires one-time UAC)
+        let _ = std::process::Command::new("reg").args(["delete", key, "/v", name, "/f"]).output();
+        let ps = format!(
+            "$act = New-ScheduledTaskAction -Execute '{}' -Argument '--minimized'; \
+             $trig = New-ScheduledTaskTrigger -AtLogOn; \
+             $prin = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest; \
+             $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0; \
+             Register-ScheduledTask -TaskName '{}' -Action $act -Trigger $trig -Principal $prin -Settings $set -Force",
+            exe_str.replace('\'', "''"),
+            task_name
+        );
+        let script = std::env::temp_dir().join("roomctl_admin_startup.ps1");
+        std::fs::write(&script, ps).map_err(|e| e.to_string())?;
+        let elevate = format!(
+            "Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File \"{}\"'",
+            script.display()
+        );
+        let mut cmd = std::process::Command::new("powershell");
+        cmd.args(["-NoProfile", "-Command", &elevate]);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000);
+        }
+        let out = cmd.output().map_err(|e| e.to_string())?;
+        if out.status.success() {
+            return Ok(());
+        }
+        return Err("uac prompt cancelled or failed".to_string());
+    }
+
+    // clean up admin scheduled task if switching off or back to standard startup
+    let _ = std::process::Command::new("schtasks")
+        .args(["/Delete", "/TN", task_name, "/F"])
+        .output();
+
     let mut cmd = std::process::Command::new("reg");
     if enable {
-        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-        let val = format!("\"{}\" --minimized", exe.display());
+        let val = format!("\"{}\" --minimized", exe_str);
         cmd.args(["add", key, "/v", name, "/t", "REG_SZ", "/d", &val, "/f"]);
     } else {
         cmd.args(["delete", key, "/v", name, "/f"]);
@@ -76,6 +122,24 @@ pub fn set_windows_autostart(enable: bool) -> Result<(), String> {
         Ok(())
     } else {
         Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
+    }
+}
+
+pub fn relaunch_as_admin() -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let cmd_str = format!("Start-Process -FilePath '{}' -Verb RunAs", exe.display().to_string().replace('\'', "''"));
+    let mut cmd = std::process::Command::new("powershell");
+    cmd.args(["-NoProfile", "-Command", &cmd_str]);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    let out = cmd.output().map_err(|e| e.to_string())?;
+    if out.status.success() {
+        Ok(())
+    } else {
+        Err("uac cancelled".to_string())
     }
 }
 
