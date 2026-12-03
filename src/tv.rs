@@ -193,7 +193,18 @@ fn handle_display_req(mut s: TcpStream, eng: &engine::Engine) {
     let path = raw_path.split('?').next().unwrap_or("/");
 
     match path {
-        "/" | "/tv" => send_http(&mut s, "text/html; charset=utf-8", TV_PAGE.as_bytes()),
+        "/" | "/tv" => {
+            let (rev, init_mode) = match display_state().lock() {
+                Ok(g) => (g.rev, g.mode.clone()),
+                Err(e) => {
+                    let g = e.into_inner();
+                    (g.rev, g.mode.clone())
+                }
+            };
+            let page = TV_PAGE
+                .replace("var mode = 'mission', lastRev = 0", &format!("var mode = '{init_mode}', lastRev = {rev}"));
+            send_http(&mut s, "text/html; charset=utf-8", page.as_bytes());
+        }
         "/state" => {
             let snap = eng.poll(false);
             let data = engine::data_map(&snap, session::latest());
@@ -1059,6 +1070,10 @@ function pollState() {
       try {
         var s = JSON.parse(xhr.responseText);
         lastState = s;
+        if (s.rev !== lastRev || (s.mode && s.mode !== mode)) {
+          lastRev = s.rev;
+          applyMode(s.mode, s.rev);
+        }
         if (s.pc_time) pcTime = s.pc_time;
         if (s.pc_date) pcDate = s.pc_date;
         updateClock();
@@ -1129,15 +1144,12 @@ function pollState() {
         var bn = document.getElementById('tv-banner');
         if (s.banner && s.banner.length > 0) { bn.innerHTML = s.banner; bn.className = ''; }
         else { bn.className = 'hidden'; }
-        if (s.rev !== lastRev) {
-          lastRev = s.rev;
-          applyMode(s.mode, s.rev);
-        }
       } catch (e) {}
     }
   };
   xhr.send();
 }
+applyMode(mode, lastRev);
 pollState();
 setInterval(pollState, 1000);
 
