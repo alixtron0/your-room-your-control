@@ -370,11 +370,11 @@ fn hid_helper_exe() -> Result<PathBuf, String> {
         .map(|p| p.to_path_buf())
         .unwrap_or_else(std::env::temp_dir);
     let _ = std::fs::create_dir_all(&dir);
-    let exe = dir.join("roomctl_hid_rgb_v3.exe");
+    let exe = dir.join("roomctl_hid_rgb_v4.exe");
     if exe.exists() {
         return Ok(exe);
     }
-    let cs = dir.join("roomctl_hid_rgb_v3.cs");
+    let cs = dir.join("roomctl_hid_rgb_v4.cs");
     std::fs::write(&cs, HID_RGB_CS).map_err(|e| e.to_string())?;
     let csc = r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe";
     let mut cmd = Command::new(csc);
@@ -485,15 +485,18 @@ class Program {
     }
 
     static bool SendAura(IntPtr h, byte r, byte g, byte b) {
-        // ASUS AURA USB Gen2 (0B05:19AF MI_02): Direct mode 0xEC 0x35 + Direct RGB 0xEC 0x40 (0x80 apply)
+        // ASUS AURA USB Gen2 (0B05:19AF MI_02): stop Gen2 + Direct mode on ch 0..4 (0..3 ARGB headers, 4 = Mainboard LEDs)
         uint w = 0;
         bool ok = false;
-        for (byte ch = 0; ch < 4; ch++) {
+        byte[] stopg2 = new byte[65];
+        stopg2[0] = 0xEC; stopg2[1] = 0x52; stopg2[2] = 0x53; stopg2[3] = 0x00; stopg2[4] = 0x01;
+        WriteFile(h, stopg2, 65, out w, IntPtr.Zero);
+        for (byte ch = 0; ch < 5; ch++) {
             byte[] mode = new byte[65];
             mode[0] = 0xEC; mode[1] = 0x35; mode[2] = ch; mode[3] = 0x00; mode[4] = 0x00; mode[5] = 0xFF;
             if (WriteFile(h, mode, 65, out w, IntPtr.Zero)) ok = true;
         }
-        for (byte ch = 0; ch < 4; ch++) {
+        for (byte ch = 0; ch < 5; ch++) {
             for (byte start = 0; start < 60; start += 20) {
                 byte[] pkt = new byte[65];
                 pkt[0] = 0xEC; pkt[1] = 0x40;
@@ -503,11 +506,6 @@ class Program {
                 if (WriteFile(h, pkt, 65, out w, IntPtr.Zero)) ok = true;
             }
         }
-        byte[] fm = new byte[65]; fm[0] = 0xEC; fm[1] = 0x3B; fm[2] = 0x00; fm[3] = 0x00; fm[4] = 0x01;
-        WriteFile(h, fm, 65, out w, IntPtr.Zero);
-        byte[] fc = new byte[65]; fc[0] = 0xEC; fc[1] = 0x36; fc[2] = 0x00; fc[3] = 0x00; fc[4] = 0x00;
-        for (int k = 5; k + 2 < 65; k += 3) { fc[k] = r; fc[k + 1] = g; fc[k + 2] = b; }
-        WriteFile(h, fc, 65, out w, IntPtr.Zero);
         return ok;
     }
 
@@ -532,11 +530,14 @@ class Program {
     }
 
     static bool SendGigabyte(IntPtr h, byte r, byte g, byte b) {
-        uint w;
-        byte[] rep = new byte[65];
-        rep[0] = 0x00; rep[1] = 0xCC; rep[2] = 0x20; rep[3] = 0xFF;
-        rep[12] = 0x01; rep[13] = 0x64; rep[15] = b; rep[16] = g; rep[17] = r;
-        return WriteFile(h, rep, 65, out w, IntPtr.Zero) || HidD_SetOutputReport(h, rep, 65);
+        // Gigabyte AORUS C700 Case (1044:7A4C MI_00): 9-byte Feature Report (0xBC logo + 0xB0..0xB3 zones + 0xC9 state)
+        bool ok = HidD_SetFeature(h, new byte[] { 0x00, 0xBC, r, g, b, 0x00, 0x00, 0x00, 0x00 }, 9);
+        for (byte z = 0; z < 4; z++) {
+            if (HidD_SetFeature(h, new byte[] { 0x00, (byte)(0xB0 + z), 0x01, r, g, b, r, g, b }, 9)) ok = true;
+        }
+        HidD_SetFeature(h, new byte[] { 0x00, 0xC9, 0x01, 0x64, 0x05, 0x00, 0x00, 0x00, 0x00 }, 9);
+        HidD_SetFeature(h, new byte[] { 0x00, 0xC9, 0x01, 0x64, 0x05, 0x08, 0x01, 0x00, 0x00 }, 9);
+        return ok;
     }
 
     static string ApplyTarget(List<string> paths, string target, byte r, byte g, byte b) {
@@ -548,7 +549,7 @@ class Program {
             string up = path.ToUpperInvariant();
             bool isAura = wantAura && up.Contains("VID_0B05&PID_19AF&MI_02");
             bool isRazer = wantRazer && up.Contains("VID_1532&PID_0099&MI_03");
-            bool isGiga = wantGiga && up.Contains("VID_1044&PID_7A4C&MI_01");
+            bool isGiga = wantGiga && up.Contains("VID_1044&PID_7A4C&MI_00");
             if (!isAura && !isRazer && !isGiga) continue;
             IntPtr h = CreateFile(path, 0xC0000000, 0x03, IntPtr.Zero, 3, 0, IntPtr.Zero);
             if (h == new IntPtr(-1)) continue;
