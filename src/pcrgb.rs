@@ -90,8 +90,12 @@ pub fn detect_conflicts() -> Vec<String> {
 pub fn take_priority_control() -> Result<String, String> {
     let ps_inner = r#"$svcs = @('ArmouryCrateService','LightingService','SignalRgbService','CorsairDeviceControlService','CorsairCpuIdService','iCUEDevicePluginHost','Razer Game Manager Service','deep_service')
 foreach($s in $svcs) { Stop-Service -Name $s -Force -ErrorAction SilentlyContinue }
-$procs = @('ArmouryCrate*','ArmourySwAgent','ArmourySocketServer','LightingService','SignalRgb*','iCUE*','Corsair*','Razer*','GCC*','L-Connect*','DeepCool*','deep_service')
+$procs = @('ArmouryCrate*','ArmourySwAgent','ArmourySocketServer','LightingService','SignalRgb*','iCUE*','Corsair*','Razer*','GCC*','L-Connect*','DeepCool*','deep_service','OpenRGB')
 foreach($p in $procs) { Get-Process -Name $p -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue }
+$wg = Get-Command winget -ErrorAction SilentlyContinue
+if(-not (Get-Service -Name 'PawnIO' -ErrorAction SilentlyContinue) -and $wg) {
+  & winget install -e --id namazso.PawnIO --silent --accept-package-agreements --accept-source-agreements 2>$null | Out-Null
+}
 function Find-OpenRgb {
   $cands = @(
     'C:\Program Files\OpenRGB\OpenRGB.exe',
@@ -104,14 +108,11 @@ function Find-OpenRgb {
   return $null
 }
 $orgb = Find-OpenRgb
-if(-not $orgb) {
-  $wg = Get-Command winget -ErrorAction SilentlyContinue
-  if($wg) {
-    & winget install -e --id OpenRGB.OpenRGB --silent --accept-package-agreements --accept-source-agreements 2>$null | Out-Null
-    $orgb = Find-OpenRgb
-  }
+if(-not $orgb -and $wg) {
+  & winget install -e --id OpenRGB.OpenRGB --silent --accept-package-agreements --accept-source-agreements 2>$null | Out-Null
+  $orgb = Find-OpenRgb
 }
-if($orgb -and -not (Get-Process -Name 'OpenRGB' -ErrorAction SilentlyContinue)) {
+if($orgb) {
   Start-Process -FilePath $orgb -ArgumentList '--server','--startminimized' -WindowStyle Minimized
 }"#;
     let script_path = std::env::temp_dir().join("roomctl_take_priority.ps1");
@@ -337,6 +338,7 @@ fn openrgb_set_device(dev_idx: u32, r: u8, g: u8, b: u8) -> Result<(), String> {
     for _ in 0..n_leds {
         payload.extend_from_slice(&[r, g, b, 0]);
     }
+    let _ = openrgb_send(&mut s, dev_idx, 1100, &[]);
     openrgb_send(&mut s, dev_idx, 1050, &payload).map_err(|e| e.to_string())
 }
 
@@ -348,7 +350,7 @@ fn openrgb_set_all(r: u8, g: u8, b: u8) -> Result<u32, String> {
         return Ok(0);
     }
     let count = u32::from_le_bytes([cnt_buf[0], cnt_buf[1], cnt_buf[2], cnt_buf[3]]).min(32);
-    // send UPDATE_LEDS (pkt 1050) with up to 64 LEDs per controller
+    // send SET_CUSTOM_MODE (1100) + UPDATE_LEDS (1050) with up to 64 LEDs per controller
     let n_leds: u16 = 64;
     let data_size: u32 = 4 + 2 + (n_leds as u32) * 4;
     let mut payload = Vec::with_capacity(data_size as usize);
@@ -358,6 +360,7 @@ fn openrgb_set_all(r: u8, g: u8, b: u8) -> Result<u32, String> {
         payload.extend_from_slice(&[r, g, b, 0]);
     }
     for i in 0..count {
+        let _ = openrgb_send(&mut s, i, 1100, &[]);
         let _ = openrgb_send(&mut s, i, 1050, &payload);
     }
     Ok(count)
@@ -370,11 +373,11 @@ fn hid_helper_exe() -> Result<PathBuf, String> {
         .map(|p| p.to_path_buf())
         .unwrap_or_else(std::env::temp_dir);
     let _ = std::fs::create_dir_all(&dir);
-    let exe = dir.join("roomctl_hid_rgb_v4.exe");
+    let exe = dir.join("roomctl_hid_rgb_v5.exe");
     if exe.exists() {
         return Ok(exe);
     }
-    let cs = dir.join("roomctl_hid_rgb_v4.cs");
+    let cs = dir.join("roomctl_hid_rgb_v5.cs");
     std::fs::write(&cs, HID_RGB_CS).map_err(|e| e.to_string())?;
     let csc = r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe";
     let mut cmd = Command::new(csc);
@@ -530,13 +533,15 @@ class Program {
     }
 
     static bool SendGigabyte(IntPtr h, byte r, byte g, byte b) {
-        // Gigabyte AORUS C700 Case (1044:7A4C MI_00): 9-byte Feature Report (0xBC logo + 0xB0..0xB3 zones + 0xC9 state)
+        // Gigabyte AORUS C700 Case (1044:7A4C MI_00): exact Aorus_ATC800 9-byte sequence
+        HidD_SetFeature(h, new byte[] { 0x00, 0xBE, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xCC }, 9);
+        HidD_SetFeature(h, new byte[] { 0x00, 0xC9, 0x01, 100, 2, 0x00, 0x00, 0x00, 0x00 }, 9);
         bool ok = HidD_SetFeature(h, new byte[] { 0x00, 0xBC, r, g, b, 0x00, 0x00, 0x00, 0x00 }, 9);
+        HidD_SetFeature(h, new byte[] { 0x00, 0xC9, 0x01, 100, 2, 0x08, 0x01, 0x00, 0x00 }, 9);
         for (byte z = 0; z < 4; z++) {
             if (HidD_SetFeature(h, new byte[] { 0x00, (byte)(0xB0 + z), 0x01, r, g, b, r, g, b }, 9)) ok = true;
         }
-        HidD_SetFeature(h, new byte[] { 0x00, 0xC9, 0x01, 0x64, 0x05, 0x00, 0x00, 0x00, 0x00 }, 9);
-        HidD_SetFeature(h, new byte[] { 0x00, 0xC9, 0x01, 0x64, 0x05, 0x08, 0x01, 0x00, 0x00 }, 9);
+        HidD_SetFeature(h, new byte[] { 0x00, 0xB6, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 9);
         return ok;
     }
 
