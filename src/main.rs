@@ -80,23 +80,77 @@ fn probe() {
 
 fn diag() {
     let args: Vec<String> = std::env::args().collect();
-    let ftype: u8 = if args.get(2).map(String::as_str) == Some("jpg") {
-        device::TYPE_JPG
-    } else {
-        device::TYPE_GIF
-    };
-    let slot: u8 = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(1);
-    let dev = match device::Mystique::open() {
+    let sub = args.get(2).map(String::as_str).unwrap_or("gif");
+    let slot: u8 = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(0);
+    let mut dev = match device::Mystique::open() {
         Ok(d) => d,
         Err(e) => {
             println!("usb open error: {e}");
             return;
         }
     };
+    if sub == "factory-reset" {
+        let r = dev.factory_reset();
+        println!("factory_reset sent: {r:?}, waiting 5s for USB re-enumeration...");
+        dev.close();
+        std::thread::sleep(Duration::from_secs(5));
+        for attempt in 1..=6 {
+            match device::Mystique::open() {
+                Ok(mut d2) => {
+                    println!("reconnected on attempt {attempt}!");
+                    let cfg = config::Config::load();
+                    let data = engine::data_map(&sensors::snapshot(), session::latest());
+                    let tpl = args.get(3).map(String::as_str).unwrap_or("templates/anim-neon-green.html");
+                    if let Some((fn_, ms)) = render::anim_spec(tpl) {
+                        let frames = render::render_animation(tpl, &cfg.render, &data, fn_, ms).expect("render anim");
+                        println!("uploading {} frames to slot 0...", frames.len());
+                        let u = d2.upload_animation(&frames, "b100c710000000000000000000000001", 0, ms);
+                        let _ = d2.set_mode(device::MODE_SITUATIONAL);
+                        std::thread::sleep(Duration::from_millis(120));
+                        let m = d2.set_mode(device::MODE_MOTION);
+                        let _ = d2.set_slideshow(false);
+                        let s = d2.show_slot(0, device::TYPE_GIF);
+                        println!("after reboot: upload={u:?} mode={m:?} show={s:?}");
+                    }
+                    d2.close();
+                    return;
+                }
+                Err(e) => {
+                    println!("wait attempt {attempt}: {e}");
+                    std::thread::sleep(Duration::from_secs(1));
+                }
+            }
+        }
+        return;
+    }
+    if sub == "dash" {
+        let m = dev.send(device::CMD_MODE, &[device::MODE_SITUATIONAL]);
+        let d = dev.send(device::CMD_SITUATION_MODE, &[5, 0, 0, 1]);
+        let snap = sensors::snapshot();
+        let f = sensors::feed(&dev, &snap);
+        println!("dash: mode={:?} sit={:?} feed={:?}", m.map(|b| device::hex(&b[..6])), d.map(|b| device::hex(&b[..6])), f);
+        dev.close();
+        return;
+    }
+    if sub == "reset-jpg" {
+        let del = dev.send(device::CMD_DELETE_ALL, b"");
+        println!("delete_all: {:?}", del.map(|b| device::hex(&b[..6])));
+        std::thread::sleep(Duration::from_millis(600));
+        let cfg = config::Config::load();
+        let data = engine::data_map(&sensors::snapshot(), session::latest());
+        let jpeg = render::render_with("templates/antigravity.html", &cfg.render, &data).expect("render");
+        println!("rendered jpg: {} bytes, head={:02x?}, tail={:02x?}", jpeg.len(), &jpeg[..4], &jpeg[jpeg.len()-2..]);
+        let r = dev.upload(&jpeg, "a100c710000000000000000000000001", 0);
+        println!("upload jpg slot 0: {r:?}");
+        dev.close();
+        return;
+    }
+    let ftype: u8 = if sub == "jpg" { device::TYPE_JPG } else { device::TYPE_GIF };
     let _ = dev.set_mode(device::MODE_MOTION);
     let _ = dev.set_slideshow(false);
     let sh = dev.send(device::CMD_SHOW_SLOT, &[ftype, slot]);
     println!("show_slot(ftype={ftype}, slot={slot}): {:?}", sh.map(|b| device::hex(&b[..4])));
+    dev.close();
 }
 
 // one frame or animation: render a template, put it in a storage slot, show it

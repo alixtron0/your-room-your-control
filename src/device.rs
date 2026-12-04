@@ -25,6 +25,7 @@ pub const CMD_SET_TIME: u8 = 0x0A;
 pub const CMD_STATE: u8 = 0x10;
 pub const CMD_START_DOWNLOAD: u8 = 0x0F;
 pub const CMD_GET_UUID: u8 = 0x12;
+pub const CMD_FACTORY_RESET: u8 = 0x13;
 pub const CMD_DELETE_ALL: u8 = 0x14;
 pub const CMD_DIRECT: u8 = 0x20;
 pub const CMD_PEEK: u8 = 0x21;
@@ -268,6 +269,13 @@ impl Mystique {
     pub fn delete_all(&self) -> Result<(), DeviceError> {
         self.send(CMD_DELETE_ALL, b"")?;
         std::thread::sleep(Duration::from_millis(400));
+        Ok(())
+    }
+
+    // reboots the cooler mcu and clears its flash/heap when stuck on "no image"
+    pub fn factory_reset(&self) -> Result<(), DeviceError> {
+        let _ = self.write(OUT1, &frame(CMD_FACTORY_RESET, b""));
+        let _ = self.reply(OUT1);
         Ok(())
     }
 

@@ -614,26 +614,24 @@ impl Engine {
                     .duration_since(SystemTime::UNIX_EPOCH)
                     .map(|d| d.as_secs() / 60)
                     .unwrap_or(0);
+                // throttle flash re-uploads on stock firmware so the cooler RTOS heap never fragments
                 let data_key = if is_anim_tpl {
-                    // pure animated templates loop forever in cooler RAM with zero reload;
-                    // templates with live sensor tokens refresh once per minute
                     let has_live_tokens = std::fs::read_to_string(&scene.path)
                         .map(|s| s.contains("{{cpu_") || s.contains("{{gpu_") || s.contains("{{ram_") || s.contains("{{ag_"))
                         .unwrap_or(false);
                     if has_live_tokens {
-                        format!("{}|{}", scene.name, minute)
+                        format!("{}|q{}", scene.name, minute / 15)
                     } else {
                         format!("{}|static_ram_loop", scene.name)
                     }
                 } else {
                     format!(
-                        "{}|{}|{}|{}|{}|{}",
+                        "{}|m{}|c{}|g{}|r{}",
                         scene.name,
-                        minute,
-                        snap.cpu_temp.map(|t| t.round() as i32).unwrap_or(-1),
-                        snap.cpu_load.round() as i32,
-                        snap.gpu_temp.unwrap_or(0),
-                        snap.ram_used / (512 * 1024 * 1024)
+                        minute / 3,
+                        snap.cpu_temp.map(|t| (t.round() as i32) / 3).unwrap_or(-1),
+                        snap.gpu_temp.unwrap_or(0) / 3,
+                        snap.ram_used / (1024 * 1024 * 1024)
                     )
                 };
                 if data_key == last_data_key {
