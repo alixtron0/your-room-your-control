@@ -202,6 +202,9 @@ pub fn update<F: FnOnce(&mut AppPrefs)>(f: F) {
         f(&mut g);
         g.clone()
     };
+    if cfg!(test) {
+        return;
+    }
     if let Ok(text) = serde_json::to_string_pretty(&snap) {
         let _ = std::fs::write(state_path(), text);
     }

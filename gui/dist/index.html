@@ -639,6 +639,22 @@
                   <div class="scard-art" style="height:40px;background:radial-gradient(circle at 50% 50%,rgba(56,232,255,.35),#07101c 75%)"><span class="scard-kind">HUD</span></div>
                   <div class="scard-foot"><span class="scard-name">Cyber Cockpit</span></div>
                 </div>
+                <div class="scard" data-tvtpl="starfield">
+                  <div class="scard-art" style="height:40px;background:radial-gradient(circle at 30% 40%,#fff,transparent 8%),radial-gradient(circle at 75% 60%,#38e8ff,transparent 10%),#03060e"><span class="scard-kind">WARP</span></div>
+                  <div class="scard-foot"><span class="scard-name">3D Starfield</span></div>
+                </div>
+                <div class="scard" data-tvtpl="sunset3d">
+                  <div class="scard-art" style="height:40px;background:linear-gradient(180deg,#1a083a 0%,#ff4d6d 55%,#ffe066 100%)"><span class="scard-kind">RETRO</span></div>
+                  <div class="scard-foot"><span class="scard-name">Retrowave Sun</span></div>
+                </div>
+                <div class="scard" data-tvtpl="cyberrain">
+                  <div class="scard-art" style="height:40px;background:linear-gradient(180deg,#020812,#00d4ff 55%,#00ff04 100%)"><span class="scard-kind">CYBER</span></div>
+                  <div class="scard-foot"><span class="scard-name">Electric Rain</span></div>
+                </div>
+                <div class="scard" data-tvtpl="firestorm">
+                  <div class="scard-art" style="height:40px;background:linear-gradient(180deg,#0a0406,#7a1204 55%,#ff8c14 100%)"><span class="scard-kind">EMBER</span></div>
+                  <div class="scard-foot"><span class="scard-name">Ember Horizon</span></div>
+                </div>
                 <div class="scard" data-tvtpl="antigravity">
                   <div class="scard-art" style="height:40px;background:radial-gradient(circle at 30% 30%,rgba(34,255,136,.45),#06141a 75%)"><span class="scard-kind">AI</span></div>
                   <div class="scard-foot"><span class="scard-name">Antigravity</span></div>
@@ -1797,7 +1813,7 @@ $('#tv-stop-browser').onclick = () => {
   call('tv_stop_browser', { ip: ($('#tv-ip').value || '192.168.100.35').trim() });
 };
 let tvAutoMode = 'display', tvSleepTimer = null, tvCycleIdx = 0;
-const TV_CYCLE_MODES = ['audioreactor', 'neongreen', 'cyberblue', 'emeraldpulse', 'emeraldcircuit', 'neonrings', 'neonpulse', 'cockpit', 'aurora', 'matrix', 'network', 'mission', 'antigravity'];
+const TV_CYCLE_MODES = ['audioreactor', 'neongreen', 'cyberblue', 'starfield', 'sunset3d', 'cyberrain', 'firestorm', 'emeraldpulse', 'emeraldcircuit', 'neonrings', 'neonpulse', 'cockpit', 'aurora', 'matrix', 'network', 'mission', 'antigravity'];
 try {
   const autoOn = localStorage.getItem('roomctl_tv_autolaunch') === '1';
   const savedMode = localStorage.getItem('roomctl_tv_automode') || 'display';

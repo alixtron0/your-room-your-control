@@ -850,12 +850,13 @@ pub fn data_map(snap: &sensors::Snapshot, s: Option<session::Session>) -> Vec<(S
     let ram_gb = format!("{:.1}", ram_used as f64 / 1024.0);
     let ram_total_gb = format!("{:.0}", ram_total as f64 / 1024.0);
     let load = format!("{:.0}", snap.cpu_load);
-    let (provider, model, dir, last, age, turns, tokens, status) = match s {
+    let (provider, model, dir, last, reply, age, turns, tokens, status) = match s {
         None => (
             "Antigravity".to_string(),
             "Idle".to_string(),
             "no workspace".to_string(),
             "Waiting for next prompt...".to_string(),
+            String::new(),
             0u64,
             0u32,
             "0".to_string(),
@@ -873,6 +874,7 @@ pub fn data_map(snap: &sensors::Snapshot, s: Option<session::Session>) -> Vec<(S
                 x.model,
                 base_name(&x.dir),
                 x.last,
+                x.reply,
                 x.age_min,
                 x.turns,
                 tok,
@@ -899,6 +901,7 @@ pub fn data_map(snap: &sensors::Snapshot, s: Option<session::Session>) -> Vec<(S
         ("ag_model".to_string(), model.clone()),
         ("ag_dir".to_string(), dir.clone()),
         ("ag_last".to_string(), last.clone()),
+        ("ag_reply".to_string(), reply),
         ("ag_age".to_string(), age_label),
         ("ag_turns".to_string(), turns.to_string()),
         ("ag_tokens".to_string(), tokens),

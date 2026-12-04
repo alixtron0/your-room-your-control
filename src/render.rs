@@ -146,6 +146,7 @@ fn render_frame_opts(
     let mut cmd = std::process::Command::new(&browser);
     cmd.args([
         "--headless=new",
+        "--no-sandbox",
         "--disable-gpu",
         "--no-first-run",
         "--no-default-browser-check",

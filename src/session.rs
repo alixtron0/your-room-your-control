@@ -12,6 +12,7 @@ pub struct Session {
     pub model: String,
     pub dir: String,
     pub last: String,
+    pub reply: String,
     pub age_min: u64,
     pub turns: u32,
     pub tokens: u64,
@@ -43,6 +44,7 @@ fn latest_antigravity(home: &str) -> Option<Session> {
     let mut model = String::new();
     let mut dir = String::new();
     let mut last = String::new();
+    let mut reply = String::new();
     let mut turns: u32 = 0;
     let mut tokens: u64 = 0;
 
@@ -66,6 +68,12 @@ fn latest_antigravity(home: &str) -> Option<Session> {
             if let Some(m) = v.get("model").and_then(|x| x.as_str()) {
                 model = pretty_model(m);
             }
+            if let Some(c) = v.get("content").and_then(|x| x.as_str()) {
+                let trimmed = c.trim();
+                if !trimmed.is_empty() {
+                    reply = clip_len(trimmed, 240);
+                }
+            }
             let inp = v.get("input_tokens").and_then(|x| x.as_u64()).unwrap_or(0);
             let out = v.get("output_tokens").and_then(|x| x.as_u64()).unwrap_or(0);
             tokens = tokens.max(inp) + out;
@@ -80,6 +88,7 @@ fn latest_antigravity(home: &str) -> Option<Session> {
         model: if model.is_empty() { "Antigravity".to_string() } else { model },
         dir: if dir.is_empty() { "workspace".to_string() } else { dir },
         last,
+        reply,
         age_min: age_minutes(&file),
         turns,
         tokens,
@@ -170,6 +179,7 @@ fn latest_claude(home: &str) -> Option<Session> {
         model,
         dir,
         last,
+        reply: String::new(),
         age_min: age_minutes(&newest),
         turns,
         tokens: 0,
@@ -206,12 +216,21 @@ fn join_blocks(content: &Value) -> String {
 }
 
 fn clip(s: &str) -> String {
-    let flat = s.split_whitespace().collect::<Vec<_>>().join(" ");
+    clip_len(s, 84)
+}
+
+fn clip_len(s: &str, max_chars: usize) -> String {
+    let flat = s
+        .replace("**", "")
+        .replace('`', "")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
     let chars: Vec<char> = flat.chars().collect();
-    if chars.len() <= 84 {
+    if chars.len() <= max_chars {
         return flat;
     }
-    chars[..84].iter().collect::<String>() + "…"
+    chars[..max_chars].iter().collect::<String>() + "…"
 }
 
 fn age_minutes(p: &Path) -> u64 {

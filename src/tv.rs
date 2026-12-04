@@ -441,12 +441,14 @@ const TV_PAGE: &str = r#"<!doctype html>
   .row2 { width: 100%; margin-top: 22px; font-size: 0; }
   .agbox { display: inline-block; vertical-align: top; width: 58%; margin-right: 2%; background: rgba(8,18,24,0.84); border: 1px solid rgba(34,255,136,0.32); border-radius: 20px; padding: 22px 28px; font-size: 16px; height: 210px; overflow: hidden; }
   .graphbox { display: inline-block; vertical-align: top; width: 40%; background: rgba(8,18,24,0.84); border: 1px solid rgba(56,232,255,0.28); border-radius: 20px; padding: 18px 22px; font-size: 16px; height: 210px; }
-  .agp { font-size: 22px; color: #e2f8f0; margin-top: 10px; line-height: 1.38; }
+  .agp { font-size: 19px; color: #e2f8f0; margin-top: 8px; line-height: 1.32; max-height: 54px; overflow: hidden; }
+  .agr { font-size: 17px; color: #7dd3fc; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); line-height: 1.35; max-height: 76px; overflow: hidden; }
   .strip { margin-top: 18px; background: rgba(7,16,22,0.82); border: 1px solid rgba(56,232,255,0.22); border-radius: 14px; padding: 12px 22px; font-size: 17px; font-family: monospace; color: #a7d8cf; }
   .music-pill { display: inline-block; margin-top: 8px; background: rgba(16,185,129,0.16); border: 1px solid rgba(34,255,136,0.45); border-radius: 999px; padding: 5px 16px; font-size: 16px; font-family: monospace; color: #6ee7b7; }
-  .aghero { margin-top: 16px; background: rgba(8,18,26,0.88); border: 1px solid rgba(34,255,136,0.42); border-radius: 24px; padding: 34px 40px; }
-  .aghero-meta { font-size: 22px; color: #22ff88; font-family: monospace; letter-spacing: 1px; }
-  .aghero-title { font-size: 42px; font-weight: bold; color: #f4f8ff; margin: 18px 0 22px; line-height: 1.28; max-height: 220px; overflow: hidden; }
+  .aghero { margin-top: 16px; background: rgba(8,18,26,0.88); border: 1px solid rgba(34,255,136,0.42); border-radius: 24px; padding: 28px 36px; }
+  .aghero-meta { font-size: 20px; color: #22ff88; font-family: monospace; letter-spacing: 1px; }
+  .aghero-title { font-size: 32px; font-weight: bold; color: #f4f8ff; margin: 14px 0 12px; line-height: 1.28; max-height: 92px; overflow: hidden; }
+  .aghero-reply { font-size: 24px; color: #a5f3fc; margin: 0 0 18px; padding: 14px 18px; background: rgba(56,232,255,0.08); border-left: 4px solid #38e8ff; border-radius: 10px; line-height: 1.38; max-height: 155px; overflow: hidden; }
   .aghero-bar { padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 22px; font-family: monospace; color: #9eb5ca; }
   .music-stage { text-align: center; margin-top: 18px; }
   .music-badge { display: inline-block; background: rgba(34,255,136,0.14); border: 1px solid rgba(34,255,136,0.5); border-radius: 999px; padding: 6px 20px; font-size: 16px; font-family: monospace; color: #22ff88; letter-spacing: 3px; }
@@ -491,7 +493,8 @@ const TV_PAGE: &str = r#"<!doctype html>
   <div class="row2">
     <div class="agbox">
       <div class="k" id="v-agm" style="color:#22ff88">ANTIGRAVITY LIVE SESSION</div>
-      <div class="agp" id="v-agl">Waiting for telemetry...</div>
+      <div class="agp" id="v-agl" dir="auto">Waiting for telemetry...</div>
+      <div class="agr hidden" id="v-agr" dir="auto"></div>
     </div>
     <div class="graphbox">
       <div class="k" style="margin-bottom:8px">LIVE CPU / GPU LOAD HISTORY</div>
@@ -525,7 +528,8 @@ const TV_PAGE: &str = r#"<!doctype html>
   </div>
   <div class="aghero">
     <div class="aghero-meta" id="a-meta">MODEL · WORKSPACE</div>
-    <div class="aghero-title" id="a-last">Waiting for active session...</div>
+    <div class="aghero-title" id="a-last" dir="auto">Waiting for active session...</div>
+    <div class="aghero-reply hidden" id="a-reply" dir="auto"></div>
     <div class="aghero-bar" id="a-stats">CPU -°C · GPU -°C · RAM -%</div>
   </div>
   <div class="strip" id="a-strip" style="margin-top:22px">Cooler LCD: - · Uptime: - · Procs: -</div>
@@ -904,6 +908,82 @@ function drawBg() {
       ctx.fillStyle = a2 % 3 === 0 ? '#22ff88' : '#38e8ff';
       ctx.beginPath(); ctx.arc(x1, y1, 3.2, 0, Math.PI * 2); ctx.fill();
     }
+  } else if (mode === 'starfield') {
+    ctx.fillStyle = 'rgba(2, 5, 14, 0.36)';
+    ctx.fillRect(0, 0, w, h);
+    var scx = w * 0.5, scy = h * 0.5;
+    for (var sf = 0; sf < 70; sf++) {
+      var ang = (sf * 2.39996) + Math.sin(animTick * 0.08) * 0.4;
+      var z = ((sf / 70 + animTick * 0.22) % 1);
+      var z0 = Math.max(0.01, z - 0.06);
+      var r1 = Math.pow(z, 2.2) * w * 0.72;
+      var r0 = Math.pow(z0, 2.2) * w * 0.72;
+      ctx.strokeStyle = sf % 3 === 0 ? 'rgba(56,232,255,' + z.toFixed(2) + ')' : 'rgba(220,240,255,' + z.toFixed(2) + ')';
+      ctx.lineWidth = 0.8 + z * 2.4;
+      ctx.beginPath();
+      ctx.moveTo(scx + Math.cos(ang) * r0, scy + Math.sin(ang) * r0 * 0.65);
+      ctx.lineTo(scx + Math.cos(ang) * r1, scy + Math.sin(ang) * r1 * 0.65);
+      ctx.stroke();
+    }
+  } else if (mode === 'sunset3d') {
+    var sg2 = ctx.createLinearGradient(0, 0, 0, h);
+    sg2.addColorStop(0, '#140618');
+    sg2.addColorStop(0.54, '#3d102b');
+    sg2.addColorStop(1, '#120612');
+    ctx.fillStyle = sg2;
+    ctx.fillRect(0, 0, w, h);
+    var shy = h * 0.56;
+    var ssun = ctx.createRadialGradient(w*0.5, shy - 28, 12, w*0.5, shy - 28, w*0.2);
+    ssun.addColorStop(0, 'rgba(255,236,153,0.96)');
+    ssun.addColorStop(0.45, 'rgba(251,146,60,0.82)');
+    ssun.addColorStop(0.75, 'rgba(244,63,94,0.45)');
+    ssun.addColorStop(1, 'rgba(244,63,94,0)');
+    ctx.fillStyle = ssun;
+    ctx.fillRect(0, 0, w, shy);
+    ctx.strokeStyle = 'rgba(251,146,60,0.48)';
+    ctx.lineWidth = 1.6;
+    for (var sk = -10; sk <= 10; sk++) {
+      ctx.beginPath(); ctx.moveTo(w*0.5 + sk * 28, shy); ctx.lineTo(w*0.5 + sk * 180, h); ctx.stroke();
+    }
+    var soff = (animTick * 26) % 36;
+    for (var sr = 0; sr < 12; sr++) {
+      var syy = shy + Math.pow((sr * 36 + soff) / 432, 1.7) * (h - shy);
+      ctx.beginPath(); ctx.moveTo(0, syy); ctx.lineTo(w, syy); ctx.stroke();
+    }
+  } else if (mode === 'cyberrain') {
+    ctx.fillStyle = 'rgba(4, 7, 18, 0.28)';
+    ctx.fillRect(0, 0, w, h);
+    for (var cr2 = 0; cr2 < 52; cr2++) {
+      var rx = ((cr2 * 29 + animTick * 42) % (w + 80)) - 40;
+      var ry2 = ((cr2 * 53 + animTick * (170 + (cr2 % 4) * 45)) % (h + 60)) - 30;
+      ctx.strokeStyle = cr2 % 2 === 0 ? 'rgba(56,232,255,0.65)' : 'rgba(167,139,250,0.58)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry2);
+      ctx.lineTo(rx - 8, ry2 + 22);
+      ctx.stroke();
+    }
+  } else if (mode === 'firestorm') {
+    var fg = ctx.createLinearGradient(0, 0, 0, h);
+    fg.addColorStop(0, '#0c0404');
+    fg.addColorStop(0.65, '#260a06');
+    fg.addColorStop(1, '#4a1208');
+    ctx.fillStyle = fg;
+    ctx.fillRect(0, 0, w, h);
+    var fglow = ctx.createRadialGradient(w*0.5 + Math.sin(animTick*0.8)*w*0.2, h*0.95, 20, w*0.5, h*0.95, w*0.55);
+    fglow.addColorStop(0, 'rgba(255,140,36,0.55)');
+    fglow.addColorStop(0.55, 'rgba(239,68,68,0.28)');
+    fglow.addColorStop(1, 'rgba(12,4,4,0)');
+    ctx.fillStyle = fglow;
+    ctx.fillRect(0, 0, w, h);
+    for (var fe = 0; fe < 56; fe++) {
+      var ep2 = ((fe / 56 + animTick * (0.12 + (fe % 5) * 0.03)) % 1);
+      var ex = ((fe * 41) % w) + Math.sin(animTick * 2.1 + fe) * 26;
+      var ey = h - ep2 * (h + 30);
+      var er2 = 1.5 + (1 - ep2) * 3.2;
+      ctx.fillStyle = fe % 3 === 0 ? 'rgba(253,224,71,' + (1 - ep2).toFixed(2) + ')' : 'rgba(251,146,60,' + (1 - ep2).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(ex, ey, er2, 0, Math.PI * 2); ctx.fill();
+    }
   } else {
     var bg = ctx.createRadialGradient(w*0.82, h*0.14, 20, w*0.5, h*0.5, w*0.85);
     bg.addColorStop(0, '#0d1a2d');
@@ -1033,7 +1113,7 @@ function applyMode(m, rev) {
   var img = document.getElementById('media-img');
   var scr = document.getElementById('screen-img');
   var frm = document.getElementById('custom-frame');
-  dash.className = 'layer' + (m === 'mission' || m === 'aurora' || m === 'matrix' || m === 'synthwave' || m === 'neongreen' || m === 'cyberblue' || m === 'emeraldpulse' || m === 'emeraldcircuit' || m === 'neoncyber' || m === 'neonrings' || m === 'neonpulse' || m === 'plasma' || m === 'network' ? '' : ' hidden');
+  dash.className = 'layer' + (m === 'mission' || m === 'aurora' || m === 'matrix' || m === 'synthwave' || m === 'neongreen' || m === 'cyberblue' || m === 'emeraldpulse' || m === 'emeraldcircuit' || m === 'neoncyber' || m === 'neonrings' || m === 'neonpulse' || m === 'plasma' || m === 'network' || m === 'starfield' || m === 'sunset3d' || m === 'cyberrain' || m === 'firestorm' ? '' : ' hidden');
   cp.className = 'layer' + (m === 'cockpit' ? '' : ' hidden');
   ag.className = 'layer' + (m === 'antigravity' ? '' : ' hidden');
   au.className = 'layer' + (m === 'audioreactor' ? '' : ' hidden');
@@ -1054,6 +1134,10 @@ function applyMode(m, rev) {
   else if (m === 'neonpulse') document.getElementById('v-brand').innerHTML = 'ROOMCTL · NEON PULSE WAVES';
   else if (m === 'plasma') document.getElementById('v-brand').innerHTML = 'ROOMCTL · CYBER PLASMA';
   else if (m === 'network') document.getElementById('v-brand').innerHTML = 'ROOMCTL · NEURAL NETWORK';
+  else if (m === 'starfield') document.getElementById('v-brand').innerHTML = 'ROOMCTL · WARP STARFIELD';
+  else if (m === 'sunset3d') document.getElementById('v-brand').innerHTML = 'ROOMCTL · SOLAR HORIZON 3D';
+  else if (m === 'cyberrain') document.getElementById('v-brand').innerHTML = 'ROOMCTL · CYBER NEON RAIN';
+  else if (m === 'firestorm') document.getElementById('v-brand').innerHTML = 'ROOMCTL · EMBER FIRESTORM';
   else document.getElementById('v-brand').innerHTML = 'ROOMCTL · MISSION CONTROL';
   if (m === 'cockpit' && lastState) drawGauges(lastState);
   if (m === 'media') img.src = '/media?r=' + rev;
@@ -1097,7 +1181,14 @@ function pollState() {
         document.getElementById('v-tok').innerHTML = (s.ag_tokens || '0') + ' tokens';
         document.getElementById('v-sub').innerHTML = s.ag_model + ' · ' + s.ag_dir + ' · ' + s.ag_age;
         document.getElementById('v-agm').innerHTML = s.ag_model + ' · ' + s.ag_dir;
-        document.getElementById('v-agl').innerHTML = s.ag_last || '';
+        document.getElementById('v-agl').innerHTML = s.ag_last ? ('You: ' + s.ag_last) : '';
+        var vAgr = document.getElementById('v-agr');
+        if (s.ag_reply && s.ag_reply.length > 0) {
+          vAgr.innerHTML = 'AI: ' + s.ag_reply;
+          vAgr.className = 'agr';
+        } else {
+          vAgr.className = 'agr hidden';
+        }
         document.getElementById('v-strip').innerHTML = 'VRAM ' + (s.gpu_vram || '-') + ' · GPU ' + (s.gpu_power || '-') + ' · Fan ' + (s.gpu_fan || '-') + ' · Peak ' + (s.peak_temp || '-') + ' · Up ' + (s.uptime || '-') + ' · Procs ' + (s.procs || '-');
 
         document.getElementById('k-sub').innerHTML = s.ag_model + ' · ' + s.ag_dir + ' · VRAM ' + (s.gpu_vram || '-');
@@ -1105,7 +1196,14 @@ function pollState() {
 
         document.getElementById('a-sub').innerHTML = s.ag_dir + ' · ' + s.ag_age + ' · ' + (s.ag_status || 'active');
         document.getElementById('a-meta').innerHTML = s.ag_model + ' · ' + (s.ag_turns || '0') + ' turns · ' + (s.ag_tokens || '0') + ' tokens';
-        document.getElementById('a-last').innerHTML = s.ag_last || 'Idle';
+        document.getElementById('a-last').innerHTML = s.ag_last ? ('You: ' + s.ag_last) : 'Idle';
+        var aRep = document.getElementById('a-reply');
+        if (s.ag_reply && s.ag_reply.length > 0) {
+          aRep.innerHTML = 'AI: ' + s.ag_reply;
+          aRep.className = 'aghero-reply';
+        } else {
+          aRep.className = 'aghero-reply hidden';
+        }
         document.getElementById('a-stats').innerHTML = 'CPU ' + s.cpu_temp + '&deg;C (' + s.cpu_load + '%) · GPU ' + s.gpu_temp + '&deg;C (' + s.gpu_load + '%) · RAM ' + s.ram_gb + '/' + s.ram_total_gb + ' GB';
         document.getElementById('a-strip').innerHTML = 'Cooler LCD: ' + (s.cooler_scene || '-') + ' · VRAM: ' + (s.gpu_vram || '-') + ' · Uptime: ' + (s.uptime || '-') + ' · Procs: ' + (s.procs || '-');
 
@@ -1859,6 +1957,7 @@ fn render_shot(
     let mut cmd = Command::new(browser);
     cmd.args([
         "--headless=new",
+        "--no-sandbox",
         "--disable-gpu",
         "--no-first-run",
         "--no-default-browser-check",
