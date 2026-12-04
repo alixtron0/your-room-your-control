@@ -25,6 +25,7 @@ pub const CMD_SET_TIME: u8 = 0x0A;
 pub const CMD_STATE: u8 = 0x10;
 pub const CMD_START_DOWNLOAD: u8 = 0x0F;
 pub const CMD_GET_UUID: u8 = 0x12;
+pub const CMD_DELETE_ALL: u8 = 0x14;
 pub const CMD_DIRECT: u8 = 0x20;
 pub const CMD_PEEK: u8 = 0x21;
 pub const CMD_RELEASE: u8 = 0x23;
@@ -264,6 +265,12 @@ impl Mystique {
         Ok(())
     }
 
+    pub fn delete_all(&self) -> Result<(), DeviceError> {
+        self.send(CMD_DELETE_ALL, b"")?;
+        std::thread::sleep(Duration::from_millis(400));
+        Ok(())
+    }
+
     pub fn set_slideshow(&self, enabled: bool) -> Result<(), DeviceError> {
         self.send(CMD_MOTION_MODE, &[0, if enabled { 2 } else { 0 }])?;
         Ok(())
@@ -344,7 +351,8 @@ impl Mystique {
             self.write_data(jpeg)?;
         }
         self.finish()?;
-        std::thread::sleep(Duration::from_secs(1));
+        let wait_ms = if frames.len() > 2 { 1800 } else { 1000 };
+        std::thread::sleep(Duration::from_millis(wait_ms));
         Ok(())
     }
 

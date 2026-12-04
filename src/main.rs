@@ -103,7 +103,7 @@ fn diag() {
 fn show(args: &[String]) {
     let cfg = config::Config::load();
     let template = args.get(2).cloned().unwrap_or(cfg.render.template.clone());
-    let slot: u8 = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(2);
+    let slot: u8 = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(0);
     let data = engine::data_map(&sensors::snapshot(), session::latest());
     conflict::ensure_free(&cfg);
 
@@ -124,7 +124,9 @@ fn show(args: &[String]) {
                 return;
             }
         };
-        if let Err(e) = dev.upload_animation(&frames, "b100c710000000000000000000000002", slot, total_ms) {
+        let del = dev.delete_all();
+        println!("delete_all: {del:?}");
+        if let Err(e) = dev.upload_animation(&frames, "b100c710000000000000000000000001", slot, total_ms) {
             println!("upload_animation: {e}");
         } else {
             let _ = dev.set_mode(device::MODE_SITUATIONAL);

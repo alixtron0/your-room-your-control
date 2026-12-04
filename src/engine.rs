@@ -32,15 +32,14 @@ pub trait Sink: Send + Sync {
     fn send(&self, id: &str, out: &Output, slot: u8, snap: &sensors::Snapshot) -> Result<(), String>;
 }
 
-// verified stock-firmware slots: GIF slot 1 for live HTML/images, GIF slot 2 for uploaded GIFs
-const STILL_GIF_ID: &str = "b100c710000000000000000000000001";
-const STILL_GIF_SLOT: u8 = 1;
-const ANIM_GIF_ID: &str = "b100c710000000000000000000000002";
-const ANIM_GIF_SLOT: u8 = 2;
+// single reusable GIF slot 0: delete_all() once on startup guarantees slot 0 is always valid and never overflows flash
+const LIVE_GIF_ID: &str = "b100c710000000000000000000000001";
+const LIVE_GIF_SLOT: u8 = 0;
 
 // first device is the lcd; tv and signalrgb take the same trait later
 pub struct LcdSink {
     patched: Mutex<Option<u8>>,
+    flash_ready: AtomicBool,
 }
 
 impl Sink for LcdSink {
@@ -74,24 +73,30 @@ impl Sink for LcdSink {
                     }
                 }
                 Output::Frame(jpeg) => {
+                    if !self.flash_ready.swap(true, Ordering::Relaxed) {
+                        let _ = dev.delete_all();
+                    }
                     let frames = vec![jpeg.clone(), jpeg.clone()];
-                    dev.upload_animation(&frames, STILL_GIF_ID, STILL_GIF_SLOT, 2000)
+                    dev.upload_animation(&frames, LIVE_GIF_ID, LIVE_GIF_SLOT, 2000)
                         .map_err(|e| e.to_string())?;
                     let _ = dev.set_mode(device::MODE_SITUATIONAL);
                     std::thread::sleep(Duration::from_millis(120));
                     dev.set_mode(device::MODE_MOTION).map_err(|e| e.to_string())?;
                     let _ = dev.set_slideshow(false);
-                    dev.show_slot(STILL_GIF_SLOT, TYPE_GIF)
+                    dev.show_slot(LIVE_GIF_SLOT, TYPE_GIF)
                         .map_err(|e| e.to_string())?;
                 }
                 Output::Animation { frames, total_ms } => {
-                    dev.upload_animation(frames, ANIM_GIF_ID, ANIM_GIF_SLOT, *total_ms)
+                    if !self.flash_ready.swap(true, Ordering::Relaxed) {
+                        let _ = dev.delete_all();
+                    }
+                    dev.upload_animation(frames, LIVE_GIF_ID, LIVE_GIF_SLOT, *total_ms)
                         .map_err(|e| e.to_string())?;
                     let _ = dev.set_mode(device::MODE_SITUATIONAL);
                     std::thread::sleep(Duration::from_millis(120));
                     dev.set_mode(device::MODE_MOTION).map_err(|e| e.to_string())?;
                     let _ = dev.set_slideshow(false);
-                    dev.show_slot(ANIM_GIF_SLOT, TYPE_GIF)
+                    dev.show_slot(LIVE_GIF_SLOT, TYPE_GIF)
                         .map_err(|e| e.to_string())?;
                 }
             }
@@ -136,6 +141,7 @@ impl Engine {
             cfg,
             sink: Box::new(LcdSink {
                 patched: Mutex::new(None),
+                flash_ready: AtomicBool::new(false),
             }),
             monitor: Mutex::new(monitor),
             monitor_cache: Mutex::new(String::new()),
@@ -651,11 +657,7 @@ impl Engine {
                 self.set_preview(f);
             }
 
-            let slot = if matches!(out, Output::Animation { .. }) {
-                ANIM_GIF_SLOT
-            } else {
-                STILL_GIF_SLOT
-            };
+            let slot = LIVE_GIF_SLOT;
 
             match self.sink.send(&device::file_id(&scene.name), &out, slot, &snap) {
                 Ok(()) => {
