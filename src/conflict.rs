@@ -34,12 +34,13 @@ pub fn terminate_conflicts() -> String {
     let mut killed = Vec::new();
     let mut failed = Vec::new();
 
-    // stop the windows helper service first so it does not respawn
+    // stop the windows helper service first (including NSSM-backed "Deep Cool Helper Service") so it does not respawn
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        let _ = Command::new("sc").args(["stop", "deep_service"]).creation_flags(0x0800_0000).output();
-        let _ = Command::new("sc").args(["stop", "DeepCoolService"]).creation_flags(0x0800_0000).output();
+        for svc in ["Deep Cool Helper Service", "deep_service", "DeepCoolService"] {
+            let _ = Command::new("sc").args(["stop", svc]).creation_flags(0x0800_0000).output();
+        }
     }
 
     let sys = process_sys();

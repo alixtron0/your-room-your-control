@@ -24,6 +24,8 @@ pub struct AppPrefs {
     pub tv_skip_tv: bool,
     pub ble_lights: Vec<crate::ble::BleLight>,
     pub rgb_mode: String,
+    pub chroma_json: String,
+    pub pc_rgb_hex: String,
     pub start_with_windows: bool,
     pub start_minimized: bool,
     pub close_to_tray: bool,
@@ -49,6 +51,8 @@ impl Default for AppPrefs {
             tv_skip_tv: true,
             ble_lights: Vec::new(),
             rgb_mode: "manual".to_string(),
+            chroma_json: String::new(),
+            pc_rgb_hex: String::new(),
             start_with_windows: false,
             start_minimized: false,
             close_to_tray: true,
@@ -78,13 +82,15 @@ pub fn set_windows_autostart_mode(enable: bool, as_admin: bool) -> Result<(), St
             del.creation_flags(0x0800_0000);
         }
         let _ = del.output();
+        let exe_dir = exe.parent().map(|d| d.display().to_string()).unwrap_or_default();
         let ps = format!(
-            "$act = New-ScheduledTaskAction -Execute '{}' -Argument '--minimized'; \
+            "$act = New-ScheduledTaskAction -Execute '{}' -Argument '--minimized' -WorkingDirectory '{}'; \
              $trig = New-ScheduledTaskTrigger -AtLogOn; \
              $prin = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest; \
              $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0; \
              Register-ScheduledTask -TaskName '{}' -Action $act -Trigger $trig -Principal $prin -Settings $set -Force",
             exe_str.replace('\'', "''"),
+            exe_dir.replace('\'', "''"),
             task_name
         );
         let script = std::env::temp_dir().join("roomctl_admin_startup.ps1");

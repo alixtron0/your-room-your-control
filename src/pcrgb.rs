@@ -76,9 +76,9 @@ pub fn detect_conflicts() -> Vec<String> {
     found
 }
 
-// stops conflicting ASUS/SignalRGB/iCUE services via UAC and launches OpenRGB SDK as Admin for Corsair DDR5 RAM
+// stops conflicting ASUS/SignalRGB/iCUE/DeepCool services via UAC and launches OpenRGB SDK as Admin for Corsair DDR5 RAM
 pub fn take_priority_control() -> Result<String, String> {
-    let ps_inner = r#"$svcs = @('ArmouryCrateService','AsusFanControlService','LightingService','SignalRgbService','CorsairDeviceControlService','CorsairCpuIdService','iCUEDevicePluginHost','deep_service')
+    let ps_inner = r#"$svcs = @('Deep Cool Helper Service','ArmouryCrateService','AsusFanControlService','LightingService','SignalRgbService','CorsairDeviceControlService','CorsairCpuIdService','iCUEDevicePluginHost','deep_service')
 foreach($s in $svcs) { Stop-Service -Name $s -Force -ErrorAction SilentlyContinue }
 $procs = @('ArmouryCrate*','AsusFanControlService','ArmourySwAgent','ArmourySocketServer','LightingService','SignalRgb*','iCUE*','Corsair*','DeepCool*','deep_service','OpenRGB')
 foreach($p in $procs) { Get-Process -Name $p -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue }
@@ -159,7 +159,30 @@ pub fn status_json() -> String {
     serde_json::to_string(&discover_status()).unwrap_or_else(|_| "{}".to_string())
 }
 
+// silent startup priority takeover (runs without UAC popup when app is already elevated, or best-effort otherwise)
+pub fn auto_priority_silent() {
+    let ps = r#"$svcs = @('Deep Cool Helper Service','ArmouryCrateService','AsusFanControlService','LightingService','SignalRgbService','CorsairDeviceControlService','CorsairCpuIdService','iCUEDevicePluginHost','deep_service')
+foreach($s in $svcs) { Stop-Service -Name $s -Force -ErrorAction SilentlyContinue }
+$procs = @('ArmouryCrate*','AsusFanControlService','ArmourySwAgent','ArmourySocketServer','LightingService','SignalRgb*','iCUE*','Corsair*','DeepCool*','deep_service')
+foreach($p in $procs) { Get-Process -Name $p -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue }
+$orgb = 'C:\Program Files\OpenRGB\OpenRGB.exe'
+if((Test-Path $orgb) -and -not (Get-Process -Name 'OpenRGB' -ErrorAction SilentlyContinue)) {
+  Start-Process -FilePath $orgb -ArgumentList '--server','--startminimized' -WindowStyle Minimized
+}"#;
+    let mut cmd = Command::new("powershell");
+    cmd.args(["-NoProfile", "-Command", ps]);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    let _ = cmd.output();
+    openrgb_reset();
+}
+
 pub fn set_all_rgb(r: u8, g: u8, b: u8) -> Result<String, String> {
+    let hex = format!("#{r:02X}{g:02X}{b:02X}");
+    crate::prefs::update(|p| p.pc_rgb_hex = hex);
     let mut applied = Vec::new();
     if let Ok(n) = openrgb_set_all(r, g, b) {
         if n > 0 {
@@ -1099,6 +1122,8 @@ fn openrgb_set_strip(leds: &[(u8, u8, u8)]) -> Result<(), String> {
 pub fn apply_chroma_studio(json_str: &str) -> Result<String, String> {
     let cfg: ChromaStudioConfig = serde_json::from_str(json_str).map_err(|e| format!("bad chroma config: {e}"))?;
     let active = cfg.active;
+    let saved_json = if active { json_str.to_string() } else { String::new() };
+    crate::prefs::update(|p| p.chroma_json = saved_json);
     let label = if cfg.sync_all {
         cfg.global.effect.clone()
     } else {
@@ -1118,6 +1143,7 @@ pub fn apply_chroma_studio(json_str: &str) -> Result<String, String> {
 }
 
 pub fn stop_chroma_studio() {
+    crate::prefs::update(|p| p.chroma_json.clear());
     if let Some(lock) = CHROMA_CFG.get() {
         match lock.lock() {
             Ok(mut g) => g.active = false,

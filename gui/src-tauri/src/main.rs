@@ -665,8 +665,23 @@ fn spawn_system_tray(app: tauri::AppHandle) {
 }
 
 static INSTANCE_LOCK: std::sync::OnceLock<std::net::TcpListener> = std::sync::OnceLock::new();
+static INSTANCE_MUTEX: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
 
 fn acquire_single_instance() -> bool {
+    #[cfg(windows)]
+    {
+        unsafe extern "system" {
+            fn CreateMutexW(attrs: *const std::ffi::c_void, initial_owner: i32, name: *const u16) -> *mut std::ffi::c_void;
+        }
+        let name: Vec<u16> = "Global\\YourRoomYourControl_SingleInstance_v2\0".encode_utf16().collect();
+        let h = unsafe { CreateMutexW(std::ptr::null(), 1, name.as_ptr()) };
+        if std::io::Error::last_os_error().raw_os_error() == Some(183) {
+            return false;
+        }
+        if !h.is_null() {
+            let _ = INSTANCE_MUTEX.set(h as usize);
+        }
+    }
     match std::net::TcpListener::bind("127.0.0.1:18765") {
         Ok(l) => {
             let _ = INSTANCE_LOCK.set(l);
@@ -719,6 +734,26 @@ fn main() {
             }
             if !p.tv_quality.is_empty() {
                 tv::set_stream_quality(&p.tv_quality);
+            }
+            // auto-take PC RGB priority (stop conflicts + ensure OpenRGB SDK) and resume saved Chroma Studio / color
+            {
+                let saved_chroma = p.chroma_json.clone();
+                let saved_hex = p.pc_rgb_hex.clone();
+                thread::spawn(move || {
+                    pcrgb::auto_priority_silent();
+                    thread::sleep(Duration::from_secs(3));
+                    if !saved_chroma.is_empty() {
+                        let _ = pcrgb::apply_chroma_studio(&saved_chroma);
+                    } else if saved_hex.len() == 7 && saved_hex.starts_with('#') {
+                        if let (Ok(r), Ok(g), Ok(b)) = (
+                            u8::from_str_radix(&saved_hex[1..3], 16),
+                            u8::from_str_radix(&saved_hex[3..5], 16),
+                            u8::from_str_radix(&saved_hex[5..7], 16),
+                        ) {
+                            let _ = pcrgb::set_all_rgb(r, g, b);
+                        }
+                    }
+                });
             }
             if p.tv_auto_launch {
                 let ip = p.tv_ip.clone();
