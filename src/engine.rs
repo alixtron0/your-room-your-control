@@ -74,10 +74,11 @@ impl Sink for LcdSink {
                     }
                 }
                 Output::Frame(jpeg) => {
-                    // stock firmware reloads the slot automatically after upload, no mode bounce needed
                     let frames = vec![jpeg.clone(), jpeg.clone()];
                     dev.upload_animation(&frames, STILL_GIF_ID, STILL_GIF_SLOT, 2000)
                         .map_err(|e| e.to_string())?;
+                    let _ = dev.set_mode(device::MODE_SITUATIONAL);
+                    std::thread::sleep(Duration::from_millis(120));
                     dev.set_mode(device::MODE_MOTION).map_err(|e| e.to_string())?;
                     let _ = dev.set_slideshow(false);
                     dev.show_slot(STILL_GIF_SLOT, TYPE_GIF)
@@ -86,6 +87,8 @@ impl Sink for LcdSink {
                 Output::Animation { frames, total_ms } => {
                     dev.upload_animation(frames, ANIM_GIF_ID, ANIM_GIF_SLOT, *total_ms)
                         .map_err(|e| e.to_string())?;
+                    let _ = dev.set_mode(device::MODE_SITUATIONAL);
+                    std::thread::sleep(Duration::from_millis(120));
                     dev.set_mode(device::MODE_MOTION).map_err(|e| e.to_string())?;
                     let _ = dev.set_slideshow(false);
                     dev.show_slot(ANIM_GIF_SLOT, TYPE_GIF)

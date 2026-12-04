@@ -3,11 +3,14 @@
 use std::error::Error;
 use std::fmt;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use image::ImageFormat;
 
 use crate::config::RenderCfg;
 use crate::device::{HEIGHT, WIDTH};
+
+static RENDER_SEQ: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Debug)]
 pub enum RenderError {
@@ -60,14 +63,14 @@ pub fn render_animation(
     frames: u16,
     total_ms: u16,
 ) -> Result<Vec<Vec<u8>>, RenderError> {
-    let n = frames.clamp(2, 36) as usize;
+    let n = frames.clamp(2, 16) as usize;
     let step_ms = (total_ms as usize / n).max(30);
     let quality = cfg.jpeg_quality.min(54);
     let results: Vec<std::sync::Mutex<Option<Result<Vec<u8>, RenderError>>>> =
         (0..n).map(|_| std::sync::Mutex::new(None)).collect();
 
-    // render in up to 6 parallel browser workers with isolated profiles
-    let workers = 6.min(n);
+    // 3 parallel workers with unique per-frame profiles prevent Chromium SingletonLock exit-0 races
+    let workers = 3.min(n);
     std::thread::scope(|s| {
         for w in 0..workers {
             let results = &results;
@@ -78,7 +81,7 @@ pub fn render_animation(
                     fdata.push(("anim_n".to_string(), n.to_string()));
                     fdata.push(("anim_t".to_string(), format!("{:.4}", i as f64 / n as f64)));
                     let budget = 80 + i * step_ms;
-                    let r = render_frame_opts(template, cfg, &fdata, quality, Some(w), Some(budget));
+                    let r = render_frame_opts(template, cfg, &fdata, quality, Some(budget));
                     *results[i].lock().unwrap() = Some(r);
                 }
             });
@@ -99,7 +102,7 @@ pub fn render_with(
     cfg: &RenderCfg,
     data: &[(String, String)],
 ) -> Result<Vec<u8>, RenderError> {
-    render_frame_opts(template, cfg, data, cfg.jpeg_quality, None, None)
+    render_frame_opts(template, cfg, data, cfg.jpeg_quality, None)
 }
 
 fn render_frame_opts(
@@ -107,80 +110,107 @@ fn render_frame_opts(
     cfg: &RenderCfg,
     data: &[(String, String)],
     quality: u8,
-    worker: Option<usize>,
     virtual_ms: Option<usize>,
 ) -> Result<Vec<u8>, RenderError> {
-    let suffix = worker.map(|w| format!("_{w}")).unwrap_or_default();
-    let page_path = match std::fs::read(template) {
-        Err(_) => PathBuf::from(template),
+    let pid = std::process::id();
+    let seq = RENDER_SEQ.fetch_add(1, Ordering::Relaxed);
+    let tag = format!("{pid}_{seq}");
+
+    let (page_path, created_temp_html) = match std::fs::read(template) {
+        Err(_) => (PathBuf::from(template), false),
         Ok(bytes) => {
             let mut text = String::from_utf8_lossy(&bytes).to_string();
             for (key, value) in data {
                 text = text.replace(&format!("{{{{{}}}}}", key), value);
             }
-            // write next to the template so relative assets in it still resolve
+            // write next to the template so relative assets in it still resolve; fall back to temp_dir if read-only
             let parent = Path::new(template).parent().unwrap_or(Path::new("."));
-            let filled = parent.join(format!(".roomctl_frame{suffix}.html"));
-            if std::fs::write(&filled, text).is_err() {
-                return Err(RenderError::Image("cannot write the filled template".to_string()));
+            let filled = parent.join(format!(".roomctl_f_{tag}.html"));
+            if std::fs::write(&filled, &text).is_ok() {
+                (filled, true)
+            } else {
+                let fallback = std::env::temp_dir().join(format!("roomctl_f_{tag}.html"));
+                std::fs::write(&fallback, &text)
+                    .map_err(|_| RenderError::Image("cannot write the filled template".to_string()))?;
+                (fallback, true)
             }
-            filled
         }
     };
 
-    let abs_page = std::fs::canonicalize(&page_path).unwrap_or(page_path);
+    let abs_page = std::fs::canonicalize(&page_path).unwrap_or_else(|_| page_path.clone());
     let abs_str = abs_page.display().to_string();
     let clean_page = strip_win_prefix(&abs_str);
     let url = format!("file:///{}", clean_page.replace('\\', "/"));
 
-    let out = std::env::temp_dir().join(format!("roomctl_frame{suffix}.png"));
-    // remove any previous frame so a failed render can never silently recycle stale pixels
-    let _ = std::fs::remove_file(&out);
+    let browsers = resolve_browsers(&cfg.chrome);
+    let mut last_err = RenderError::NoOutput("no browser found".to_string());
+    let mut png_bytes: Option<Vec<u8>> = None;
 
-    let profile = std::env::temp_dir().join(format!("roomctl_browser_profile{suffix}"));
-    let size = format!("--window-size={WIDTH},{HEIGHT}");
-    let shot = format!("--screenshot={}", out.display());
-    let user_dir = format!("--user-data-dir={}", profile.display());
+    for attempt in 0..2 {
+        let browser = &browsers[attempt.min(browsers.len() - 1)];
+        let run_tag = format!("{tag}_{attempt}");
+        let out = std::env::temp_dir().join(format!("roomctl_shot_{run_tag}.png"));
+        let profile = std::env::temp_dir().join(format!("roomctl_prof_{run_tag}"));
+        let _ = std::fs::remove_file(&out);
 
-    let browser = resolve_browser(&cfg.chrome);
-    let mut cmd = std::process::Command::new(&browser);
-    cmd.args([
-        "--headless=new",
-        "--no-sandbox",
-        "--disable-gpu",
-        "--no-first-run",
-        "--no-default-browser-check",
-        "--hide-scrollbars",
-        &user_dir,
-        &size,
-        &shot,
-    ]);
-    if let Some(ms) = virtual_ms {
-        cmd.arg(format!("--virtual-time-budget={ms}"));
-    }
-    cmd.arg(&url);
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        cmd.creation_flags(0x0800_0000);
-    }
+        let size = format!("--window-size={WIDTH},{HEIGHT}");
+        let shot = format!("--screenshot={}", out.display());
+        let user_dir = format!("--user-data-dir={}", profile.display());
 
-    let run = cmd
-        .output()
-        .map_err(|e| RenderError::Chrome(format!("{browser}: {e}")))?;
-
-    let png = match std::fs::read(&out) {
-        Ok(p) if !p.is_empty() => p,
-        _ => {
-            let err = String::from_utf8_lossy(&run.stderr).trim().to_string();
-            return Err(RenderError::NoOutput(if err.is_empty() {
-                format!("browser exited with {}", run.status)
-            } else {
-                err
-            }));
+        let mut cmd = std::process::Command::new(browser);
+        cmd.args([
+            "--headless=new",
+            "--no-sandbox",
+            "--disable-gpu",
+            "--disable-dev-shm-usage",
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--hide-scrollbars",
+            &user_dir,
+            &size,
+            &shot,
+        ]);
+        if let Some(ms) = virtual_ms {
+            cmd.arg(format!("--virtual-time-budget={ms}"));
         }
-    };
+        cmd.arg(&url);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000);
+        }
 
+        match cmd.output() {
+            Err(e) => {
+                last_err = RenderError::Chrome(format!("{browser}: {e}"));
+            }
+            Ok(run) => {
+                if let Ok(p) = std::fs::read(&out) {
+                    if !p.is_empty() {
+                        let _ = std::fs::remove_file(&out);
+                        let _ = std::fs::remove_dir_all(&profile);
+                        png_bytes = Some(p);
+                        break;
+                    }
+                }
+                let err = String::from_utf8_lossy(&run.stderr).trim().to_string();
+                last_err = RenderError::NoOutput(if err.is_empty() {
+                    format!("browser exited with {}", run.status)
+                } else {
+                    err
+                });
+            }
+        }
+        let _ = std::fs::remove_file(&out);
+        let _ = std::fs::remove_dir_all(&profile);
+        std::thread::sleep(std::time::Duration::from_millis(120));
+    }
+
+    if created_temp_html {
+        let _ = std::fs::remove_file(&page_path);
+    }
+
+    let png = png_bytes.ok_or(last_err)?;
     let img = image::load_from_memory_with_format(&png, ImageFormat::Png)
         .map_err(|e| RenderError::Image(e.to_string()))?;
     encode_jpeg_420(&img, quality).map_err(RenderError::Image)
@@ -201,22 +231,24 @@ fn strip_win_prefix(s: &str) -> &str {
     s.strip_prefix(r"\\?\").unwrap_or(s)
 }
 
-fn resolve_browser(configured: &str) -> String {
-    if Path::new(configured).exists() {
-        return configured.to_string();
-    }
+fn resolve_browsers(configured: &str) -> Vec<String> {
+    let mut out = Vec::new();
     let candidates = [
+        configured,
         r"C:\Program Files\Google\Chrome\Application\chrome.exe",
         r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
         r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
         r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
     ];
     for c in candidates {
-        if Path::new(c).exists() {
-            return c.to_string();
+        if !c.is_empty() && Path::new(c).exists() && !out.iter().any(|x| x == c) {
+            out.push(c.to_string());
         }
     }
-    configured.to_string()
+    if out.is_empty() {
+        out.push(configured.to_string());
+    }
+    out
 }
 
 #[cfg(test)]
