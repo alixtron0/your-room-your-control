@@ -1,0 +1,71 @@
+<!-- roomctl:anim frames=24 ms=1000 -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 480px; height: 640px; overflow: hidden; background: #120812; color: #f7eef7; font-family: 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  .wrap { height: 100%; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .hdr { display: flex; justify-content: space-between; font: 700 15px Consolas, monospace; color: #ff7a59; letter-spacing: 0.14em; }
+  .combo { text-align: center; }
+  .cn { font: 700 96px/1 Consolas, monospace; color: #ffd23f; text-shadow: 0 0 24px rgba(255, 210, 63, 0.5); }
+  .cl { font: 700 22px Consolas, monospace; color: #ff7a59; margin-top: 6px; letter-spacing: 3px; }
+  canvas { width: 432px; height: 200px; border-radius: 14px; background: rgba(22, 10, 22, 0.9); border: 1px solid rgba(255, 122, 89, 0.3); }
+  .meter { height: 14px; background: #261226; border: 1px solid rgba(255, 122, 89, 0.35); border-radius: 7px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: linear-gradient(90deg, #ff7a59, #ffd23f); }
+  .row { display: flex; gap: 12px; }
+  .box { flex: 1; background: rgba(22, 10, 22, 0.88); border: 1px solid rgba(255, 122, 89, 0.25); border-radius: 12px; padding: 14px; text-align: center; }
+  .k { font: 700 12px Consolas, monospace; color: #a08080; letter-spacing: 2px; }
+  .v { font: 700 28px Consolas, monospace; color: #ffd23f; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr"><span>COMBO METER</span><span id="clk">--:--</span></div>
+  <div class="combo">
+    <div class="cn" id="cn">x0</div>
+    <div class="cl">combo</div>
+  </div>
+  <canvas id="cv" width="432" height="200"></canvas>
+  <div class="meter"><i id="fill" style="width:{{cpu_load}}%"></i></div>
+  <div class="row">
+    <div class="box"><div class="k">GPU</div><div class="v">{{gpu_temp}}°</div></div>
+    <div class="box"><div class="k">RAM</div><div class="v" style="color:#ff7a59">{{ram_pct}}%</div></div>
+    <div class="box"><div class="k">CPU</div><div class="v">{{cpu_temp}}°</div></div>
+  </div>
+</div>
+<script>
+const d = new Date();
+document.getElementById('clk').textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+const t = Number('{{anim_t}}') || 0;
+const cl = Math.max(1, Math.min(100, Number('{{cpu_load}}') || 40));
+const cn = document.getElementById('cn');
+cn.textContent = 'x' + cl;
+const hot = cl >= 90;
+cn.style.color = hot ? '#ff4d4d' : '#ffd23f';
+
+const ctx = document.getElementById('cv').getContext('2d');
+ctx.fillStyle = 'rgba(22, 10, 22, 0.9)';
+ctx.fillRect(0, 0, 432, 200);
+
+// hit spark that pops once per frame cycle
+const hit = Math.abs(Math.sin(t * Math.PI * 2));
+const sx = 216, sy = 100;
+ctx.strokeStyle = hot ? 'rgba(255, 77, 77, 0.9)' : 'rgba(255, 210, 63, 0.9)';
+ctx.lineWidth = 2 + hit * 3;
+for (let i = 0; i < 12; i++) {
+  const a = i * Math.PI / 6 + t * Math.PI * 2;
+  const r1 = 18 + hit * 12, r2 = 46 + hit * 40;
+  ctx.beginPath();
+  ctx.moveTo(sx + Math.cos(a) * r1, sy + Math.sin(a) * r1);
+  ctx.lineTo(sx + Math.cos(a) * r2, sy + Math.sin(a) * r2);
+  ctx.stroke();
+}
+if (hit > 0.92) {
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.fillRect(0, 0, 432, 200);
+}
+</script>
+</body>
+</html>

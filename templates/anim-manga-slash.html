@@ -1,0 +1,73 @@
+<!-- roomctl:anim frames=24 ms=1000 -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 480px; height: 640px; overflow: hidden; background: #0b0b0d; color: #f5f2ec; font-family: 'Segoe UI', system-ui, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 480px; height: 640px; }
+  .hud { position: relative; z-index: 2; height: 100%; padding: 34px 32px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tag { font: 700 16px Consolas, monospace; color: #cfc7b8; letter-spacing: 3px; }
+  .big { font: 700 110px/1 Consolas, monospace; color: #ffffff; text-shadow: 0 4px 0 #1b1b20, 0 0 30px rgba(255, 255, 255, 0.35); text-align: center; }
+  .sub { font: 700 24px Consolas, monospace; color: #e8dfce; text-align: center; margin-top: 10px; letter-spacing: 2px; }
+  .row { display: flex; gap: 12px; }
+  .box { flex: 1; background: rgba(14, 14, 17, 0.86); border: 2px solid #2a2a31; border-radius: 10px; padding: 14px; text-align: center; }
+  .k { font: 700 12px Consolas, monospace; color: #8a8378; letter-spacing: 2px; }
+  .v { font: 700 30px Consolas, monospace; color: #fff; margin-top: 4px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="480" height="640"></canvas>
+<div class="hud">
+  <div class="tag">MANGA SLASH</div>
+  <div>
+    <div class="big" id="big">{{cpu_temp}}°</div>
+    <div class="sub">cpu {{cpu_load}}%</div>
+  </div>
+  <div class="row">
+    <div class="box"><div class="k">GPU</div><div class="v">{{gpu_temp}}°</div></div>
+    <div class="box"><div class="k">GPU LOAD</div><div class="v">{{gpu_load}}%</div></div>
+    <div class="box"><div class="k">RAM</div><div class="v">{{ram_pct}}%</div></div>
+  </div>
+</div>
+<script>
+const t = Number('{{anim_t}}') || 0;
+const load = Math.max(10, Math.min(100, Number('{{cpu_load}}') || 40));
+const ctx = document.getElementById('c').getContext('2d');
+ctx.fillStyle = '#0b0b0d';
+ctx.fillRect(0, 0, 480, 640);
+
+// radial speed lines from center, swept by frame phase
+const cx = 240, cy = 320, inner = 130;
+ctx.strokeStyle = 'rgba(245, 242, 236, 0.55)';
+for (let i = 0; i < 40; i++) {
+  const a = i * Math.PI / 20 + t * Math.PI / 20;
+  const w = 1 + (i % 3);
+  ctx.lineWidth = w;
+  const len = 300 + (i % 5) * 40;
+  ctx.beginPath();
+  ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
+  ctx.lineTo(cx + Math.cos(a) * (inner + len), cy + Math.sin(a) * (inner + len));
+  ctx.stroke();
+}
+
+// the slash
+ctx.save();
+ctx.translate(cx, cy);
+ctx.rotate(-0.6 + Math.sin(t * Math.PI * 2) * 0.05);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(-260, 130, 520, 12);
+ctx.fillRect(-260, 146, 520, 4);
+ctx.restore();
+
+// critical glow when hot
+const temp = Number('{{cpu_temp}}') || 55;
+if (temp >= 82) {
+  const glow = 0.25 + 0.35 * Math.abs(Math.sin(t * Math.PI * 2));
+  ctx.fillStyle = `rgba(255, 82, 68, ${glow})`;
+  ctx.fillRect(0, 0, 480, 640);
+}
+</script>
+</body>
+</html>
