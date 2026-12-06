@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 use image::AnimationDecoder;
 
@@ -39,6 +39,28 @@ const LIVE_GIF_SLOT: u8 = 0;
 
 pub fn live_slots() -> Vec<u8> {
     vec![LIVE_GIF_SLOT]
+}
+
+// key of the numbers a live template renders. it must move when any displayed
+// number moves, else the panel sits on the frame from stream start. the gap only
+// caps flash rewrites so the rtos heap never fragments
+pub const MIN_FLASH_GAP_MS: u64 = 5000;
+
+pub fn display_key(name: &str, snap: &sensors::Snapshot, minute: u64) -> String {
+    format!(
+        "{}|{}|{}|{}|{}|{}|{}",
+        name,
+        minute,
+        snap.cpu_temp.map(|t| t.round() as i32).unwrap_or(-1),
+        snap.cpu_load.round() as i32,
+        snap.gpu_temp.unwrap_or(0),
+        snap.gpu_load.unwrap_or(0),
+        snap.ram_used / (512 * 1024 * 1024)
+    )
+}
+
+pub fn resend_due(key: &str, last_key: &str, gap_ms: u64) -> bool {
+    key != last_key && (last_key.is_empty() || gap_ms >= MIN_FLASH_GAP_MS)
 }
 
 fn slot_gif_id(slot: u8) -> String {
@@ -515,6 +537,7 @@ impl Engine {
     pub fn run(&self) {
         let mut last_shown: Option<(PathBuf, SystemTime)> = None;
         let mut last_data_key = String::new();
+        let mut last_upload = Instant::now();
         let mut active_dash: Option<u8> = None;
 
         loop {
@@ -596,33 +619,30 @@ impl Engine {
                     .duration_since(SystemTime::UNIX_EPOCH)
                     .map(|d| d.as_secs() / 60)
                     .unwrap_or(0);
-                // throttle flash re-uploads on stock firmware so the cooler RTOS heap never fragments
                 let data_key = if is_anim_tpl {
                     let has_live_tokens = std::fs::read_to_string(&scene.path)
                         .map(|s| s.contains("{{cpu_") || s.contains("{{gpu_") || s.contains("{{ram_") || s.contains("{{ag_"))
                         .unwrap_or(false);
                     if has_live_tokens {
-                        format!("{}|q{}", scene.name, minute / 15)
+                        format!("{}|{}", scene.name, minute)
                     } else {
                         format!("{}|static_ram_loop", scene.name)
                     }
                 } else {
-                    format!(
-                        "{}|m{}|c{}|g{}|r{}",
-                        scene.name,
-                        minute / 3,
-                        snap.cpu_temp.map(|t| (t.round() as i32) / 3).unwrap_or(-1),
-                        snap.gpu_temp.unwrap_or(0) / 3,
-                        snap.ram_used / (1024 * 1024 * 1024)
-                    )
+                    display_key(&scene.name, &snap, minute)
                 };
-                if data_key == last_data_key {
+                // key follows the displayed numbers so the values keep moving,
+                // the gate only caps flash rewrites for the rtos heap
+                if resend_due(&data_key, &last_data_key, last_upload.elapsed().as_millis() as u64) {
+                    last_data_key = data_key;
+                    last_upload = Instant::now();
+                } else {
                     self.wait_tick(self.tick());
                     continue;
                 }
-                last_data_key = data_key;
             } else {
                 last_data_key.clear();
+                last_upload = Instant::now();
             }
             let out = match build_output(&scene, &self.cfg, &snap) {
                 Err(e) => {
