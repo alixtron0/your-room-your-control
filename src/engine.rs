@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
-use std::time::{Duration, Instant, SystemTime};
+use std::time::{Duration, SystemTime};
 
 use image::AnimationDecoder;
 
@@ -41,26 +41,28 @@ pub fn live_slots() -> Vec<u8> {
     vec![LIVE_GIF_SLOT]
 }
 
-// key of the numbers a live template renders. it must move when any displayed
-// number moves, else the panel sits on the frame from stream start. the gap only
-// caps flash rewrites so the rtos heap never fragments
-pub const MIN_FLASH_GAP_MS: u64 = 5000;
-
-pub fn display_key(name: &str, snap: &sensors::Snapshot, minute: u64) -> String {
-    format!(
-        "{}|{}|{}|{}|{}|{}|{}",
-        name,
-        minute,
-        snap.cpu_temp.map(|t| t.round() as i32).unwrap_or(-1),
-        snap.cpu_load.round() as i32,
-        snap.gpu_temp.unwrap_or(0),
-        snap.gpu_load.unwrap_or(0),
-        snap.ram_used / (512 * 1024 * 1024)
-    )
+// the panel shows fed ram values every tick like the official templates do, so a
+// flash rewrite is only needed once per minute; fast rewrites are what locked the heap
+#[derive(PartialEq, Debug)]
+pub enum DataAction {
+    Render,
+    Feed,
 }
 
-pub fn resend_due(key: &str, last_key: &str, gap_ms: u64) -> bool {
-    key != last_key && (last_key.is_empty() || gap_ms >= MIN_FLASH_GAP_MS)
+pub fn data_key(name: &str, minute: u64, has_live_tokens: bool) -> String {
+    if has_live_tokens {
+        format!("{name}|{minute}")
+    } else {
+        format!("{name}|static_ram_loop")
+    }
+}
+
+pub fn data_action(name: &str, minute: u64, last_key: &str, has_live_tokens: bool) -> DataAction {
+    if data_key(name, minute, has_live_tokens) != last_key {
+        DataAction::Render
+    } else {
+        DataAction::Feed
+    }
 }
 
 fn slot_gif_id(slot: u8) -> String {
@@ -537,7 +539,6 @@ impl Engine {
     pub fn run(&self) {
         let mut last_shown: Option<(PathBuf, SystemTime)> = None;
         let mut last_data_key = String::new();
-        let mut last_upload = Instant::now();
         let mut active_dash: Option<u8> = None;
 
         loop {
@@ -599,9 +600,6 @@ impl Engine {
                 .and_then(|m| m.modified())
                 .unwrap_or(SystemTime::UNIX_EPOCH);
 
-            let is_anim_tpl = scene.kind == KIND_DATA
-                && render::anim_spec(&scene.path.display().to_string()).is_some();
-
             // static image/gif already displayed on the panel and unchanged: idle until scene changes
             if scene.kind != KIND_DATA
                 && !woke
@@ -619,30 +617,23 @@ impl Engine {
                     .duration_since(SystemTime::UNIX_EPOCH)
                     .map(|d| d.as_secs() / 60)
                     .unwrap_or(0);
-                let data_key = if is_anim_tpl {
-                    let has_live_tokens = std::fs::read_to_string(&scene.path)
-                        .map(|s| s.contains("{{cpu_") || s.contains("{{gpu_") || s.contains("{{ram_") || s.contains("{{ag_"))
-                        .unwrap_or(false);
-                    if has_live_tokens {
-                        format!("{}|{}", scene.name, minute)
-                    } else {
-                        format!("{}|static_ram_loop", scene.name)
+                let has_live_tokens = std::fs::read_to_string(&scene.path)
+                    .map(|s| s.contains("{{cpu_") || s.contains("{{gpu_") || s.contains("{{ram_") || s.contains("{{ag_"))
+                    .unwrap_or(false);
+                match data_action(&scene.name, minute, &last_data_key, has_live_tokens) {
+                    DataAction::Render => {
+                        last_data_key = data_key(&scene.name, minute, has_live_tokens);
                     }
-                } else {
-                    display_key(&scene.name, &snap, minute)
-                };
-                // key follows the displayed numbers so the values keep moving,
-                // the gate only caps flash rewrites for the rtos heap
-                if resend_due(&data_key, &last_data_key, last_upload.elapsed().as_millis() as u64) {
-                    last_data_key = data_key;
-                    last_upload = Instant::now();
-                } else {
-                    self.wait_tick(self.tick());
-                    continue;
+                    DataAction::Feed => {
+                        // numbers stay live from the ram dashboard between rewrites,
+                        // as the official templates do: no flash write, no loading screen
+                        let _ = device::with(|dev| sensors::feed(dev, &snap));
+                        self.wait_tick(self.tick());
+                        continue;
+                    }
                 }
             } else {
                 last_data_key.clear();
-                last_upload = Instant::now();
             }
             let out = match build_output(&scene, &self.cfg, &snap) {
                 Err(e) => {

@@ -1,33 +1,36 @@
-// live numbers on the lcd must keep moving with the sensors; 694812d quantized
-// data_key into buckets and froze the panel on the frame from stream start
+// live numbers come from the ram dashboard every tick like the official templates do,
+// so the flash rewrite is once per minute only and no update shows a loading screen
 
-use roomctl::{engine, sensors};
-
-fn snap(load: f32) -> sensors::Snapshot {
-    sensors::Snapshot {
-        cpu_load: load,
-        gpu_temp: Some(60),
-        gpu_load: Some(30),
-        ram_used: 4,
-        ..Default::default()
-    }
-}
+use roomctl::engine;
 
 #[test]
-fn key_moves_when_displayed_numbers_move() {
-    let a = snap(41.0);
-    let b = snap(43.0);
-    assert_ne!(
-        engine::display_key("scene", &a, 5),
-        engine::display_key("scene", &b, 5),
-        "two load readings must be two keys, not one bucket"
+fn same_minute_feeds_ram_instead_of_rewriting_flash() {
+    assert_eq!(
+        engine::data_action("scene", 5, "scene|5", true),
+        engine::DataAction::Feed,
+        "mid-tick value moves must not trigger a flash rewrite, only a ram feed"
     );
 }
 
 #[test]
-fn flash_rewrites_stay_gated_for_the_heap() {
-    assert!(engine::resend_due("k1", "", 0), "first send is never gated");
-    assert!(engine::resend_due("k1", "k0", engine::MIN_FLASH_GAP_MS));
-    assert!(!engine::resend_due("k1", "k1", engine::MIN_FLASH_GAP_MS + 1000), "unchanged key: no rewrite");
-    assert!(!engine::resend_due("k1", "k0", engine::MIN_FLASH_GAP_MS - 1), "gap not passed");
+fn new_minute_rewrites_the_image_once() {
+    assert_eq!(
+        engine::data_action("scene", 5, "scene|4", true),
+        engine::DataAction::Render,
+        "live templates refresh once per minute, as the original design"
+    );
+}
+
+#[test]
+fn templates_without_live_tokens_never_re_render() {
+    assert_eq!(
+        engine::data_action("scene", 5, "", false),
+        engine::DataAction::Render,
+        "first frame once, then the loop runs from ram"
+    );
+    assert_eq!(
+        engine::data_action("scene", 5, "scene|static_ram_loop", false),
+        engine::DataAction::Feed,
+        "pure templates loop in ram with zero reload"
+    );
 }
