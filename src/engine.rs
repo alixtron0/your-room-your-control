@@ -8,7 +8,7 @@ use std::time::{Duration, SystemTime};
 use image::AnimationDecoder;
 
 use crate::config::Config;
-use crate::device::{self, MAX_STILLS, TYPE_GIF, WIDTH, HEIGHT};
+use crate::device::{self, MAX_STILLS, WIDTH, HEIGHT};
 use crate::{conflict, lights, monitor, render, sensors, session};
 
 pub const KIND_DATA: &str = "data";
@@ -32,14 +32,22 @@ pub trait Sink: Send + Sync {
     fn send(&self, id: &str, out: &Output, slot: u8, snap: &sensors::Snapshot) -> Result<(), String>;
 }
 
-// single reusable GIF slot 0: delete_all() once on startup guarantees slot 0 is always valid and never overflows flash
-const LIVE_GIF_ID: &str = "b100c710000000000000000000000001";
+// stock firmware keeps one active image entry, so the stream writes slot 0 only;
+// every upload erases the flash index first (done inside device::upload) so stale
+// entries never build up and the panel never falls back to the white placeholder
 const LIVE_GIF_SLOT: u8 = 0;
+
+pub fn live_slots() -> Vec<u8> {
+    vec![LIVE_GIF_SLOT]
+}
+
+fn slot_gif_id(slot: u8) -> String {
+    format!("b100c7100000000000000000000000{:02x}", slot + 1)
+}
 
 // first device is the lcd; tv and signalrgb take the same trait later
 pub struct LcdSink {
     patched: Mutex<Option<u8>>,
-    flash_ready: AtomicBool,
 }
 
 impl Sink for LcdSink {
@@ -47,7 +55,7 @@ impl Sink for LcdSink {
         "lcd"
     }
 
-    fn send(&self, _id: &str, out: &Output, _slot: u8, snap: &sensors::Snapshot) -> Result<(), String> {
+    fn send(&self, id: &str, out: &Output, slot: u8, snap: &sensors::Snapshot) -> Result<(), String> {
         let inner = device::with(|dev| {
             let mut v = match self.patched.lock() {
                 Ok(g) => *g,
@@ -72,33 +80,10 @@ impl Sink for LcdSink {
                         return Err(format!("direct draw status {status:#04x}"));
                     }
                 }
-                Output::Frame(jpeg) => {
-                    if !self.flash_ready.swap(true, Ordering::Relaxed) {
-                        let _ = dev.delete_all();
-                    }
-                    let frames = vec![jpeg.clone(), jpeg.clone()];
-                    dev.upload_animation(&frames, LIVE_GIF_ID, LIVE_GIF_SLOT, 2000)
-                        .map_err(|e| e.to_string())?;
-                    let _ = dev.set_mode(device::MODE_SITUATIONAL);
-                    std::thread::sleep(Duration::from_millis(120));
-                    dev.set_mode(device::MODE_MOTION).map_err(|e| e.to_string())?;
-                    let _ = dev.set_slideshow(false);
-                    dev.show_slot(LIVE_GIF_SLOT, TYPE_GIF)
-                        .map_err(|e| e.to_string())?;
-                }
-                Output::Animation { frames, total_ms } => {
-                    if !self.flash_ready.swap(true, Ordering::Relaxed) {
-                        let _ = dev.delete_all();
-                    }
-                    dev.upload_animation(frames, LIVE_GIF_ID, LIVE_GIF_SLOT, *total_ms)
-                        .map_err(|e| e.to_string())?;
-                    let _ = dev.set_mode(device::MODE_SITUATIONAL);
-                    std::thread::sleep(Duration::from_millis(120));
-                    dev.set_mode(device::MODE_MOTION).map_err(|e| e.to_string())?;
-                    let _ = dev.set_slideshow(false);
-                    dev.show_slot(LIVE_GIF_SLOT, TYPE_GIF)
-                        .map_err(|e| e.to_string())?;
-                }
+                Output::Frame(jpeg) => dev.upload(jpeg, id, slot).map_err(|e| e.to_string())?,
+                Output::Animation { frames, total_ms } => dev
+                    .upload_animation(frames, &slot_gif_id(slot), slot, *total_ms)
+                    .map_err(|e| e.to_string())?,
             }
             // feed so the firmware dashboard shows live values too
             let _ = sensors::feed(dev, snap);
@@ -139,10 +124,7 @@ impl Engine {
         let monitor = monitor::Monitor::new(&cfg);
         Engine {
             cfg,
-            sink: Box::new(LcdSink {
-                patched: Mutex::new(None),
-                flash_ready: AtomicBool::new(false),
-            }),
+            sink: Box::new(LcdSink { patched: Mutex::new(None) }),
             monitor: Mutex::new(monitor),
             monitor_cache: Mutex::new(String::new()),
             scenes: Mutex::new(scenes),
@@ -427,10 +409,10 @@ impl Engine {
         }
     }
 
-    fn mark_slot(&self, slot: u8, scene: &str) {
+    fn mark_slot(&self, slot: usize, scene: &str) {
         match self.slots.lock() {
-            Ok(mut g) => g[slot as usize] = Some(scene.to_string()),
-            Err(e) => e.into_inner()[slot as usize] = Some(scene.to_string()),
+            Ok(mut g) => g[slot] = Some(scene.to_string()),
+            Err(e) => e.into_inner()[slot] = Some(scene.to_string()),
         }
     }
 
@@ -661,11 +643,12 @@ impl Engine {
                 Ok(()) => {
                     last_shown = Some((scene.path.clone(), stamp));
                     self.set_status(&format!(
-                        "streaming {} on {}, slot {slot}",
+                        "streaming {} on {}, slot {}",
                         scene.name,
-                        self.sink.name()
+                        self.sink.name(),
+                        slot
                     ));
-                    self.mark_slot(slot, &scene.name);
+                    self.mark_slot(slot as usize, &scene.name);
                 }
                 Err(e) => {
                     last_shown = None;

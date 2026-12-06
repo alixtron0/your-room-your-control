@@ -105,12 +105,7 @@ fn diag() {
                         let frames = render::render_animation(tpl, &cfg.render, &data, fn_, ms).expect("render anim");
                         println!("uploading {} frames to slot 0...", frames.len());
                         let u = d2.upload_animation(&frames, "b100c710000000000000000000000001", 0, ms);
-                        let _ = d2.set_mode(device::MODE_SITUATIONAL);
-                        std::thread::sleep(Duration::from_millis(120));
-                        let m = d2.set_mode(device::MODE_MOTION);
-                        let _ = d2.set_slideshow(false);
-                        let s = d2.show_slot(0, device::TYPE_GIF);
-                        println!("after reboot: upload={u:?} mode={m:?} show={s:?}");
+                        println!("after reboot: upload={u:?}");
                     }
                     d2.close();
                     return;
@@ -132,10 +127,43 @@ fn diag() {
         dev.close();
         return;
     }
+    if sub == "probe-slots" {
+        let _ = dev.set_mode(device::MODE_MOTION);
+        let _ = dev.set_slideshow(false);
+        for (label, ft) in [("JPG", device::TYPE_JPG), ("GIF", device::TYPE_GIF)] {
+            for idx in 0..9u8 {
+                let sh = dev.send(device::CMD_SHOW_SLOT, &[ft, idx]);
+                std::thread::sleep(Duration::from_millis(80));
+                let st = dev.state();
+                println!(
+                    "{label} slot {idx}: show={:?} state={:?}",
+                    sh.map(|b| device::hex(&b[..4])),
+                    st.map(|b| device::hex(&b[..8]))
+                );
+            }
+        }
+        dev.close();
+        return;
+    }
+    if sub == "deepcool-jpg" {
+        let path = r"C:\Users\TS\AppData\Roaming\DeepCool\Pictures\00710060343832325031364C\jpg\b4254798e521494ab189dfa704608dde\cropped.jpg";
+        let jpeg = std::fs::read(path).expect("read cropped.jpg");
+        println!("cropped.jpg: {} bytes", jpeg.len());
+        let u1 = dev.upload(&jpeg, "d00112233445566778899aabbccdde01", 0);
+        let u2 = dev.upload(&jpeg, "d00112233445566778899aabbccdde02", 1);
+        println!("upload #1={u1:?} #2={u2:?}");
+        let _ = dev.set_mode(device::MODE_MOTION);
+        let _ = dev.show_slot(1, device::TYPE_JPG);
+        std::thread::sleep(Duration::from_millis(200));
+        let st1 = dev.state();
+        let _ = dev.show_slot(0, device::TYPE_JPG);
+        std::thread::sleep(Duration::from_millis(200));
+        let st0 = dev.state();
+        println!("state after slot 1: {:?} | slot 0: {:?}", st1.map(|b| device::hex(&b[..8])), st0.map(|b| device::hex(&b[..8])));
+        dev.close();
+        return;
+    }
     if sub == "reset-jpg" {
-        let del = dev.send(device::CMD_DELETE_ALL, b"");
-        println!("delete_all: {:?}", del.map(|b| device::hex(&b[..6])));
-        std::thread::sleep(Duration::from_millis(600));
         let cfg = config::Config::load();
         let data = engine::data_map(&sensors::snapshot(), session::latest());
         let jpeg = render::render_with("templates/antigravity.html", &cfg.render, &data).expect("render");
@@ -178,17 +206,10 @@ fn show(args: &[String]) {
                 return;
             }
         };
-        let del = dev.delete_all();
-        println!("delete_all: {del:?}");
         if let Err(e) = dev.upload_animation(&frames, "b100c710000000000000000000000001", slot, total_ms) {
             println!("upload_animation: {e}");
         } else {
-            let _ = dev.set_mode(device::MODE_SITUATIONAL);
-            std::thread::sleep(Duration::from_millis(120));
-            let m = dev.set_mode(device::MODE_MOTION);
-            let _ = dev.set_slideshow(false);
-            let s = dev.show_slot(slot, device::TYPE_GIF);
-            println!("show_slot(gif, {slot}): mode={m:?} show={s:?}");
+            println!("uploaded gif to slot {slot}");
         }
         dev.close();
         return;

@@ -138,6 +138,21 @@ fn upload_header(
     h
 }
 
+// header plus payload in one buffer. as separate bulk writes, libusb pads every
+// full 64-byte transfer with a zero-length packet, which desyncs the firmware
+// byte framing; the genuine client always sends them as one combined transfer
+pub fn upload_packet(id: &str, data: &[u8], ftype: u8, frames: u16, duration_ms: u16, index: u16) -> Vec<u8> {
+    let mut p = upload_header(id, data, ftype, frames, duration_ms, index);
+    p.extend_from_slice(data);
+    p
+}
+
+pub fn finish_marker() -> Vec<u8> {
+    let mut m = b"dcldfinish".to_vec();
+    m.resize(64, 0);
+    m
+}
+
 fn is_jpeg(data: &[u8]) -> bool {
     data.len() >= 2 && data[0] == 0xFF && data[1] == 0xD8
 }
@@ -308,6 +323,9 @@ impl Mystique {
     }
 
     // store one 480x640 jpeg in flash under a 32 char id, then show it
+    // erase runs before every upload: without it the firmware keeps the stale
+    // flash index and later uploads silently no-op, which is how the panel was
+    // stuck on white text-only screens after hours of streaming
     pub fn upload(&self, jpeg: &[u8], id: &str, slot: u8) -> Result<(), DeviceError> {
         if !is_jpeg(jpeg) {
             return Err(DeviceError::BadReply("not a jpeg".into()));
@@ -315,18 +333,12 @@ impl Mystique {
         if slot as usize >= MAX_STILLS {
             return Err(DeviceError::BadReply(format!("slot {slot} is over {MAX_STILLS}")));
         }
-        let header = upload_header(id, jpeg, FILE_JPG, 0, 0, 0);
+        self.delete_all()?;
         self.send(CMD_START_DOWNLOAD, b"")?;
-        self.write(OUT1, &header)?;
-        self.write_data(jpeg)?;
+        self.write(OUT1, &upload_packet(id, jpeg, FILE_JPG, 0, 0, 0))?;
         self.finish()?;
         std::thread::sleep(Duration::from_secs(1));
-        // bounce mode so stock firmware reloads the overwritten slot even when already selected
-        let _ = self.set_mode(MODE_SITUATIONAL);
-        std::thread::sleep(Duration::from_millis(150));
-        self.set_mode(MODE_MOTION)?;
-        let _ = self.set_slideshow(false);
-        self.show_slot(slot, TYPE_JPG)
+        self.activate(slot, TYPE_JPG)
     }
 
     // an animation is a sequence of jpegs with frame fields in each header; the panel loops it
@@ -348,36 +360,33 @@ impl Mystique {
                 return Err(DeviceError::BadReply("frame is not a jpeg".into()));
             }
         }
-        let headers: Vec<Vec<u8>> = frames
+        let packets: Vec<Vec<u8>> = frames
             .iter()
             .enumerate()
-            .map(|(i, jpeg)| upload_header(id, jpeg, FILE_GIF, frames.len() as u16, total_ms, i as u16))
+            .map(|(i, jpeg)| upload_packet(id, jpeg, FILE_GIF, frames.len() as u16, total_ms, i as u16))
             .collect();
+        self.delete_all()?;
         self.send(CMD_START_DOWNLOAD, b"")?;
-        for (h, jpeg) in headers.iter().zip(frames) {
-            self.write(OUT1, h)?;
-            self.write_data(jpeg)?;
+        for p in &packets {
+            self.write(OUT1, p)?;
         }
         self.finish()?;
         let wait_ms = if frames.len() > 2 { 1800 } else { 1000 };
         std::thread::sleep(Duration::from_millis(wait_ms));
-        Ok(())
-    }
-
-    fn write_data(&self, data: &[u8]) -> Result<(), DeviceError> {
-        let mut offset = 0;
-        while offset < data.len() {
-            let end = (offset + 64).min(data.len());
-            self.write(OUT1, &data[offset..end])?;
-            offset = end;
-        }
-        Ok(())
+        self.activate(slot, TYPE_GIF)
     }
 
     fn finish(&self) -> Result<(), DeviceError> {
-        let mut finish = b"dcldfinish".to_vec();
-        finish.resize(55, 0);
-        self.write(OUT1, &finish)
+        self.write(OUT1, &finish_marker())
+    }
+
+    // bounce mode so stock firmware reloads the slot even when already selected
+    fn activate(&self, slot: u8, ftype: u8) -> Result<(), DeviceError> {
+        let _ = self.set_mode(MODE_SITUATIONAL);
+        std::thread::sleep(Duration::from_millis(150));
+        self.set_mode(MODE_MOTION)?;
+        let _ = self.set_slideshow(false);
+        self.show_slot(slot, ftype)
     }
 
     pub fn send_direct_frame(&self, jpeg: &[u8], box_: [u16; 4]) -> Result<u8, DeviceError> {
