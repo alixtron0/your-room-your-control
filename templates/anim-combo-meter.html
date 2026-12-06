@@ -28,7 +28,7 @@
     <div class="cl">combo</div>
   </div>
   <canvas id="cv" width="432" height="200"></canvas>
-  <div class="meter"><i id="fill" style="width:{{cpu_load}}%"></i></div>
+  <div class="meter"><i id="fill"></i></div>
   <div class="row">
     <div class="box"><div class="k">GPU</div><div class="v">{{gpu_temp}}°</div></div>
     <div class="box"><div class="k">RAM</div><div class="v" style="color:#ff7a59">{{ram_pct}}%</div></div>
@@ -44,6 +44,7 @@ const cn = document.getElementById('cn');
 cn.textContent = 'x' + cl;
 const hot = cl >= 90;
 cn.style.color = hot ? '#ff4d4d' : '#ffd23f';
+document.getElementById('fill').style.width = cl + '%';
 
 const ctx = document.getElementById('cv').getContext('2d');
 ctx.fillStyle = 'rgba(22, 10, 22, 0.9)';

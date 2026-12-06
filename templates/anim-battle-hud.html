@@ -7,42 +7,43 @@
   * { box-sizing: border-box; }
   html, body {
     margin: 0; width: 480px; height: 640px; overflow: hidden;
-    background: #0a0708; color: #f4eef0;
+    background: #0b0f0d; color: #eef6f1;
     font-family: 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums;
   }
   .wrap { height: 100%; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; }
-  .hdr { display: flex; justify-content: space-between; font: 700 15px Consolas, monospace; color: #ff5d5d; letter-spacing: 0.14em; }
+  .hdr { display: flex; justify-content: space-between; font: 700 15px Consolas, monospace; color: #34d399; letter-spacing: 0.14em; }
   .fighters { display: flex; gap: 12px; }
-  .fighter { flex: 1; padding: 14px 16px; border-radius: 14px; background: rgba(18, 13, 14, 0.9); border: 1px solid rgba(255, 93, 93, 0.3); }
-  .fighter.b { border-color: rgba(124, 158, 247, 0.3); }
-  .who { font: 700 13px Consolas, monospace; letter-spacing: 2px; color: #ff5d5d; }
-  .fighter.b .who, .fighter.b .val { text-align: right; color: #7c9ef7; }
+  .fighter { flex: 1; padding: 14px 16px; border-radius: 14px; background: rgba(16, 22, 19, 0.9); border: 1px solid rgba(52, 211, 153, 0.3); }
+  .fighter.b { border-color: rgba(56, 189, 248, 0.3); }
+  .who { font: 700 13px Consolas, monospace; letter-spacing: 2px; color: #34d399; }
+  .fighter.b .who, .fighter.b .val { text-align: right; color: #38bdf8; }
   .val { font: 700 40px Consolas, monospace; margin-top: 4px; line-height: 1; }
-  .load { font: 600 13px Consolas, monospace; color: #9a8f93; margin-top: 6px; }
-  .bar { height: 8px; background: #221a1c; border-radius: 4px; overflow: hidden; margin-top: 8px; }
-  .bar i { display: block; height: 100%; border-radius: 4px; }
-  canvas { width: 432px; height: 240px; border-radius: 16px; background: rgba(16, 12, 13, 0.9); border: 1px solid rgba(255, 93, 93, 0.22); }
-  .stam { font: 600 14px Consolas, monospace; color: #9a8f93; display: flex; justify-content: space-between; padding: 12px 16px; background: rgba(18, 13, 14, 0.85); border: 1px solid rgba(148, 139, 144, 0.16); border-radius: 12px; }
+  .load { font: 600 13px Consolas, monospace; color: #8aa094; margin-top: 6px; }
+  .bar { height: 8px; background: #1c2621; border-radius: 4px; overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; border-radius: 4px; background: #34d399; }
+  .bar.g i { background: #38bdf8; }
+  canvas { width: 432px; height: 250px; border-radius: 16px; background: rgba(14, 20, 17, 0.9); border: 1px solid rgba(52, 211, 153, 0.2); }
+  .stam { font: 600 14px Consolas, monospace; color: #8aa094; display: flex; justify-content: space-between; padding: 12px 16px; background: rgba(16, 22, 19, 0.85); border: 1px solid rgba(140, 160, 148, 0.16); border-radius: 12px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="hdr"><span>SYSTEM DUEL</span><span id="clk">--:--</span></div>
+  <div class="hdr"><span>SAMURAI DUEL</span><span id="clk">--:--</span></div>
   <div class="fighters">
     <div class="fighter">
       <div class="who">CPU</div>
-      <div class="val" style="color:#ff5d5d">{{cpu_temp}}°</div>
+      <div class="val" style="color:#34d399">{{cpu_temp}}°</div>
       <div class="load">power {{cpu_load}}%</div>
-      <div class="bar"><i style="width:{{cpu_load}}%;background:#ff5d5d"></i></div>
+      <div class="bar"><i id="bc"></i></div>
     </div>
     <div class="fighter b">
       <div class="who">GPU</div>
       <div class="val">{{gpu_temp}}°</div>
       <div class="load">power {{gpu_load}}%</div>
-      <div class="bar"><i style="width:{{gpu_load}}%;background:#7c9ef7"></i></div>
+      <div class="bar g"><i id="bg"></i></div>
     </div>
   </div>
-  <canvas id="cv" width="432" height="240"></canvas>
+  <canvas id="cv" width="432" height="250"></canvas>
   <div class="stam"><span>stamina {{ram_gb}}/{{ram_total_gb}} GB</span><span>{{ram_pct}}%</span></div>
 </div>
 <script>
@@ -51,34 +52,78 @@ document.getElementById('clk').textContent = String(d.getHours()).padStart(2,'0'
 const t = Number('{{anim_t}}') || 0;
 const cl = Math.max(10, Math.min(100, Number('{{cpu_load}}') || 40));
 const gr = Math.max(10, Math.min(100, Number('{{gpu_load}}') || 30));
+document.getElementById('bc').style.width = cl + '%';
+document.getElementById('bg').style.width = gr + '%';
+
 const ctx = document.getElementById('cv').getContext('2d');
-const cy = 120, mid = 216;
+const cx = 216, cy = 118;
 
-const beam = (x0, x1, col, amp) => {
-  ctx.strokeStyle = col;
+const samurai = (hx, mirror, col) => {
+  ctx.save();
+  ctx.translate(hx, cy + 58);
+  if (mirror) ctx.scale(-1, 1);
+  ctx.lineCap = 'round';
   ctx.lineWidth = 3;
-  ctx.beginPath();
-  for (let x = x0; x <= x1; x += 4) {
-    const u = (x - x0) / (x1 - x0);
-    const y = cy + Math.sin(u * 8 + t * Math.PI * 2) * amp * (1 - u * 0.55);
-    if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-};
-beam(0, mid, '#ff5d5d', 8 + cl * 0.35);
-beam(mid, 432, '#7c9ef7', 8 + gr * 0.35);
+  ctx.strokeStyle = col;
+  ctx.fillStyle = 'rgba(13, 19, 16, 0.95)';
+  ctx.shadowColor = col;
+  ctx.shadowBlur = 10;
 
-// impact star at the clash point
-const flash = 22 + 10 * Math.abs(Math.sin(t * Math.PI * 2));
+  const lean = Math.sin(t * Math.PI * 2) * 3;
+
+  // stance
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(30, 56);
+  ctx.moveTo(0, 0); ctx.lineTo(-26, 58);
+  ctx.stroke();
+
+  // spine
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(-8, -52);
+  ctx.stroke();
+
+  // arm to the blade
+  ctx.beginPath();
+  ctx.moveTo(-8, -52); ctx.lineTo(30, -34 + lean);
+  ctx.stroke();
+
+  // head
+  ctx.beginPath();
+  ctx.arc(-12, -66, 12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // katana past the center line
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(30, -34 + lean);
+  ctx.lineTo(118, -60 + lean);
+  ctx.stroke();
+
+  // tsuba
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(34, -30 + lean);
+  ctx.lineTo(26, -38 + lean);
+  ctx.stroke();
+
+  ctx.restore();
+};
+
+samurai(122, false, '#34d399');
+samurai(310, true, '#38bdf8');
+
+// clash star where the blades meet
+const flash = 20 + 8 * Math.abs(Math.sin(t * Math.PI * 2));
 ctx.save();
-ctx.translate(mid, cy);
+ctx.translate(cx, cy);
 ctx.rotate(t * Math.PI * 2);
-ctx.fillStyle = 'rgba(255, 240, 180, 0.9)';
+ctx.fillStyle = 'rgba(255, 245, 200, 0.9)';
 ctx.shadowColor = '#ffcf6b';
 ctx.shadowBlur = 22;
 ctx.beginPath();
 for (let i = 0; i <= 10; i++) {
-  const r = i % 2 === 0 ? flash : flash * 0.42;
+  const r = i % 2 === 0 ? flash : flash * 0.4;
   const a = i * Math.PI / 5;
   const x = Math.cos(a) * r, y = Math.sin(a) * r;
   if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
@@ -87,14 +132,14 @@ ctx.closePath();
 ctx.fill();
 ctx.restore();
 
-// speed lines around the stage
-ctx.strokeStyle = 'rgba(255, 93, 93, 0.22)';
+// speed lines alternating the two colors
 ctx.lineWidth = 2;
-for (let i = 0; i < 9; i++) {
-  const a = t * Math.PI * 2 + i * 0.7;
+for (let i = 0; i < 10; i++) {
+  ctx.strokeStyle = i % 2 === 0 ? 'rgba(52, 211, 153, 0.3)' : 'rgba(56, 189, 248, 0.3)';
+  const a = t * Math.PI * 2 + i * 0.63;
   ctx.beginPath();
-  ctx.moveTo(mid + Math.cos(a) * (flash + 14), cy + Math.sin(a) * (flash + 14));
-  ctx.lineTo(mid + Math.cos(a) * (flash + 60), cy + Math.sin(a) * (flash + 60));
+  ctx.moveTo(cx + Math.cos(a) * (flash + 12), cy + Math.sin(a) * (flash + 12));
+  ctx.lineTo(cx + Math.cos(a) * (flash + 58), cy + Math.sin(a) * (flash + 58));
   ctx.stroke();
 }
 </script>
